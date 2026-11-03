@@ -30,8 +30,12 @@
             <form string="create or edit">
                 <sheet>
                     <h1>
-                        <field name="name" />
+                        <field name="name" placeholder="Title" />
                     </h1>
+                    <h3>
+                        <field name="property_tag_id" widget="many2many_tags" placeholder="Property Tags" />
+                    </h3>
+                    <br />
                     <group>
                         <group>
                             <field name="property_type_id" />
