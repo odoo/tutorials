@@ -1,4 +1,4 @@
-from odoo import models, fields
+from odoo import api, models, fields
 
 
 class EstatePropertyModel(models.Model):
@@ -17,6 +17,7 @@ class EstatePropertyModel(models.Model):
     buyer_id = fields.Many2one(comodel_name="res.partner", string="Buyer", copy=False)
     salesperson_id = fields.Many2one(comodel_name="res.users", string="Salesperson", default=lambda self: self.env.user)
     offer_ids = fields.One2many(comodel_name='estate.property.offer', inverse_name="property_id", string="Offers")
+    best_price = fields.Float(compute="_compute_best_offer_price")
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
     bedrooms = fields.Integer(string="No of Bedrooms", default=2.00)
@@ -25,6 +26,7 @@ class EstatePropertyModel(models.Model):
     garage = fields.Boolean()
     garden = fields.Boolean()
     garden_area = fields.Integer(string="Garden Area (sqm)")
+    total_area = fields.Integer(compute="_compute_total_area")
     garden_orientation = fields.Selection(
         selection=[
             ('north', 'North'),
@@ -44,3 +46,13 @@ class EstatePropertyModel(models.Model):
         ],
         default='new', required=True, copy=False
     )
+
+    @api.depends('garden_area', 'living_area')
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.garden_area + record.living_area
+
+    @api.depends('offer_ids.price')
+    def _compute_best_offer_price(self):
+        for record in self:
+            record.best_price = max(record.mapped('offer_ids.price'), default=0.0)
