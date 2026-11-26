@@ -7,7 +7,10 @@
                 <button class="btn btn-primary" t-on-click="this.openCustomers">Customers</button>
                 <button class="btn btn-primary" t-on-click="this.openLeads">Leads</button>
             </t>
-            Hello, World
+            <div class="d-flex flex-wrap">
+                <DashboardItem>some content</DashboardItem>
+                <DashboardItem size="2">i love milk</DashboardItem>
+            </div>
         </Layout>
     </t>
 
