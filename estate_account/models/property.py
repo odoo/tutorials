@@ -1,12 +1,12 @@
-from typing import TYPE_CHECKING
+import typing
 
 from odoo import fields, models
-from odoo.tools import float_utils
 
-if TYPE_CHECKING:
-    from estate.models.property import (
-        Property as BaseProperty,
-    )
+if typing.TYPE_CHECKING:
+    from odoo.addons.base.models.ir_ui_view import Base
+
+    from estate.models.property import Property as BaseProperty
+
 else:
     BaseProperty = models.Model
 
@@ -14,29 +14,63 @@ else:
 class Property(BaseProperty):
     _inherit = 'estate.property'
 
+    invoice_id = fields.Many2one(
+        'account.move',
+        'Invoice',
+        readonly=True,
+        copy=False,
+    )
+    invoice_amount_total = fields.Monetary(related='invoice_id.amount_total')
+
     def action_sold(self) -> bool:
-        invoice_line_values = [
+        ret = super().action_sold()
+
+        invoices = self.env['account.move'].create([
             {
-                'name': 'Commission (6% of sale price)',
-                'price_unit': float_utils.float_round(
-                    .06 * self.selling_price,
-                    precision_rounding=.01,
+                'move_type': 'out_invoice',
+                'currency_id': record.currency_id.id,
+                'partner_id': record.buyer_id.id,
+                'invoice_line_ids': [
+                    fields.Command.create(invoice_line_value)
+                    for invoice_line_value in record._make_invoice_lines()
+                ],
+            }
+            for record in self
+        ])
+
+        for record, invoice in zip(self, invoices, strict=True):
+            record.invoice_id = invoice
+
+        return ret
+
+    def action_view_invoice(self) -> typing.Any:
+        view = typing.cast('Base', self.invoice_id)
+        return view._get_records_action()
+
+    def _make_invoice_lines(self) -> list[dict[str, typing.Any]]:
+        # XXX: Those could be module-level settings
+        commission_percentage = 6
+        administrative_fees = 100
+
+        currency = self.currency_id
+
+        return [
+            {
+                'name': self.env._(
+                    'Commission (%(percentage)s%% of sale price)',
+                    percentage=commission_percentage,
+                ),
+                'price_unit': currency.round(
+                    commission_percentage / 100 * self.selling_price
                 ),
                 'quantity': 1,
             },
             {
-                'name': 'Administrative fees (100€)',
-                'price_unit': 100,
+                'name': self.env._(
+                    'Administrative fees (%(amount)s)',
+                    amount=currency.format(administrative_fees),
+                ),
+                'price_unit': administrative_fees,
                 'quantity': 1,
             },
         ]
-        order_values = {
-            'move_type': 'out_invoice',
-            'partner_id': self.buyer_id.id,
-            'invoice_line_ids': [
-                fields.Command.create(invoice_line_value)
-                for invoice_line_value in invoice_line_values
-            ],
-        }
-        self.env['account.move'].create(order_values)
-        return super().action_sold()

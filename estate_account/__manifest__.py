@@ -5,4 +5,7 @@
     'author': 'Guillaume BRUN (gubru)',
     'license': 'Other OSI approved licence',
     'depends': ['estate', 'account'],
+    'data': [
+        'views/estate_account_property_views.xml',
+    ],
 }

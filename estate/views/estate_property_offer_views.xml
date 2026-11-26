@@ -6,11 +6,25 @@
       <list
         string="Property offers"
         editable="bottom"
-        delete="false"
-        class="o_compact_buttons"
         decoration-success="status == 'accepted'"
         decoration-danger="status == 'refused'"
       >
+        <header>
+          <button
+            type="object"
+            name="action_accept"
+            string="Accept"
+            icon="check"
+          />
+          <button
+            type="object"
+            name="action_refuse"
+            string="Refuse"
+            icon="close"
+          />
+        </header>
+        <field name="currency_id" column_invisible="True" />
+        <!-- Keep the currency visible in monetary widgets. -->
         <field name="price" />
         <field name="partner_id" />
         <field name="validity" />
@@ -29,15 +43,7 @@
           title="Refuse"
           icon="close"
           class="text-danger"
-          invisible="status"
-        />
-        <button
-          type="object"
-          name="unlink"
-          title="Delete"
-          icon="delete"
-          class="text-danger"
-          invisible="parent.state in ('offer_accepted', 'sold', 'cancelled')"
+          invisible="status == 'refused'"
         />
       </list>
     </field>
@@ -49,6 +55,8 @@
     <field name="arch" type="xml">
       <form string="New property offer">
         <group>
+          <field name="currency_id" invisible="True" />
+          <!-- Keep the currency visible in monetary widgets. -->
           <field name="price" />
           <field name="partner_id" />
           <field name="validity" />
