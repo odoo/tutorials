@@ -7,6 +7,7 @@
     'category': 'Real Estate/Brokerage',
     'application': True,
     'license': 'LGPL-3',
+    'author': 'duhul',
 
     'data': [
         'security/estate_security.xml',
