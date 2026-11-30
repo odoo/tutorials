@@ -13,6 +13,10 @@
         "views/estate_property_tag_views.xml",
         "views/res_users_views.xml",
         "views/estate_menus.xml",
+        "data/estate.property.type.csv",
+    ],
+    "demo": [
+        "demo/estate_property_demo.xml",
     ],
     "author": "frbal",
     "application": True,
