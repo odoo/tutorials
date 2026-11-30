@@ -7,6 +7,7 @@
     'author': 'lobas',
     'license': 'LGPL-3',
     'data': [
+        'security/security.xml',
         'security/ir.access.csv',
         'views/estate_property_views.xml',
         'views/estate_property_offer_views.xml',
@@ -19,4 +20,5 @@
     'demo': [
         'demo/estate_property_demo.xml',
     ],
+    'category': 'Real Estate/Brokerage',
 }
