@@ -6,6 +6,8 @@ class EstateProperty(models.Model):
     _inherit = "estate.property"
 
     def action_sold(self):
+        self.check_access("write")
+        print(" reached ".center(100, '='))
         res = super().action_sold()
         params = self.env["ir.config_parameter"].sudo()
 
@@ -50,6 +52,5 @@ class EstateProperty(models.Model):
                 ],
             }
             invoice_list.append(invoice)
-
         self.env["account.move"].create(invoice_list)
         return res
