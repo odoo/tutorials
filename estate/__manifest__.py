@@ -16,7 +16,7 @@
         "report/estate_property_templates.xml",
         "report/estate_property_reports.xml",
     ],
-    "category":"Real Estate/Brokerage",
+    "category": "Real Estate/Brokerage",
     "demo": ["demo/estate_property_demo.xml"],
     "application": True,
 }

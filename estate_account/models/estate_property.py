@@ -7,7 +7,6 @@ class EstateProperty(models.Model):
 
     def action_sold(self):
         self.check_access("write")
-        print(" reached ".center(100, '='))
         res = super().action_sold()
         params = self.env["ir.config_parameter"].sudo()
 
