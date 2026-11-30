@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_property_offers_invoice" inherit_id="estate.report_property_offers">
+        <xpath expr="//t[@t-call='estate.report_property_offers_table']" position="before">
+            <p t-if="property.state == 'sold'">
+                <strong>An invoice has already been created for this property.</strong>
+            </p>
+        </xpath>
+    </template>
+</odoo>
