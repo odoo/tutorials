@@ -52,5 +52,5 @@ class EstateProperty(models.Model):
                 ],
             }
             invoice_list.append(invoice)
-        self.env["account.move"].create(invoice_list)
+        self.env["account.move"].sudo().create(invoice_list)
         return res
