@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
@@ -65,3 +65,22 @@ class EstateProperty(models.Model):
         inverse_name="property_id",
         string="Offers"
     )
+    total_area = fields.Integer(
+        compute="_compute_total_area",
+        string="Total Area (sqm)"
+    )
+    best_price = fields.Float(
+        compute="_compute_best_price",
+        string="Best Offer"
+    )
+
+    @api.depends("garden_area", "living_area")
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.garden_area + record.living_area
+
+    @api.depends("offer_ids.price")
+    def _compute_best_price(self):
+        for record in self:
+            prices = record.offer_ids.mapped("price")
+            record.best_price = max(prices) if prices else 0.0
