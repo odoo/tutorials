@@ -6,9 +6,6 @@ class EstateProperty(models.Model):
 
     def action_sold(self):
         res = super().action_sold()
-        # Agents have no accounting rights: make sure they may sell these
-        # properties, then create the invoices as superuser.
-        self.check_access("write")
         journal = self.env["account.journal"].sudo().search([
             *self.env["account.journal"]._check_company_domain(self.env.company),
             ("type", "=", "sale"),
