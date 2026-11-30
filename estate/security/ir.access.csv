@@ -1,9 +1,10 @@
 id,name,model_id,group_id/id,operation,domain
-access_estate_property_agent,access_estate_property,estate.property,estate_group_user,cru,"[('salesperson_id', 'in', [user.id, False]), ('company_id', 'in', company_ids)]"
+access_estate_property_agent,access_estate_property,estate.property,estate_group_user,cru,"[('salesperson_id', 'in', [user.id, False])]"
 access_estate_property_type_agent,access_estate_property_type,estate.property.type,estate_group_user,r,
 access_estate_property_tag_agent,access_estate_property_tag,estate.property.tag,estate_group_user,r,
 access_estate_property_offer_agent,access_estate_property_offer,estate.property.offer,estate_group_user,cru,
-access_estate_property_manager,access_estate_property,estate.property,estate_group_manager,crud,
+access_estate_property_manager,access_estate_property,estate.property,estate_group_manager,cru,
 access_estate_property_type_manager,access_estate_property_type,estate.property.type,estate_group_manager,crud,
 access_estate_property_tag_manager,access_estate_property_tag,estate.property.tag,estate_group_manager,crud,
 access_estate_property_offer_manager,access_estate_property_offer,estate.property.offer,estate_group_manager,crud,
+access_estate_property_multicompany,access_estate_property_multicompany,estate.property,,crud,"[('company_id', 'in', company_ids)]"
