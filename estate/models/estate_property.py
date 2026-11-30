@@ -6,6 +6,7 @@ from odoo.tools.float_utils import float_is_zero, float_compare
 class EstatePropertyModel(models.Model):
     _name = 'estate.property'
     _description = "Estate Property Model"
+    _order = 'id desc'
 
     name = fields.Char(string="Title", required=True)
     property_type_id = fields.Many2one(
