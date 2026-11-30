@@ -6,6 +6,9 @@
     "depends": ["base"],
     "data": [
         "models/estate_property.xml",
+        "models/estate_property_type.xml",
+        "actions/estate_property_action.xml",
+        "views/estate_menus.xml",
         "security/ir.access.csv",
     ],
     "installable": True,
