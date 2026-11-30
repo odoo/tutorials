@@ -3,8 +3,8 @@ import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 import { DashboardItem } from "./dashboard_item";
-import { ReportingPlugin } from "./reporting_plugin";
-import { PieChart } from "./pie_chart";
+import { ReportingPlugin } from "../reporting_plugin";
+import { PieChart } from "../pie_chart";
 
 
 class AwesomeDashboard extends Component {
@@ -29,4 +29,4 @@ class AwesomeDashboard extends Component {
     }
 }
 
-registry.category("actions").add("awesome_dashboard.dashboard", AwesomeDashboard);
+registry.category("lazy_components").add("AwesomeDashboard", AwesomeDashboard);
