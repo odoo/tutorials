@@ -89,6 +89,11 @@ class EstatePropertyModel(models.Model):
         for record in self:
             if record.status == 'cancelled':
                 raise UserError("Cancelled Property cannot be sold!")
+
+            offers_status = record.offer_ids.mapped(lambda offer: offer.status)
+            if 'accepted' not in offers_status:
+                raise UserError('Please accept an offer before Sold.')
+
             record.status = 'sold'
 
     def cancel_property(self):

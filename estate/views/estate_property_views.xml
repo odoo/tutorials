@@ -31,6 +31,7 @@
                 <header>
                     <button name="sold_property" string="Sold" type="object" class="oe_highlight" />
                     <button name="cancel_property" string="Cancel" type="object"  />
+                    <field name="status" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold" />
                 </header>
                 <sheet>
                     <h1>
@@ -42,7 +43,6 @@
                     <br />
                     <group>
                         <group>
-                            <field name="status" />
                             <field name="property_type_id" />
                             <field name="postcode" />
                             <field name="date_availability" />
