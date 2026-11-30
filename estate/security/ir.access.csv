@@ -3,7 +3,8 @@ access_estate_property_manager,access_estate_property_manager,estate.property,es
 access_estate_property_type_manager,access_estate_property_type_manager,estate.property.type,estate_group_manager,crud,
 access_estate_property_tag_manager,access_estate_property_tag_manager,estate.property.tag,estate_group_manager,crud,
 access_estate_property_offer_manager,access_estate_property_offer_manager,estate.property.offer,estate_group_manager,crud,
-access_estate_property_user,access_estate_property_user,estate.property,estate_group_user,cru,"[('salesperson_id', 'in', [user.id, False])]"
+access_estate_property_user,access_estate_property_user,estate.property,estate_group_user,cru,"['|', ('company_id', '=', False),
+         ('company_id', 'in', company_ids), ('salesperson_id', 'in', [user.id, False])]"
 access_estate_property_type_user,access_estate_property_type_user,estate.property.type,estate_group_user,r,
 access_estate_property_tag_user,access_estate_property_tag_user,estate.property.tag,estate_group_user,r,
 access_estate_property_offer_user,access_estate_property_offer_user,estate.property.offer,estate_group_user,crud,
