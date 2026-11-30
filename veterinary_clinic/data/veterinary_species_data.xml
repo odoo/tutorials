@@ -1,0 +1,26 @@
+<odoo noupdate="1">
+    <record id="species_dog" model="veterinary.species">
+        <field name="name">Dog</field>
+        <field name="color">1</field>
+    </record>
+
+    <record id="species_cat" model="veterinary.species">
+        <field name="name">Cat</field>
+        <field name="color">2</field>
+    </record>
+
+    <record id="species_rabbit" model="veterinary.species">
+        <field name="name">Rabbit</field>
+        <field name="color">3</field>
+    </record>
+
+    <record id="species_bird" model="veterinary.species">
+        <field name="name">Bird</field>
+        <field name="color">4</field>
+    </record>
+
+    <record id="species_reptile" model="veterinary.species">
+        <field name="name">Reptile</field>
+        <field name="color">10</field>
+    </record>
+</odoo>

@@ -1,0 +1,26 @@
+<odoo noupdate="1">
+    <record id="tag_aggressive" model="veterinary.tag">
+        <field name="name">Aggressive</field>
+        <field name="color">1</field>
+    </record>
+
+    <record id="tag_allergic" model="veterinary.tag">
+        <field name="name">Allergic</field>
+        <field name="color">2</field>
+    </record>
+
+    <record id="tag_sterilized" model="veterinary.tag">
+        <field name="name">Sterilized</field>
+        <field name="color">10</field>
+    </record>
+
+    <record id="tag_vaccinated" model="veterinary.tag">
+        <field name="name">Vaccinated</field>
+        <field name="color">4</field>
+    </record>
+
+    <record id="tag_special_diet" model="veterinary.tag">
+        <field name="name">Special Diet</field>
+        <field name="color">3</field>
+    </record>
+</odoo>

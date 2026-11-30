@@ -1,0 +1,88 @@
+<odoo>
+    <record id="veterinary_animal_action" model="ir.actions.act_window">
+        <field name="name">Animals</field>
+        <field name="res_model">veterinary.animal</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_has_owner': 1}</field>
+    </record>
+
+   <record id="veterinary_animal_view_list" model="ir.ui.view">
+        <field name="name">veterinary.animal.list</field>
+        <field name="model">veterinary.animal</field>
+        <field name="arch" type="xml">
+           <list string="Animals">
+                <field name="name"/>
+                <field name="species_id"/>
+                <field name="breed"/>
+                <field name="age"/>
+                <field name="gender"/>
+                <field name="weight"/>
+                <field name="microship_number"/>
+                <field name="has_owner"/>
+                <field name="owner_id"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="veterinary_animal_view_form" model="ir.ui.view">
+        <field name="name">veterinary.animal.form</field>
+        <field name="model">veterinary.animal</field>
+        <field name="arch" type="xml">
+            <form string="Animal">
+                <sheet>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="e.g. Rex"/>
+                        </h1>
+                        <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" placeholder="Add medical alerts..."/>
+                    </div>
+                    <group>
+                        <group string="General Information">
+                            <field name="species_id"/>
+                            <field name="breed"/>
+                            <field name="gender"/>
+                            <field name="birth_date"/>
+                            <field name="age"/>
+                        </group>
+                        <group string="Identification &amp; Owner">
+                            <field name="microship_number"/>
+                            <field name="weight"/>
+                            <field name="has_owner" readonly="not has_owner"/>
+                            <field name="owner_id" placeholder="Stray / Unknown owner"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Medical History">
+                            <p class="text-muted">Consultations will be displayed here.</p>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="veterinary_animal_view_search" model="ir.ui.view">
+        <field name="name">veterinary.animal.search</field>
+        <field name="model">veterinary.animal</field>
+        <field name="arch" type="xml">
+            <search string="Animals">
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="microship_number" filter_domain="[('microship_number', 'ilike', self)]"/>
+                <field name="breed"/>
+
+                <separator/>
+                <filter name="has_owner" string="With Owner" domain="[('has_owner', '=', True)]"/>
+                <filter name="stray" string="Stray / No Owner" domain="[('has_owner', '=', False)]"/>
+
+                <group>
+                    <filter name="group_by_species" string="Species" context="{'group_by': 'species_id'}"/>
+                    <filter name="group_by_owner" string="Owner" context="{'group_by': 'owner_id'}"/>
+                    <filter name="group_by_gender" string="Gender" context="{'group_by': 'gender'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
