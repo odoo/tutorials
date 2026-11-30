@@ -1,5 +1,40 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
+    <!-- Sub-template: offers table of `property`, shared by several reports -->
+    <template id="report_property_offers_table">
+        <table class="table" t-if="property.offer_ids">
+            <thead>
+                <tr>
+                    <th>Price</th>
+                    <th>Buyer</th>
+                    <th>Validity (days)</th>
+                    <th>Deadline</th>
+                    <th>State</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="property.offer_ids" t-as="offer">
+                    <td>
+                        <span t-field="offer.price"/>
+                    </td>
+                    <td>
+                        <span t-field="offer.buyer_id"/>
+                    </td>
+                    <td>
+                        <span t-field="offer.validity"/>
+                    </td>
+                    <td>
+                        <span t-field="offer.date_deadline"/>
+                    </td>
+                    <td>
+                        <span t-field="offer.status"/>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p t-else="">No offers yet for this property.</p>
+    </template>
+
     <template id="report_property_offers">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="property">
@@ -20,38 +55,7 @@
                             <strong>Status: </strong>
                             <span t-field="property.state"/>
                         </div>
-                        <table class="table" t-if="property.offer_ids">
-                            <thead>
-                                <tr>
-                                    <th>Price</th>
-                                    <th>Buyer</th>
-                                    <th>Validity (days)</th>
-                                    <th>Deadline</th>
-                                    <th>State</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <t t-set="offers" t-value="property.mapped('offer_ids')"/>
-                                <tr t-foreach="offers" t-as="offer">
-                                    <td>
-                                        <span t-field="offer.price"/>
-                                    </td>
-                                    <td>
-                                        <span t-field="offer.buyer_id"/>
-                                    </td>
-                                    <td>
-                                        <span t-field="offer.validity"/>
-                                    </td>
-                                    <td>
-                                        <span t-field="offer.date_deadline"/>
-                                    </td>
-                                    <td>
-                                        <span t-field="offer.status"/>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <p t-else="">No offers yet for this property.</p>
+                        <t t-call="estate.report_property_offers_table"/>
                     </div>
                 </t>
             </t>

@@ -17,7 +17,9 @@
         'views/estate_menus.xml',
         'data/estate.property.type.csv',
         'report/estate_property_template.xml',
+        'report/res_users_template.xml',
         'report/estate_property_reports.xml',
+        'report/res_users_reports.xml',
     ],
     'demo': [
         'demo/estate_property_demo.xml',
