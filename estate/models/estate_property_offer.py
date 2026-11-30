@@ -4,6 +4,7 @@ from odoo import api, models, fields
 class EstatePropertyOfferModel(models.Model):
     _name = "estate.property.offer"
     _description = "Estate Property Offer Model"
+    _order = 'price desc'
 
     price = fields.Float()
     status = fields.Selection(
