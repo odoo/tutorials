@@ -38,6 +38,13 @@
                     <field name="state" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(estate.report_property_offers_action)d" type="action"
+                                class="oe_stat_button" icon="fa-print"
+                                invisible="not offer_ids">
+                            <field name="offer_count" widget="statinfo" string="Offers"/>
+                        </button>
+                    </div>
                     <label for="name"/>
                     <h1>
                         <field name="name"/>

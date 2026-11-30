@@ -33,6 +33,7 @@ class EstateProperty(models.Model):
 
     total_area = fields.Integer(string="Total Area (sqm)", compute="_compute_total_area")
     best_price = fields.Float(string="Best Offer", compute="_compute_best_price")
+    offer_count = fields.Integer(string="Offers", compute="_compute_offer_count")
 
     company_id = fields.Many2one(
         'res.company', required=True, default=lambda self: self.env.company
@@ -52,6 +53,11 @@ class EstateProperty(models.Model):
     def _compute_best_price(self):
         for record in self:
             record.best_price = max(record.offer_ids.mapped('price'), default=0.0)
+
+    @api.depends('offer_ids')
+    def _compute_offer_count(self):
+        for record in self:
+            record.offer_count = len(record.offer_ids)
 
     @api.constrains('selling_price', 'expected_price')
     def _check_prices(self):
