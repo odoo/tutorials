@@ -16,9 +16,9 @@ class EstateProperty(models.Model):
     selling_price = fields.Float('Selling Price', digits=(12, 2), readonly=True, copy=False)
     postcode = fields.Char('Postcode')
     bedrooms = fields.Integer('Bedrooms', default=2)
-    facades = fields.Integer('Facades')
-    living_area = fields.Integer('Living area')
-    garden_area = fields.Integer('Garden area')
+    facades = fields.Integer('Facades', default=2)
+    living_area = fields.Integer('Living area', default=0)
+    garden_area = fields.Integer('Garden area', default=0)
     total_area = fields.Integer(string='Total Area', compute='_compute_total', store=True)
     garden_orientation = fields.Selection(
         string='Orientation',
@@ -42,6 +42,22 @@ class EstateProperty(models.Model):
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offer")
 
     # sql constraints
+    _check_living_area = models.Constraint(
+        "CHECK(living_area >= 0)",
+        "The living area surface has to be positive."
+    )
+    _check_garden_area = models.Constraint(
+        "CHECK(garden_area >= 0)",
+        "The garden area surface has to be positive."
+    )
+    _check_bedrooms = models.Constraint(
+        "CHECK(bedrooms >= 0)",
+        "The bedroom number has to be positive."
+    )
+    _check_facades = models.Constraint(
+        "CHECK(facades > 0)",
+        "The facade number has to be positive."
+    )
     _check_expected_price_positive = models.Constraint(
         "CHECK(expected_price > 0)",
         "The expected price has to be strictly positive"
