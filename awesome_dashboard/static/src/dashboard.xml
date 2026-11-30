@@ -28,16 +28,20 @@
                     </div>
                 </DashboardItem>
                 <DashboardItem>
+                    Average time for an order to go from ‘new’ to ‘sent’ or ‘cancelled’
+                    <div class="text-center margin-10 text-success" style="font-size: 3rem;">
+                        <t t-out="stats().average_time"/>
+                    </div>
+                </DashboardItem>
+                <DashboardItem>
                     Number of cancelled orders this month
                     <div class="text-center margin-10 text-success" style="font-size: 3rem;">
                         <t t-out="stats().nb_cancelled_orders"/>
                     </div>
                 </DashboardItem>
-                <DashboardItem>
-                    Average time for an order to go from ‘new’ to ‘sent’ or ‘cancelled’
-                    <div class="text-center margin-10 text-success" style="font-size: 3rem;">
-                        <t t-out="stats().average_time"/>
-                    </div>
+                <DashboardItem size="2">
+                    Shirts orders by size
+                    <PieChart label="'Shirts orders by size'" data="stats().orders_by_size"/>
                 </DashboardItem>
             </div>
         </Layout>
