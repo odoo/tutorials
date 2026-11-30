@@ -42,22 +42,6 @@ class EstateProperty(models.Model):
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offer")
 
     # sql constraints
-    _check_living_area = models.Constraint(
-        "CHECK(living_area >= 0)",
-        "The living area surface has to be positive."
-    )
-    _check_garden_area = models.Constraint(
-        "CHECK(garden_area >= 0)",
-        "The garden area surface has to be positive."
-    )
-    _check_bedrooms = models.Constraint(
-        "CHECK(bedrooms >= 0)",
-        "The bedroom number has to be positive."
-    )
-    _check_facades = models.Constraint(
-        "CHECK(facades > 0)",
-        "The facade number has to be positive."
-    )
     _check_expected_price_positive = models.Constraint(
         "CHECK(expected_price > 0)",
         "The expected price has to be strictly positive"
@@ -76,7 +60,8 @@ class EstateProperty(models.Model):
     @api.depends('offer_ids', 'offer_ids.price')
     def _compute_best_price(self):
         for record in self:
-            record.best_price = max(record.offer_ids.mapped('price'), default=0)
+            if record.state in ['offer_received', 'offer_accepted', 'sold']:
+                record.best_price = max(record.offer_ids.mapped('price'), default=0)
 
     # contraints / onchange
     @api.constrains('selling_price', 'expected_price')
@@ -98,15 +83,14 @@ class EstateProperty(models.Model):
                 record.garden_area = 0
                 record.garden_orientation = False
 
-    @api.onchange('state', 'selling_price', 'best_price')
+    @api.onchange('state')
     def _onchange_state(self):
         for record in self:
-            if record.state not in ['sold', 'offer_accepted']:
+            if record.state not in ['offer_accepted', 'sold']:
                 record.selling_price = 0
-                record.offer_ids.status = False
                 record.buyer_id = False
-            if record.state not in ['offer_received', 'offer_accepted', 'sold']:
-                record.best_price = 0
+                offers_accepted = record.offer_ids.filtered(lambda o: o.status == 'accepted')
+                offers_accepted.status = False
 
     # crud
     @api.ondelete(at_uninstall=False)
