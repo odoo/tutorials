@@ -1,0 +1,32 @@
+<odoo>
+  <record id="estate_property_view_form" model="ir.ui.view">
+    <field name="name">estate.property.view.form.inherit.estate_account</field>
+    <field name="model">estate.property</field>
+    <field name="inherit_id" ref="estate.estate_property_view_form" />
+    <field name="arch" type="xml">
+      <xpath expr="//sheet/group[1]" position="before">
+        <div class="oe_button_box" name="button_box">
+          <button
+            class="oe_stat_button"
+            type="object"
+            name="action_view_invoice"
+            icon="receipt_long"
+            invisible="not invoice_id"
+          >
+            <div class="o_stat_info">
+              <span class="o_stat_text">
+                Invoice
+              </span>
+              <span class="o_stat_value">
+                <field
+                  name="invoice_amount_total"
+                  widget="monetary"
+                />
+              </span>
+            </div>
+          </button>
+        </div>
+      </xpath>
+    </field>
+  </record>
+</odoo>
