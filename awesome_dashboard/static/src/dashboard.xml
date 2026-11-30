@@ -8,7 +8,7 @@
                 <button class="btn btn-primary" t-on-click="this.openCustomerView">Customers</button>
                 <button class="btn btn-primary" t-on-click="this.openLeads">Leads</button>
             </t>
-            <div class="d-flex flex-wrap">
+            <div class="d-flex flex-wrap" t-if="stats()">
                 <DashboardItem>
                     Number of new orders this month
                     <div class="text-center margin-10 text-success" style="font-size: 3rem;">
