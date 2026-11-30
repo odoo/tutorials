@@ -15,6 +15,17 @@
                 <h1>
                     <field name="name" placeholder="Title" />
                 </h1>
+                <notebook>
+                    <page string="Properties" >
+                        <field name="property_ids" readonly="True">
+                            <list >
+                                <field name="name" />
+                                <field name="expected_price" />
+                                <field name="status" />
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
             </form>
         </field>
     </record>

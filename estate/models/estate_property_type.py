@@ -6,6 +6,8 @@ class EstatePropertyTypeModel(models.Model):
     _description = "Estate Property Type Model"
 
     name = fields.Char(required=True)
+    property_ids = fields.One2many(
+        comodel_name='estate.property', inverse_name='property_type_id', string='Properties')
 
     _check_name = models.Constraint(
         'UNIQUE(name)',
