@@ -40,6 +40,11 @@ class VeterinaryAnimal(models.Model):
     )
     owner_id = fields.Many2one("res.partner", string="Owner", copy=False)
     tag_ids = fields.Many2many("veterinary.tag", string="Tags")
+    consultation_ids = fields.One2many(
+        comodel_name="veterinary.consultation",
+        inverse_name="animal_id",
+        string="Consultations",
+    )
     # endregion
 
     # region private methods

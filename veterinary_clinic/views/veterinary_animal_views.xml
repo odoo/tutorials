@@ -55,7 +55,16 @@
                     </group>
                     <notebook>
                         <page string="Medical History">
-                            <p class="text-muted">Consultations will be displayed here.</p>
+                            <field name="consultation_ids" readonly="1">
+                                <list decoration-muted="state == 'cancelled'">
+                                    <field name="date"/>
+                                    <field name="reason"/>
+                                    <field name="vet_id"/>
+                                    <field name="next_reminder_date"/>
+                                    <field name="fee"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'" decoration-danger="state == 'cancelled'"/>
+                                </list>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>

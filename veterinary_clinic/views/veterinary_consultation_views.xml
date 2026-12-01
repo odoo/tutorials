@@ -1,0 +1,85 @@
+<odoo>
+    <record id="veterinary_consultation_action" model="ir.actions.act_window">
+        <field name="name">Consultations</field>
+        <field name="res_model">veterinary.consultation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="veterinary_consultation_view_list" model="ir.ui.view">
+        <field name="name">veterinary.consultation.list</field>
+        <field name="model">veterinary.consultation</field>
+        <field name="arch" type="xml">
+            <list string="Consultations" decoration-muted="state == 'cancelled'">
+                <field name="date"/>
+                <field name="animal_id"/>
+                <field name="owner_id"/>
+                <field name="vet_id"/>
+                <field name="reason"/>
+                <field name="fee"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-success="state == 'done'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="veterinary_consultation_view_form" model="ir.ui.view">
+        <field name="name">veterinary.consultation.form</field>
+        <field name="model">veterinary.consultation</field>
+        <field name="arch" type="xml">
+            <form string="Consultation">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_done" string="Done" type="object" class="oe_highlight" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="reason" placeholder="e.g. Annual vaccination"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Patient &amp; Practitioner">
+                            <field name="animal_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="owner_id"/>
+                            <field name="vet_id" readonly="state in ('done', 'cancelled')"/>
+                        </group>
+                        <group string="Appointment &amp; Billing">
+                            <field name="date" readonly="state in ('done', 'cancelled')"/>
+                            <field name="next_reminder_date" readonly="state in ('done', 'cancelled')"/>
+                            <field name="fee" readonly="state in ('done', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Diagnosis &amp; Notes">
+                            <field name="diagnosis" placeholder="Enter medical observations, treatment, and prescriptions..." readonly="state == 'cancelled'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="veterinary_consultation_view_search" model="ir.ui.view">
+        <field name="name">veterinary.consultation.search</field>
+        <field name="model">veterinary.consultation</field>
+        <field name="arch" type="xml">
+            <search string="Consultations">
+                <field name="animal_id"/>
+                <field name="owner_id"/>
+                <field name="vet_id"/>
+                <field name="reason"/>
+
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <group>
+                    <filter name="group_by_vet" string="Veterinary" context="{'group_by': 'vet_id'}"/>
+                    <filter name="group_by_animal" string="Animal" context="{'group_by': 'animal_id'}"/>
+                    <filter name="group_by_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

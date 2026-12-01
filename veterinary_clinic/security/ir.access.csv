@@ -2,3 +2,4 @@ id,name,model_id:id,group_id/id,operation,domain
 access_veterinary_species,access_veterinary_species,model_veterinary_species,base.group_user,crud,
 access_veterinary_tag,access_veterinary_tag,model_veterinary_tag,base.group_user,crud,
 access_veterinary_animal,access_veterinary_animal,model_veterinary_animal,base.group_user,crud,
+access_veterinary_consultation,access_veterinary_consultation,model_veterinary_consultation,base.group_user,crud,

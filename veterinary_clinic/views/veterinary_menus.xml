@@ -1,5 +1,9 @@
 <odoo>
-    <menuitem id="veterinary_menu_root" name="Veterinary Clinic">
+    <menuitem id="veterinary_menu_root" name="Veterinary Clinic" web_icon="veterinary_clinic,static/description/pawn.png">
+        <menuitem id="veterinary_consultations_menu" name="Consultations">
+            <menuitem id="veterinary_consultation_menu" action="veterinary_consultation_action"/>
+        </menuitem>
+
         <menuitem id="veterinary_animals_menu" name="Animals">
             <menuitem id="veterinary_animal_menu" action="veterinary_animal_action"/>
         </menuitem>
@@ -8,11 +12,5 @@
             <menuitem id="veterinary_species_menu" action="veterinary_species_action"/>
             <menuitem id="veterinary_tag_menu" action="veterinary_tag_action"/>
         </menuitem>
-
-        <!-- for later use
-        <menuitem id="veterinary_consultation_menu" name="Consultations">
-            ...
-        </menuitem>
-        -->
     </menuitem>
 </odoo>
