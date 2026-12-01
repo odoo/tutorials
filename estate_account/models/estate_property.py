@@ -9,7 +9,7 @@ class EstateProperty(models.Model):
         for prop in self:
             self.env['account.move'].create(
                 {
-                    'partner_id': prop.buyer.id,
+                    'partner_id': prop.buyer_id.id,
                     'move_type': 'out_invoice',
                     'line_ids': [
                         Command.create({
