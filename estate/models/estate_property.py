@@ -71,7 +71,8 @@ class EstateProperty(models.Model):
     )
     best_price = fields.Float(
         compute="_compute_best_price",
-        string="Best Offer"
+        string="Best Offer",
+        store=True
     )
 
     @api.depends("garden_area", "living_area")

@@ -4,6 +4,7 @@
     <record id="estate_property_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
+        <field name="context">{'search_default_filter_available':'1'}</field>
     </record>
 
     <record id="estate_property_list_view" model="ir.ui.view">
@@ -19,6 +20,7 @@
                 <field name="expected_price" />
                 <field name="selling_price" />
                 <field name="date_availability" />
+                <field name="best_price" />
                 <field name="tag_ids" widget="many2many_tags" options="{'color_field':'color'}" />
             </list>
         </field>
@@ -108,6 +110,10 @@
                 <filter name="filter_available"
                     string="Available"
                     domain="[('state', 'in', ('new', 'offer_received'))]" />
+                <separator />
+                <filter name="filter_best_price_gt_1000" 
+                    string="Best Offer Greater Than 1000"
+                    domain="[('best_price', '&gt;', '1000')]"/>
                 <group>
                     <filter name="group_by_postcode"
                         string="Postcode"

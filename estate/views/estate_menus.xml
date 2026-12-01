@@ -19,6 +19,11 @@
                 id="estate_menu_settings_property_tag"
                 name="Property Tags"
                 action="estate_property_tag_action" />
+
+            <menuitem 
+                id="estate_menu_settings_property_offer"
+                name="Property Offers"
+                action="estate_property_offer_action" />
         </menuitem>
     </menuitem>
 

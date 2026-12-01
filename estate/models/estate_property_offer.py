@@ -4,6 +4,7 @@ from odoo import fields, models
 class EstatePropertyOffer(models.Model):
     _name = 'estate.property.offer'
     _description = 'Real Estate Property Offer'
+    _rec_name = 'property_id'
 
     price = fields.Float()
     status = fields.Selection(
