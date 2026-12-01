@@ -81,6 +81,10 @@ class EstatePropertyOffer(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             the_property = self.env["estate.property"].browse(vals["property_id"])
+            if the_property.state in ('sold', 'cancelled'):
+                raise UserError("You cannot make a new offer on a property sold or cancelled")
+            if the_property.offer_ids.filtered(lambda offer: offer.state == "accepted"):
+                raise UserError(self.env._("An offer has already been accepted."))
             best_offer = max(the_property.offer_ids.mapped("price"), default=0)
             if best_offer >= vals["price"]:
                 raise UserError("Cannot enter a new offer smaller than the best existing offer")
