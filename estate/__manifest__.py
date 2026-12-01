@@ -2,7 +2,7 @@
     'name': "Real Estate",
     'version': '1.03',
     'author': "Valam",
-    'category': 'Estate category',
+    'category': 'Real Estate/Brokerage',
     'description': """
     Description text
     """,
@@ -11,6 +11,7 @@
         'base'
     ],
     'data': [
+        'security/security.xml',
         'security/ir.access.csv',
         'views/estate_property_offer_views.xml',
         'views/estate_property_tag_views.xml',
