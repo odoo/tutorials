@@ -86,6 +86,11 @@ class EstateProperty(models.Model):
                 raise UserError(
                     self.env._("Cancelled properties cannot be sold.")
                 )  # env._ to translate on the right language
+            is_offer_accepted = any(offer.status == "accepted" for offer in property.offer_ids)
+            if not is_offer_accepted:
+                raise UserError(
+                    self.env._("You cannot sell a property with no accepted offers on it.")
+                )
             property.state = "sold"
         return True
 
