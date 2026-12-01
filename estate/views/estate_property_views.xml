@@ -158,7 +158,7 @@
         <field name="view_mode">list,form,kanban</field>
     </record>
 
-    <record id="estate_property_report_action" model="ir.actions.act_window">
+    <record id="estate_property_action_report" model="ir.actions.act_window">
         <field name="name">Available Properties</field>
         <field name="res_model">estate.property</field>
         <field name="view_mode">list,form,kanban</field>
