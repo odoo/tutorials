@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <odoo>
 
-    <record id="groups_privilege_real_estate" model="ir.module.category">
+    <record id="module_category_real_estate" model="ir.module.category">
         <field name="name">Real Estate</field>
         <field name="sequence">10</field>
     </record>
@@ -10,18 +9,18 @@
     <record id="res_groups_privilege_real_estate" model="res.groups.privilege">
         <field name="name">Real Estate</field>
         <field name="sequence">10</field>
-        <field name="category_id" ref="groups_privilege_real_estate"/>
+        <field name="category_id" ref="module_category_real_estate"/>
     </record>
 
-    <record id="estate_group_agent" model="res.groups">
+    <record id="estate_property_group_agent" model="res.groups">
         <field name="name">Agent</field>
         <field name="privilege_id" ref="res_groups_privilege_real_estate"/>
     </record>
 
-    <record id="estate_group_manager" model="res.groups">
+    <record id="estate_property_group_manager" model="res.groups">
         <field name="name">Manager</field>
         <field name="privilege_id" ref="res_groups_privilege_real_estate"/>
-        <field name="implied_ids" eval="[(4, ref('estate_group_agent'))]"/>
+        <field name="implied_ids" eval="[(4, ref('estate_property_group_agent'))]"/>
     </record>
 
 </odoo>

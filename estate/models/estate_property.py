@@ -34,28 +34,28 @@ class EstateProperty(models.Model):
     garden_area = fields.Integer(string="Garden Area (sqm)")
     garden_orientation = fields.Selection(
         [
-            ("north", "North"),
-            ("south", "South"),
-            ("east", "East"),
-            ("west", "West")
+            ('north', "North"),
+            ('south', "South"),
+            ('east', "East"),
+            ('west', "West"),
         ],
-        string="Garden Orientation"
+        string="Garden Orientation",
     )
     active = fields.Boolean(default=True, string="Active")
     state = fields.Selection(
         [
-            ("new", "New"),
-            ("offer_received", "Offer Received"),
-            ("offer_accepted", "Offer Accepted"),
-            ("sold", "Sold"),
-            ("cancelled", "Cancelled"),
+            ('new', "New"),
+            ('offer_received', "Offer Received"),
+            ('offer_accepted', "Offer Accepted"),
+            ('sold', "Sold"),
+            ('cancelled', "Cancelled"),
         ],
         string="State",
         required=True,
         copy=False,
-        default="new"
+        default="new",
     )
-    property_type_ids = fields.Many2one(
+    property_type_id = fields.Many2one(
         comodel_name="estate.property.type",
         string="Property Type",
     )
@@ -64,21 +64,21 @@ class EstateProperty(models.Model):
         string="Property Tag",
         relation="estate_property_tag_rel",
         column1='estate_property_ids',
-        column2="estate_property_tag_ids"
+        column2="estate_property_tag_ids",
     )
-    salesperson_ids = fields.Many2one(
+    salesperson_id = fields.Many2one(
         'res.users',
         string="Salesperson",
-        default=lambda self: self.env.user
+        default=lambda self: self.env.user,
     )
-    buyer_ids = fields.Many2one(
+    buyer_id = fields.Many2one(
         'res.partner',
-        string="Buyer"
+        string="Buyer",
     )
     offer_ids = fields.One2many(
         "estate.property.offer",
-        "property_ids",
-        string="Property Offers"
+        "property_id",
+        string="Property Offers",
     )
     total_area = fields.Float(compute="_compute_total_area", string="Total Area (sqm)")
     best_price = fields.Float(compute="_compute_best_price", string="Best Price")
@@ -86,48 +86,23 @@ class EstateProperty(models.Model):
 
     _check_expected_price = models.Constraint(
         'CHECK(expected_price > 0)',
-        'Expected Price can be strictly positive'
+        'Expected Price can be strictly positive',
     )
     _check_selling_price_positive = models.Constraint(
         'CHECK(selling_price >= 0)',
-        'Selling price can be strictly positive'
+        'Selling price can be strictly positive',
     )
-
-    @api.depends("offer_ids.price")
-    def _compute_best_price(self):
-        for record in self:
-            prices = record.offer_ids.mapped("price")
-            record.best_price = max(prices, default=0.0)
 
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
         for record in self:
             record.total_area = record.living_area + record.garden_area
 
-    @api.onchange("garden")
-    def _onchange_garden(self):
-        if self.garden:
-            self.garden_area = 10
-            self.garden_orientation = "north"
-        else:
-            self.garden_area = 0
-            self.garden_orientation = False
-
-    def action_to_sold(self):
+    @api.depends("offer_ids.price")
+    def _compute_best_price(self):
         for record in self:
-            if record.state == "cancelled":
-                raise UserError("A cancelled property cannot be sold")
-            elif record.state != "offer_accepted":
-                raise UserError("You can only sell a property after an offer has been accepted.")
-            record.state = "sold"
-        return True
-
-    def action_to_cancel(self):
-        for record in self:
-            if record.state == "sold":
-                raise UserError("A sold property cannot be cancelled")
-            record.state = "cancelled"
-        return True
+            prices = record.offer_ids.mapped("price")
+            record.best_price = max(prices, default=0.0)
 
     @api.constrains("expected_price", "selling_price")
     def _check_selling_price(self):
@@ -139,15 +114,40 @@ class EstateProperty(models.Model):
             result = float_compare(
                 record.selling_price,
                 minimum_price,
-                precision_digits=2
+                precision_digits=2,
             )
             if result == -1:
                 raise ValidationError(
-                    "The Selling Price should 90% of the Expected Price"
+                    "The Selling Price should 90% of the Expected Price",
                 )
+
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = "north"
+        else:
+            self.garden_area = 0
+            self.garden_orientation = False
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_new_or_canceled(self):
         for record in self:
             if record.state not in ['new', 'cancelled']:
                 raise UserError("Only new or cancelled properties can be deleted")
+
+    def action_to_sold(self):
+        self.ensure_one()
+        if self.state == "cancelled":
+            raise UserError("A cancelled property cannot be sold")
+        if self.state != "offer_accepted":
+            raise UserError("You can only sell a property after an offer has been accepted.")
+        self.state = "sold"
+
+    def action_to_cancel(self):
+        self.ensure_one()
+        if self.state == "sold":
+            raise UserError("A sold property cannot be cancelled")
+        if self.state == "cancelled":
+            raise UserError("Property is already cancelled")
+        self.state = "cancelled"

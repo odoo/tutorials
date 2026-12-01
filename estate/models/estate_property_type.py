@@ -10,11 +10,12 @@ class EstatePropertyType(models.Model):
     sequence = fields.Integer(string="Sequence")
     property_ids = fields.One2many(
         "estate.property",
-        "property_type_ids"
+        "property_type_id",
+        string="Properties",
     )
     offer_ids = fields.One2many(
         comodel_name="estate.property.offer",
-        inverse_name="property_type_ids",
+        inverse_name="property_type_id",
         string="Offers",
     )
     offer_count = fields.Integer(
