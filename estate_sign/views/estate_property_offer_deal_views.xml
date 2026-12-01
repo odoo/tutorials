@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="estate_property_offer_deal_action" model="ir.actions.act_window">
+        <field name="name">Property Deals</field>
+        <field name="res_model">estate.property.offer.deal</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="estate_property_form_view_inherit_sign" model="ir.ui.view">
+        <field name="name">estate.property.form.inherit.sign</field>
+        <field name="model">estate.property</field>
+        <field name="inherit_id" ref="estate.estate_property_form_view" />
+        <field name="arch" type="xml">
+            <button name="action_refuse" position="after">
+                <button name="after_offer_accept"
+                    type="object"
+                    string="Go Deal"
+                    title="Go Deal"
+                    icon="fa-handshake-o"
+                    invisible="status != 'accepted'" />
+            </button>
+        </field>
+    </record>
+
+    <record id="estate_property_offer_deal_form" model="ir.ui.view">
+        <field name="name">estate.property.offer.deal.form</field>
+        <field name="model">estate.property.offer.deal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_send_sign"
+                        type="object"
+                        string="Send for Signature"
+                        invisible="status != 'new'" />
+                    <field name="status" widget="statusbar" />
+                </header>
+                <sheet>
+                    <h1>
+                        <field name="name" />
+                    </h1>
+                    <group>
+                        <group>
+                            <field name="property_id" />
+                            <field name="offer_id" />
+                            <field name="partner_id" />
+                            <field name="price" />
+                        </group>
+                        <group>
+                            <field name="sign_template_id" readonly="status != 'new'" />
+                            <field name="sign_request_id" invisible="status == 'new'" />
+                            <field name="sign_state" invisible="status =='new'" />
+                        </group>
+                    </group>
+                    <group string="Cancellation" invisible="status != 'cancel'">
+                        <field name="cancel_reason" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>
