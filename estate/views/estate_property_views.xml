@@ -31,9 +31,15 @@
         <field name="arch" type="xml">
             <form string="create or edit">
                 <header>
-                    <button name="sold_property" string="Sold" type="object" class="oe_highlight" />
-                    <button name="cancel_property" string="Cancel" type="object"  />
-                    <field name="status" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold" />
+                    <button name="sold_property" string="Sold" type="object" class="oe_highlight"
+                        invisible="status not in ['offer_accepted']" />
+                    <button name="sold_property" string="Sold" type="object"
+                        invisible="status in ['offer_accepted', 'sold', 'cancelled']" />
+                    <button name="cancel_property" string="Cancel" type="object"
+                        invisible="status in ['sold', 'cancelled']"
+                        confirm="Are you sure you want to cancel this property?" />
+                    <field name="status" widget="statusbar"
+                        statusbar_visible="new,offer_received,offer_accepted,sold" />
                 </header>
                 <sheet>
                     <h1>
