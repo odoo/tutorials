@@ -33,7 +33,7 @@
         </field>
     </record>
 
-    <record id="estate_property_type_list" model="ir.ui.view">
+    <record id="estate_property_type_view_list" model="ir.ui.view">
         <field name="name">estate.property.type.view.list</field>
         <field name="model">estate.property.type</field>
         <field name="arch" type="xml">

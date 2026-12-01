@@ -109,7 +109,7 @@
                        filter_domain="[('living_area', '>=', self)]"/>
                 <field name="facades"/>
                 <separator/>
-                <filter string="Available" name="filter_availability" domain="['|', ('state', '=', 'new'), ('state', '=', 'offer_received')]"/>
+                <filter string="Available" name="filter_availability" domain="[('state', 'in', ['new', 'offer_received'])]"/>
                 <group>
                     <filter string="Postcode" name="group_by_postcode" context="{'group_by':'postcode'}"/>
                 </group>
@@ -118,7 +118,7 @@
     </record>
 
     <record id="estate_property_view_kanban" model="ir.ui.view">
-        <field name="name">estate.property.kanban</field>
+        <field name="name">estate.property.view.kanban</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <kanban default_group_by="type_id" records_draggable="false">
