@@ -7,6 +7,7 @@
     "data": [
         "models/estate_property_tag.xml",
         "models/estate_property_type.xml",
+        "models/estate_property_offer.xml",
         "models/estate_property.xml",
         "actions/estate_property_action.xml",
         "views/estate_menus.xml",
