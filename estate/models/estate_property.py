@@ -69,10 +69,7 @@ class EstateProperty(models.Model):
     @api.depends("offer_ids")
     def _compute_highest_price(self):
         for offers in self:
-            if not offers.offer_ids:
-                offers.best_price = 0.0
-            else:
-                offers.best_price = max(offers.offer_ids.mapped("price"))
+            offers.best_price = max(offers.offer_ids.mapped("price"), default=0.0)
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -103,7 +100,7 @@ class EstateProperty(models.Model):
     def _check_selling_price(self):
         for property in self:
             if float_is_zero(property.selling_price, precision_rounding=2):
-                return True
+                continue
             if (
                 float_compare(
                     property.selling_price, property.expected_price * 0.9, precision_digits=2
@@ -117,5 +114,5 @@ class EstateProperty(models.Model):
     @api.ondelete(at_uninstall=False)
     def unlink_new_or_cancelled(self):
         for property in self:
-            if property.state in {"new", "cancelled"}:
-                raise ValidationError(self.env._("You can't delete new or cancelled property."))
+            if property.state not in {"new", "cancelled"}:
+                raise ValidationError(self.env._("You can only delete new or cancelled property."))

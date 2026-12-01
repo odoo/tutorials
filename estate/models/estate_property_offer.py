@@ -60,18 +60,20 @@ class EstatePropertyOffer(models.Model):
 
     @api.model
     def create(self, vals_list):
+        # Instantiate an estate.property object
+        property_ids = [vals["property_id"] for vals in vals_list]
+        properties = self.env["estate.property"].browse(property_ids)
+        properties_by_id = {prop.id: prop for prop in properties}
         for vals in vals_list:
-            # Instantiate an estate.property object
-            estate = self.env["estate.property"].browse(vals["property_id"])
-            if estate.state in {"cancelled", "sold"}:
+            prop = properties_by_id[vals["property_id"]]
+            if prop.state in {"cancelled", "sold"}:
                 raise ValidationError(
                     self.env._("You cannot make an offer on this property anymore.")
                 )
-            if estate.state == "new":
-                estate.state = "offer_received"
-            best_offer = max(estate.offer_ids.mapped("price"), default=0.0)
-            if vals.get("price", 0.0) < best_offer:
+            if prop.state == "new":
+                prop.state = "offer_received"
+            if vals.get("price", 0.0) < prop.best_price:
                 raise ValidationError(
-                    self.env._(f"The offer must be higher than {best_offer:,.2f}.")
+                    self.env._(f"The offer must be higher than {prop.best_price:,.2f}.")
                 )
         return super().create(vals_list)
