@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 
 class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "Real Estate Property Offer"
     _order = "price desc"
 
@@ -90,9 +91,9 @@ class EstatePropertyOffer(models.Model):
                     "state": "offer_accepted",
                 }
             )
+            record.message_post(body="This Offer Has been Accepted")
             other_offers = record.property_id.offer_ids - record
             other_offers.write({"status": "refused"})
-        return True
 
     @api.ondelete(at_uninstall=False)
     def _unlink_offer(self):

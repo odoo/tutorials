@@ -6,6 +6,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 
 class EstateProperty(models.Model):
     _name = "estate.property"
+    _inherit = ["mail.thread", "mail.activity.mixin"]
     _description = "Real Estate Property"
     _order = "id desc"
 
@@ -47,6 +48,7 @@ class EstateProperty(models.Model):
         copy=False,
         string="Status",
         default="new",
+        tracking=True,
     )
 
     buyer_id = fields.Many2one("res.partner", copy=False)
@@ -145,6 +147,7 @@ class EstateProperty(models.Model):
                 )
             if record.state == "offer_accepted":
                 record.state = "sold"
+                record.message_post(body=f"This Property {record.name} has been sold.")
         return True
 
     def action_cancel(self):

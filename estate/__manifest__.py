@@ -4,7 +4,7 @@
     "summary": "Real Estate App",
     "installable": True,
     "application": True,
-    "depends": ["base"],
+    "depends": ["base", "mail"],
     "data": [
         "security/ir.model.access.csv",
         "data/ir_cron_data.xml",

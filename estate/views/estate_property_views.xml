@@ -41,7 +41,8 @@
                     <button name="action_cancel" type="object" string="Cancel" icon="fa-times"
                         class="btn-danger" invisible="state in ('sold', 'canceled')" />
                     <field name="state" widget="statusbar"
-                        statusbar_visible="new,offer_received,offer_accepted,sold,canceled" />
+                        statusbar_visible="new,offer_received,offer_accepted,sold,canceled"
+                        options="{'clickable': '1'}" />
                 </header>
                 <sheet>
                     <h1>
@@ -100,6 +101,10 @@
                                         icon="fa-check" invisible="status" />
                                     <button name="action_refuse" type="object" title="Refuse"
                                         icon="fa-times" invisible="status" />
+                                    <!-- <button name="after_offer_accept" type="object" string="Go
+                                    Deal"
+                                        title="Go Deal" icon="fa-handshake-o"
+                                        invisible="status != 'accepted'" /> -->
                                     <field name="status" string="Status" />
                                 </list>
                             </field>
@@ -122,6 +127,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter />
             </form>
         </field>
     </record>
