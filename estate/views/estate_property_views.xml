@@ -39,6 +39,7 @@
                         <group>
                             <field name="property_tag_ids" widget="many2many_tags"/>
                             <field name="expected_price"/>
+                            <field name="best_price" string="Best Offer"/>
                             <field name="selling_price"/>
                         </group>
                     </group>
@@ -53,17 +54,18 @@
                                 <field name="garden"/>
                                 <field name="garden_area" string="Garden Area(sqm)"/>
                                 <field name="garden_orientation"/>
+                                <field name="total_area"/>
                                 <field name='active' default='True'/>
                                 <field name='state' />
                             </group>
                         </page>
                         <page string="Offers">
                             <field name="offer_ids">
-                            <list>
-                                <field name="price"/>
-                                <field name="status"/>
-                                <field name="partner_id"/>
-                            </list>
+                                <list>
+                                    <field name="price"/>
+                                    <field name="status"/>
+                                    <field name="partner_id"/>
+                                </list>
                             </field>
                         </page>
                         <page string="Other Information">

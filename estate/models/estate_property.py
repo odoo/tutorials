@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
@@ -21,23 +21,23 @@ class EstateProperty(models.Model):
     )
     garden_orientation = fields.Selection(
         selection=[
-            ("north", "North"),
-            ("south", "South"),
-            ("east", "East"),
-            ("west", "West"),
+            ('north', "North"),
+            ('south', "South"),
+            ('east', "East"),
+            ('west', "West"),
         ],
     )
     bedrooms = fields.Integer(default=2)
     active = fields.Boolean(default=True)
     state = fields.Selection(
         selection=[
-            ("new", "New"),
-            ("offer_received", "Offer Received"),
-            ("offer_accepted", "Offer Accepted"),
-            ("sold", "Sold"),
-            ("canceled", "Canceled"),
+            ('new', "New"),
+            ('offer_received', "Offer Received"),
+            ('offer_accepted', "Offer Accepted"),
+            ('sold', "Sold"),
+            ('canceled', "Canceled"),
         ],
-        default="new",
+        default='new',
         required=True,
         copy=False,
     )
@@ -53,3 +53,15 @@ class EstateProperty(models.Model):
     offer_ids = fields.One2many(
         comodel_name="estate.property.offer", inverse_name="property_id"
     )
+    total_area = fields.Integer(compute="_compute_total_area")
+    best_price = fields.Integer(compute="_compute_best_price")
+
+    @api.depends("living_area", "garden_area")
+    def _compute_total_area(self):
+        for i in self:
+            i.total_area = i.living_area + i.garden_area
+
+    @api.depends("offer_ids.price")
+    def _compute_best_price(self):
+        for p in self:
+            p.best_price = max(p.offer_ids.mapped('price'))
