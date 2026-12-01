@@ -24,16 +24,16 @@ class EstatePropertyOffer(models.Model):
 
     _check_positive_price = models.Constraint("CHECK(price > 0)", "Offer price must be strictly positive.")
 
-    @api.depends("validity")
+    @api.depends("validity", "create_date")
     def _compute_date_deadline(self):
         for record in self:
-            if record.create_date and record.validity:
-                record.date_deadline = record.create_date + dt.timedelta(days=record.validity)
+            start_date = record.create_date or fields.Date.today()
+            record.date_deadline = start_date + dt.timedelta(days=record.validity)
 
     def _inverse_date_deadline(self):
         for record in self:
-            if record.create_date and record.date_deadline:
-                record.validity = (record.date_deadline - record.create_date.date()).days
+            created_date = record.create_date or fields.Datetime.now()
+            record.validity = (record.date_deadline - created_date.date()).days
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -41,10 +41,9 @@ class EstatePropertyOffer(models.Model):
         properties = {p.id: p for p in self.env["estate.property"].browse(property_ids)}
 
         for vals in vals_list:
-            if vals.get("property_id"):
-                prop_id = vals["property_id"]
-            if properties.get(prop_id):
-                estate_property = properties[prop_id]
+            estate_property = properties.get(vals.get("property_id", 0))  # 0 here to silence pyright
+            if not estate_property:
+                continue  # what happens when we skip an offer-to-be and call create later on?
             if estate_property.state == "sold":
                 raise UserError(self.env._("Cannot create an offer for a sold property."))
             price = vals.get("price", 0.0)
