@@ -1,0 +1,5 @@
+"id","name","model_id/id","group_id/id","operation","domain"
+access_real_estate_property,Real Estate Property Access,model_real_estate_property,base.group_user,crud,
+access_real_estate_property_type,"Real Estate Property Type Access",model_real_estate_property_type,base.group_user,crud,
+access_real_estate_property_tag,"Real Estate Property Tag Access",model_real_estate_property_tag,base.group_user,crud,
+access_x_estate_property_offer,x_estate.property.offer,model_real_estate_property_offer,base.group_user,crud,
