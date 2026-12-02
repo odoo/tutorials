@@ -1,86 +1,12 @@
-from odoo.tests import TransactionCase
+from odoo.tests import TransactionCase, Form
+from .common import BaseStateEstate
 from odoo.exceptions import UserError
 from psycopg2 import IntegrityError
 from odoo.tools import mute_logger
 from odoo.exceptions import ValidationError
 
 
-class EstateTestCase(TransactionCase):
-
-    @classmethod
-    def setUpClass(cls):
-        super(EstateTestCase, cls).setUpClass()
-
-        cls.buyers = cls.env['res.partner'].create([
-            {'name': 'Buyer 1'},
-            {'name': 'Buyer 2'},
-        ])
-
-        cls.property_types = cls.env['estate.property.type'].create([
-            {
-                'name': 'House'
-            },
-            {
-                'name': 'Mobile Home'
-            },
-            {
-                'name': 'Flat'
-            }
-        ])
-
-        cls.properties = cls.env['estate.property'].create([
-            {
-                'name': 'Big Villa',
-                'property_type': cls.property_types[0].id,
-                'postcode': '12345',
-                'date_availability': '2026-06-01',
-                'expected_price': 1600000,
-                'bedrooms': 6,
-                'living_area': 100,
-                'facades': 4,
-                'garage': True,
-                'garden': True,
-                'garden_area': 100,
-                'garden_orientation': 's',
-            },
-            {
-                'name': 'Trailer home',
-                'property_type': cls.property_types[1].id,
-                'postcode': '54321',
-                'date_availability': '2026-06-01',
-                'expected_price': 10000,
-                'bedrooms': 1,
-                'living_area': 50,
-                'facades': 4,
-                'garage': False,
-                'garden': False,
-            },
-            {
-                'name': 'Big Villa 2',
-                'property_type': cls.property_types[0].id,
-                'postcode': '12345',
-                'date_availability': '2026-06-01',
-                'expected_price': 1600000,
-                'bedrooms': 6,
-                'living_area': 100,
-                'facades': 4,
-                'state': 'cancelled',
-                'garage': True,
-                'garden': True,
-                'garden_area': 100,
-                'garden_orientation': 's',
-            },
-        ])
-
-        cls.offers = cls.env['estate.property.offer'].create([
-            {
-                'price': 100000,
-                'property_id': cls.properties[1].id,
-                'partner_id': cls.buyers[0].id,
-            }
-        ])
-
-        cls.offers[0].action_set_accepted()
+class EstateTestCase(BaseStateEstate):
 
     # SQL CONSTRAINTS
 
@@ -102,17 +28,14 @@ class EstateTestCase(TransactionCase):
 
     def test_selling_price_constraint(self):
         """Test that selling_price cannot be lower than 90% of expected_price."""
-        prop = self.properties[0]  # expected_price = 1,600,000 -> seuil 90% = 1,440,000
+        prop = self.properties[0]
 
-        # 1. En dessous de 90% -> doit bloquer
         with self.assertRaises(ValidationError):
             prop.selling_price = 1439999
 
-        # 2. Exactement à 90% -> doit passer
         prop.selling_price = 1440000
         self.assertEqual(prop.selling_price, 1440000)
 
-        # 3. Remise à 0 (bien non vendu) -> doit passer grâce à filtered("selling_price")
         prop.selling_price = 0
         self.assertEqual(prop.selling_price, 0)
 
@@ -125,6 +48,7 @@ class EstateTestCase(TransactionCase):
             {'name': 'Big Villa', 'total_area': 120},
             {'name': 'Trailer home', 'total_area': 20},
             {'name': 'Big Villa 2', 'total_area': 120},
+            {'name': 'Central flat', 'total_area': 20},
         ])
 
     # ACTIONS
@@ -154,7 +78,7 @@ class EstateTestCase(TransactionCase):
         with self.assertRaises(UserError):
             prop.action_set_cancelled()
 
-    # EstateProperty._unlink_if_not_new_or_cancelled
+    # ondelete
 
     def test_delete_property_with_offers(self):
         """test confirming that properties with offers cannot get deleted"""
@@ -180,3 +104,18 @@ class EstateTestCase(TransactionCase):
         prop.action_set_cancelled()
         prop.unlink()
         self.assertFalse(prop.exists())
+
+    # onchange
+
+    def test_garden_onchange(self):
+        """test confirming the toggle on/off of garden correctly correct garden_area and garden_orientation"""
+        prop = self.properties[0]
+
+        with Form(prop) as prop_form:
+            prop_form.garden = False
+            self.assertEqual(prop_form.garden_area, 0)
+            self.assertFalse(prop_form.garden_orientation)
+
+            prop_form.garden = True
+            self.assertEqual(prop_form.garden_area, 10)
+            self.assertEqual(prop_form.garden_orientation, 'n')
