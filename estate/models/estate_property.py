@@ -39,6 +39,7 @@ class EstateProperty(models.Model):
         'CHECK(expected_price >=0)',
         'Expected price must be positive'
     )
+
     _check_positive_selling_price = models.Constraint(
         'CHECK(selling_price >=0)',
         'Selling price must be positive'
@@ -78,7 +79,7 @@ class EstateProperty(models.Model):
         for record in self:
             if record.state == 'cancelled':
                 raise UserError(self.env._("Cannot sell a cancelled property"))
-            if not record.offer_ids.filtered(lambda offer: offer.state == accepted):
+            if not record.offer_ids.filtered(lambda offer: offer.state == 'accepted'):
                 raise UserError(self.env._("You should have an accepted offer to sell a property. "))
             else:
                 record.state = "sold"
