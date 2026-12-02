@@ -5,6 +5,7 @@
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
         <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_available': True, 'search_default_current': True}</field>
     </record>
 
     <record id="property_view_tree" model="ir.ui.view">
@@ -118,7 +119,8 @@
                 <field name="postcode" />
                 <field name="expected_price" />
                 <field name="bedrooms" />
-                <field name="living_area" />
+                <field name="living_area" string="Living area with atleast"
+                    filter_domain="[('living_area', '>=', self)]" />
                 <field name="facades" />
                 <filter
                     string="Available"
