@@ -1,4 +1,4 @@
-import { Component, onWillStart, signal, usePlugin } from "@odoo/owl";
+import { Component, onWillStart, usePlugin } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
@@ -11,13 +11,9 @@ class AwesomeDashboard extends Component {
 
     action = usePlugin(ActionPlugin);
     reporting = usePlugin(ReportingPlugin);
-    statistics = signal({});
 
     setup() {
-        onWillStart(async () => {
-            const result = await this.reporting.loadStatistics();
-            this.statistics.set(result);
-        });
+        onWillStart(() => this.reporting.loadStatistics());
     }
 
     openCustomers() {

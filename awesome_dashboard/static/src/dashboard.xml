@@ -2,6 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="awesome_dashboard.AwesomeDashboard">
+        <t t-set="stats" t-value="this.reporting.stats"/>
         <Layout display="{ controlPanel: {} }" className="'o_dashboard h-100'">
             <t t-set-slot="control-panel-buttons">
                 <button type="button" class="btn btn-primary" t-on-click="this.openCustomers">Customers</button>
@@ -10,23 +11,23 @@
             <div class="d-flex flex-wrap">
                 <DashboardItem>
                     Number of new orders this month
-                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().nb_new_orders"/>
+                    <div class="fs-1 fw-bold text-success text-center" t-out="stats().nb_new_orders"/>
                 </DashboardItem>
                 <DashboardItem>
                     Total amount of new orders this month
-                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().total_amount"/>
+                    <div class="fs-1 fw-bold text-success text-center" t-out="stats().total_amount"/>
                 </DashboardItem>
                 <DashboardItem>
                     Average amount of t-shirt by order this month
-                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().average_quantity"/>
+                    <div class="fs-1 fw-bold text-success text-center" t-out="stats().average_quantity"/>
                 </DashboardItem>
                 <DashboardItem>
                     Number of cancelled orders this month
-                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().nb_cancelled_orders"/>
+                    <div class="fs-1 fw-bold text-success text-center" t-out="stats().nb_cancelled_orders"/>
                 </DashboardItem>
                 <DashboardItem>
                     Average time for an order to go from 'new' to 'sent' or 'cancelled'
-                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().average_time"/>
+                    <div class="fs-1 fw-bold text-success text-center" t-out="stats().average_time"/>
                 </DashboardItem>
             </div>
         </Layout>
