@@ -11,7 +11,12 @@
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
-            <list string="Properties">
+            <list string="Properties"
+                decoration-success="status in ['offer_accepted', 'offer_received']"
+                decoration-bf="status == 'offer_accepted'"
+                decoration-muted="status == 'sold'"
+                decoration-danger="status == 'cancelled'"
+            >
                 <field name="name" string="Title" />
                 <field name="property_type_id" />
                 <field name="postcode" />
@@ -77,7 +82,10 @@
                         </page>
                         <page string="Offers">
                             <field name="offer_ids" readonly="status not in ['new', 'offer_received']" context="{'default_property_id': id}">
-                                <list editable="bottom">
+                                <list editable="bottom"
+                                    decoration-success="status == 'accepted'"
+                                    decoration-danger="status == 'refused'"
+                                >
                                     <field name="price" />
                                     <field name="partner_id" />
                                     <field name="validity" />
@@ -86,7 +94,6 @@
                                             invisible="status" />
                                     <button name="offer_refused" title="Refuse" type="object" icon="fa-close"
                                             invisible="status" />
-                                    <field name="status" />
                                 </list>
                             </field>
                         </page>
