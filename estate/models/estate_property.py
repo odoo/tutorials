@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from operator import eq, ge, gt, le, lt, ne
 
 
 class EstateProperty(models.Model):
@@ -72,7 +73,7 @@ class EstateProperty(models.Model):
     best_price = fields.Float(
         compute="_compute_best_price",
         string="Best Offer",
-        store=True
+        search="_search_best_price"
     )
 
     @api.depends("garden_area", "living_area")
@@ -85,3 +86,39 @@ class EstateProperty(models.Model):
         for record in self:
             prices = record.offer_ids.mapped("price")
             record.best_price = max(prices) if prices else 0.0
+
+    def _search_best_price(self, operator, value):
+        if operator not in ["=", ">", "<", "!=", ">=", "<="]:
+            raise NotImplementedError(f"Unsupported Operator {operator}")
+        ops = {
+                "=": eq,
+                ">": gt,
+                "<": lt,
+                "!=": ne,
+                ">=": ge,
+                "<=": le
+            }
+        props = self.search([]).filtered(
+            lambda prop: ops[operator](
+                prop.best_price,
+                value
+            )
+        )
+        return [('id', 'in', props.ids)]
+
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = 'north'
+        else:
+            had_values = bool(self.garden_area or self.garden_orientation)
+            self.garden_area = 0
+            self.garden_orientation = False
+            if had_values:
+                return {
+                    'warning': {
+                        'title': 'Warning',
+                        'message': 'Garden Area and orientation cleared'
+                    }
+                }
