@@ -3,7 +3,7 @@ import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 import { DashboardItem } from "./dashboard_item/dashboard_item";
-import { items } from "./dashboard_items";
+import { dashboardItemRegistry } from "./dashboard_items";
 import { ReportingPlugin } from "../reporting_plugin";
 
 class AwesomeDashboard extends Component {
@@ -12,7 +12,7 @@ class AwesomeDashboard extends Component {
 
     action = usePlugin(ActionPlugin);
     reporting = usePlugin(ReportingPlugin);
-    items = items;
+    items = dashboardItemRegistry.items;
 
     openCustomers() {
         this.action.doAction("base.action_partner_form", { viewType: "kanban" });
