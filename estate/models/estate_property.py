@@ -54,7 +54,7 @@ class EstateProperty(models.Model):
         comodel_name="estate.property.offer", inverse_name="property_id"
     )
     total_area = fields.Integer(compute="_compute_total_area")
-    best_price = fields.Integer(compute="_compute_best_price")
+    best_price = fields.Integer(compute="_compute_best_price", store=True)
 
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
@@ -64,4 +64,14 @@ class EstateProperty(models.Model):
     @api.depends("offer_ids.price")
     def _compute_best_price(self):
         for p in self:
-            p.best_price = max(p.offer_ids.mapped('price'))
+            p.best_price = max(p.offer_ids.mapped('price'), default=0)
+
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        for p in self:
+            if p.garden:
+                p.garden_area = 10
+                p.garden_orientation = 'north'
+            else:
+                p.garden_area = 0
+                p.garden_orientation = False
