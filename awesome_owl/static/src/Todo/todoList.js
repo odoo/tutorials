@@ -8,7 +8,6 @@ export class TodoList extends Component {
 
     setup() {
         this.todos = useState([]);
-        this.nextId = 1;
         useAutofocus("input");
     }
 
@@ -20,10 +19,13 @@ export class TodoList extends Component {
     }
     removeTodo(todoId) {
         const idx = this.todos.findIndex((todo) => todo.id === todoId);
-        if (idx) {
-
+        if (idx >= 0) {
             this.todos.splice(idx, 1)
         }
+        let index = 1;
+        this.todos.forEach(element => {
+            element.id = index++;
+        });
     }
 
     addTodo(ev) {
@@ -35,7 +37,7 @@ export class TodoList extends Component {
             return;
         }
         this.todos.push({
-            id: this.nextId++,
+            id: this.todos.length+1,
             description,
             isCompleted: false,
 

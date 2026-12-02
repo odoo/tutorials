@@ -14,7 +14,7 @@ const statisticsService = {
         }
 
         loadStatistics();
-        setInterval(loadStatistics, REFRESH_DELAY);
+        // setInterval(loadStatistics, REFRESH_DELAY);
 
         return statistics;
     },

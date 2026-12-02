@@ -74,7 +74,7 @@
         <header>
           <button name="action_sold" type="object" string="SOLD" invisible="state != 'offer_accepted'"/>
           <button name="action_cancel" type="object" string="CANCEL" invisible="state in ['sold', 'cancelled']"/>
-          <field name="state" widget="statusbar" options="{'clickable': '1'}" statusbar_visible="new,offer_received,offer_accepted"/>
+          <field name="state" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted"/>
         </header>
         <sheet>
           <div class="oe_button_box" name="button_box">

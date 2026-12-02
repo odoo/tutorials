@@ -7,11 +7,11 @@
             <div class="flex-grow-1">
                 <div class="d-inline-flex align-items-center gap-3 border rounded p-3 m-1">
                     <span>Hello Owl</span>
-                    <Counter onChange.bind="incrementSum"/>
+                    <Counter onChange.bind="incrementSum" onchange.bind="decrementSum" />
                 </div>
 
                 <div>
-                    <Counter onChange.bind="incrementSum"/>
+                    <Counter onChange.bind="incrementSum" onchange.bind="decrementSum"/>
                 </div>
 
                 <div class="d-inline-block my-2 border rounded p-3">
@@ -33,7 +33,7 @@
 
                     <div>
                         <Card title="'A counter inside a card'">
-                            <Counter onChange.bind="incrementSum"/>
+                            <Counter onChange.bind="incrementSum" onchange.bind="decrementSum"/>
                         </Card>
                     </div>
                 </div>

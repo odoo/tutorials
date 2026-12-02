@@ -57,6 +57,7 @@ class EstateProperty(models.Model):
         ],
         tracking=True,
         string="Status",
+        readonly=True,
         required=True,
         copy=False,
         default="new",

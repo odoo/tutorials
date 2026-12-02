@@ -18,6 +18,7 @@ class EstatePropertyOffer(models.Model):
         required=True,
     )
     property_id = fields.Many2one("estate.property", required=True)
+    crm_id = fields.Many2one("crm.lead")
     property_type_id = fields.Many2one(
         related="property_id.property_type_id", store=True
     )
@@ -63,13 +64,23 @@ class EstatePropertyOffer(models.Model):
                             "Can't add this offer, price is lower than an existing offer."
                         )
                     )
-
             property_id.state = "offer_received"
-        return super().create(vals_list)
+            offers = super().create(vals_list)
+            for offer in offers:
+                lead_id = self.env["crm.lead"].create(
+                    {
+                        "name": property_id.name,
+                        "user_id": self.env.user.id,
+                        "partner_id": offer.partner_id.id,
+                        "expected_revenue": offer.price,
+                    }
+                )
+                offer.crm_id = lead_id
+
+        return offers
 
     @api.ondelete(at_uninstall=False)
     def unlink_offer(self):
-
         if len(self.property_id.offer_ids) == len(self):
             self.property_id.state = "new"
 
@@ -77,7 +88,9 @@ class EstatePropertyOffer(models.Model):
         for record in self:
             refused_offer = record.property_id.offer_ids - record
             refused_offer.status = "refused"
+            refused_offer.crm_id.action_set_lost()
             record.status = "accepted"
+            record.crm_id.action_set_won()
             record.property_id.buyer_id = record.partner_id
             record.property_id.selling_price = record.price
             record.property_id.state = "offer_accepted"

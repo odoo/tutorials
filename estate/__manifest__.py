@@ -1,11 +1,11 @@
 {
     "name": "Real Estate",
-    "depends": ["base", "calendar", "mail"],
+    "depends": ["base", "calendar", "mail","crm"],
     "application": True,
     "installable": True,
     "author": "Aditya Maurya",
     "license": "LGPL-3",
-    "category": "Real Estate",
+    "category": "Real Estate/Brokerage",
     "data": [
         "security/ir.model.access.csv",
         "views/estate_visitor.xml",
