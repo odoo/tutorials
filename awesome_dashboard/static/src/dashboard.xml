@@ -9,10 +9,24 @@
             </t>
             <div class="d-flex flex-wrap">
                 <DashboardItem>
-                    Some content
+                    Number of new orders this month
+                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().nb_new_orders"/>
                 </DashboardItem>
-                <DashboardItem size="2">
-                    I love milk
+                <DashboardItem>
+                    Total amount of new orders this month
+                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().total_amount"/>
+                </DashboardItem>
+                <DashboardItem>
+                    Average amount of t-shirt by order this month
+                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().average_quantity"/>
+                </DashboardItem>
+                <DashboardItem>
+                    Number of cancelled orders this month
+                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().nb_cancelled_orders"/>
+                </DashboardItem>
+                <DashboardItem>
+                    Average time for an order to go from 'new' to 'sent' or 'cancelled'
+                    <div class="fs-1 fw-bold text-success text-center" t-out="this.statistics().average_time"/>
                 </DashboardItem>
             </div>
         </Layout>
