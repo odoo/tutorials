@@ -3,15 +3,16 @@ import { registry } from "@web/core/registry";
 import { Layout } from "@web/search/layout";
 import { ActionPlugin } from "@web/webclient/actions/action_plugin";
 import { DashboardItem } from "./dashboard_item/dashboard_item";
-import { PieChart } from "./pie_chart/pie_chart";
+import { items } from "./dashboard_items";
 import { ReportingPlugin } from "../reporting_plugin";
 
 class AwesomeDashboard extends Component {
     static template = "awesome_dashboard.AwesomeDashboard";
-    static components = { Layout, DashboardItem, PieChart };
+    static components = { Layout, DashboardItem };
 
     action = usePlugin(ActionPlugin);
     reporting = usePlugin(ReportingPlugin);
+    items = items;
 
     openCustomers() {
         this.action.doAction("base.action_partner_form", { viewType: "kanban" });
