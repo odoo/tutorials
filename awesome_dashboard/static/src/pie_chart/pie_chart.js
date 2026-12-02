@@ -1,14 +1,5 @@
-import {
-    Component,
-    onMounted,
-    onPatched,
-    onWillStart,
-    onWillUnmount,
-    signal,
-    t,
-    useProps,
-} from "@odoo/owl";
-import { loadJS } from "@web/core/assets";
+import { Component, t, useProps } from "@odoo/owl";
+import { useChart } from "../use_chart";
 
 const SIZE_COLORS = {
     s: "#36A2EB",
@@ -25,47 +16,21 @@ export class PieChart extends Component {
         label: t.string(),
         data: t.object(),
     });
-    canvasRef = signal.ref();
-    chart = null;
 
-    setup() {
-        onWillStart(() => loadJS("/web/static/lib/Chart/Chart.js"));
-        onMounted(() => this.drawChart());
-        onPatched(() => this.drawChart());
-        onWillUnmount(() => this.destroyChart());
-    }
-
-    destroyChart() {
-        if (this.chart) {
-            this.chart.destroy();
-            this.chart = null;
-        }
-    }
-
-    drawChart() {
-        this.destroyChart();
-        const canvas = this.canvasRef();
-        if (canvas) {
-            this.chart = this.renderChart(canvas);
-        }
-    }
-
-    renderChart(canvas) {
+    canvasRef = useChart(() => {
         const keys = Object.keys(this.props.data);
-        const data = Object.values(this.props.data);
-        const color = keys.map((key) => SIZE_COLORS[key]);
-        return new Chart(canvas, {
+        return {
             type: "pie",
             data: {
                 labels: keys,
                 datasets: [
                     {
                         label: this.props.label,
-                        data: data,
-                        backgroundColor: color,
+                        data: Object.values(this.props.data),
+                        backgroundColor: keys.map((key) => SIZE_COLORS[key]),
                     },
                 ],
             },
-        });
-    }
+        };
+    });
 }
