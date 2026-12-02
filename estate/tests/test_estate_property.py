@@ -1,7 +1,8 @@
-from odoo.tests import TransactionCase, Form
+from psycopg2 import IntegrityError
+
+from odoo.tests import Form
 from .common import BaseStateEstate
 from odoo.exceptions import UserError
-from psycopg2 import IntegrityError
 from odoo.tools import mute_logger
 from odoo.exceptions import ValidationError
 
@@ -49,6 +50,7 @@ class EstateTestCase(BaseStateEstate):
             {'name': 'Trailer home', 'total_area': 20},
             {'name': 'Big Villa 2', 'total_area': 120},
             {'name': 'Central flat', 'total_area': 20},
+            {'name': 'Other central flat', 'total_area': 20},
         ])
 
     # ACTIONS

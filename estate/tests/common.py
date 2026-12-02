@@ -3,7 +3,7 @@ from odoo.tests import TransactionCase
 class BaseStateEstate(TransactionCase):
     @classmethod
     def setUpClass(cls):
-        super(BaseStateEstate, cls).setUpClass()
+        super().setUpClass()
 
         cls.buyers = cls.env['res.partner'].create([
             {'name': 'Buyer 1'},
@@ -66,6 +66,18 @@ class BaseStateEstate(TransactionCase):
             },
             {
                 'name': 'Central flat',
+                'property_type': cls.property_types[2].id,
+                'postcode': '54321',
+                'date_availability': '2026-06-01',
+                'expected_price': 10000,
+                'bedrooms': 1,
+                'living_area': 50,
+                'facades': 4,
+                'garage': False,
+                'garden': False,
+            },
+            {
+                'name': 'Other central flat',
                 'property_type': cls.property_types[2].id,
                 'postcode': '54321',
                 'date_availability': '2026-06-01',

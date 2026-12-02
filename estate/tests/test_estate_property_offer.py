@@ -7,7 +7,7 @@ class EstatePropertyOfferTestCase(BaseStateEstate):
     # _compute_validity
 
     # Actions
-    # action_set_accepted
+
     def test_action_set_accepted(self):
         """Test accepting an offer refuses competing offers and locks state transitions."""
 
@@ -38,7 +38,7 @@ class EstatePropertyOfferTestCase(BaseStateEstate):
         # checking if state is correct
         self.assertEqual(of_tb_refused.state, 'refused')
         # confirming other offer state is still default
-        self.assertFalse(of_tb_accepted)
+        self.assertFalse(of_tb_accepted.state)
 
         # accepting than confirming the offer is correctly accepted
         of_tb_accepted.action_set_accepted()
@@ -53,3 +53,80 @@ class EstatePropertyOfferTestCase(BaseStateEstate):
             of_tb_refused.action_set_refused()
 
     # Create
+    def test_create_offer(self):
+        """ testing create offer """
+        prop1 = self.properties[2]  # cancelled property
+
+        prop2 = self.properties[1]  # property with an accepted offer
+
+        prop3 = self.properties[3]  # property with offers received
+        prop4 = self.properties[4]  # new property
+
+        # prop has an accepted offer
+        with self.assertRaises(UserError):
+            self.env['estate.property.offer'].create([
+                {
+                    'price': 110000,
+                    'property_id': prop2.id,
+                    'partner_id': self.buyers[0].id,
+                },
+            ])
+
+        # prop sold
+        prop2.action_set_sold()
+        with self.assertRaises(UserError):
+            self.env['estate.property.offer'].create([
+                {
+                    'price': 110000,
+                    'property_id': prop2.id,
+                    'partner_id': self.buyers[0].id,
+                },
+            ])
+
+        # prop cancelled
+        with self.assertRaises(UserError):
+            self.env['estate.property.offer'].create([
+                {
+                    'price': 110000,
+                    'property_id': prop1.id,
+                    'partner_id': self.buyers[0].id,
+                },
+            ])
+
+        # prop has already a higher offer
+
+        with self.assertRaises(UserError):
+            self.env['estate.property.offer'].create([
+                {
+                    'price': 110000,
+                    'property_id': prop3.id,
+                    'partner_id': self.buyers[0].id,
+                },
+            ])
+
+        # happy path on prop with offers
+
+        new_offer = self.env['estate.property.offer'].create([
+            {
+                'price': 210000,
+                'property_id': prop3.id,
+                'partner_id': self.buyers[0].id,
+            },
+        ])
+
+        self.assertEqual(new_offer.price, 210000)
+        self.assertEqual(prop3.best_price, 210000)
+
+        # happy path on new prop
+
+        new_offer2 = self.env['estate.property.offer'].create([
+            {
+                'price': 210000,
+                'property_id': prop4.id,
+                'partner_id': self.buyers[0].id,
+            },
+        ])
+
+        self.assertEqual(new_offer2.price, 210000)
+        self.assertEqual(prop4.best_price, 210000)
+        self.assertEqual(prop4.state, 'offer_received')
