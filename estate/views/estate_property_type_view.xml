@@ -41,6 +41,9 @@
         <field name="model">estate.property.type</field>
         <field name="arch" type="xml">
             <list string="Stages">
+                <header>
+                    <button name="%(assign_property)d" type="action" string="Assign Property"></button>
+            </header>
                 <field name="sequence" widget="handle" />
                 <field name="name" />
             </list>

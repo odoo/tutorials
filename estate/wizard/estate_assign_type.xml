@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="assign_property" model="ir.actions.act_window">
+        <field name="name">Assign Property</field>
+        <field name="res_model">assign.property</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="estate.model_estate_property_type" />
+    </record>
+    <record id="assign_property_form" model="ir.ui.view">
+        <field name="name">Assign property form view</field>
+        <field name="model">assign.property</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="name" string="name"/>
+                    <field name="property_ids" widget="many2many_tags" string="properties"   domain="[('property_type_id', '!=', property_type_id)]"/>
+                </group>
+                <footer>
+                    <button name="action_on_assign_property_type" type="object" string="Save"/>   
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

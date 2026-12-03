@@ -1,4 +1,3 @@
-from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
@@ -14,7 +13,8 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date(
-        copy=False, default=lambda self: fields.Date.today() + relativedelta(months=3)
+        copy=False,
+        default=lambda self: fields.Date.add(fields.Date.today(), months=3),
     )
 
     expected_price = fields.Float(required=True)
@@ -55,8 +55,11 @@ class EstateProperty(models.Model):
     total_area = fields.Integer(compute="_compute_total_area")
     best_price = fields.Float(compute="_compute_best_price")
 
+    event_id = fields.Integer()
+
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
+        # breakpoint()
         for record in self:
             record.total_area = record.living_area + record.garden_area
 
@@ -158,3 +161,26 @@ class EstateProperty(models.Model):
         for record in self:
             if record.state not in ("new", "cancelled"):
                 raise UserError(self.env._("Property can't be deleted"))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        record = super().create(vals_list)
+        # if vals_list:
+        #     data = self.env["event.event"].create(
+        #         {"name": "open house " + vals_list[0].get("name")}
+        #     )
+        #     record.event_id = data.id
+
+        return record
+
+    def action_open_event(self):
+        # self.ensure_one()
+        # return {
+        #     "type": "ir.actions.act_window",
+        #     "name": "Open House Event",
+        #     "res_model": "event.event",
+        #     "view_mode": "form",
+        #     "res_id": self.event_id,
+        #     "target": "current",
+        # }
+        return {}

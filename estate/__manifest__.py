@@ -9,6 +9,7 @@
     "data": [
         "security/ir.model.access.csv",
         "data/mail_template_data.xml",
+        "wizard/estate_assign_type.xml",
         "views/res.users.xml",
         "views/estate_property_offer.xml",
         "views/estate_property_views.xml",
