@@ -6,6 +6,9 @@
     'description': """Estate Property Module""",
     'depends': ['base'],
     'category': 'Real Estate/Brokerage',
+    'demo': [
+        'data/estate_property_demo.xml'
+    ],
     'data': [
         'security/estate_property_groups.xml',
         'security/ir.model.access.csv',

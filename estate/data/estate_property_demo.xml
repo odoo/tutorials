@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <data>
+        <record id="estate_property_manager_user" model="res.users">
+            <field name="name">Property Manager</field>
+            <field name="login">manager</field>
+            <field name="password">manager</field>
+        </record>
+
+        <record id="estate_property_agent_user1" model="res.users">
+            <field name="name">Property Agent1</field>
+            <field name="login">agent1</field>
+            <field name="password">agent1</field>
+        </record>
+
+        <record id="estate_property_agent_user2" model="res.users">
+            <field name="name">Property Agent2</field>
+            <field name="login">agent2</field>
+            <field name="password">agent2</field>
+        </record>
+
+        <record id="estate_property_agent_user3" model="res.users">
+            <field name="name">Property Agent3</field>
+            <field name="login">agent3</field>rapoluvenky7@gmail.com
+            <field name="password">agent3</field>
+        </record>
+
+        <!-- Record 1: New House -->
+        <record id="estate_property_demo_1" model="estate.property">
+            <field name="name">Family House</field>
+            <field name="description">Comfortable family house with a spacious garden and modern interiors.</field>
+            <field name="postcode">380015</field>
+            <field name="date_availability">2026-12-15</field>
+            <field name="expected_price">8500000</field>
+            <field name="bedrooms">3</field>
+            <field name="living_area">180</field>
+            <field name="facades">2</field>
+            <field name="garage">True</field>
+            <field name="garden">True</field>
+            <field name="garden_area">120</field>
+            <field name="garden_orientation">south</field>
+        </record>
+
+        <!-- Record 2: Offer Received Apartment -->
+        <record id="estate_property_demo_2" model="estate.property">
+            <field name="name">Modern City Apartment</field>
+            <field name="description">Modern apartment located close to the city centre with excellent amenities.</field>
+            <field name="postcode">380009</field>
+            <field name="date_availability">2027-01-10</field>
+            <field name="expected_price">6200000</field>
+            <field name="bedrooms">2</field>
+            <field name="living_area">110</field>
+            <field name="facades">1</field>
+            <field name="garage">False</field>
+            <field name="garden">False</field>
+        </record>
+
+        <!-- Record 3: Sold Villa -->
+        <record id="estate_property_demo_3" model="estate.property">
+            <field name="name">Luxury Garden Villa</field>
+            <field name="description">Spacious luxury villa with multiple bedrooms, a large garden, and private parking.</field>
+            <field name="postcode">380058</field>
+            <field name="date_availability">2026-11-20</field>
+            <field name="expected_price">18500000</field>
+            <field name="bedrooms">5</field>
+            <field name="living_area">420</field>
+            <field name="facades">4</field>
+            <field name="garage">True</field>
+            <field name="garden">True</field>
+            <field name="garden_area">300</field>
+            <field name="garden_orientation">west</field>
+        </record>
+
+        <!-- Record 4: New Penthouse -->
+        <record id="estate_property_demo_4" model="estate.property">
+            <field name="name">Premium Penthouse</field>
+            <field name="description">Elegant top-floor penthouse with a large terrace and panoramic city views.</field>
+            <field name="postcode">380001</field>
+            <field name="date_availability">2027-02-01</field>
+            <field name="expected_price">24000000</field>
+            <field name="bedrooms">4</field>
+            <field name="living_area">320</field>
+            <field name="facades">3</field>
+            <field name="garage">True</field>
+            <field name="garden">True</field>
+            <field name="garden_area">90</field>
+            <field name="garden_orientation">west</field>
+        </record>
+
+        <!-- Record 5: Offer Accepted House -->
+        <record id="estate_property_demo_5" model="estate.property">
+            <field name="name">Suburban Family Home</field>
+            <field name="description">Well-maintained family home with a peaceful neighbourhood and private garden.</field>
+            <field name="postcode">380052</field>
+            <field name="date_availability">2026-12-20</field>
+            <field name="expected_price">9500000</field>
+            <field name="bedrooms">3</field>
+            <field name="living_area">200</field>
+            <field name="facades">2</field>
+            <field name="garage">True</field>
+            <field name="garden">True</field>
+            <field name="garden_area">150</field>
+            <field name="garden_orientation">east</field>
+        </record>
+
+        <!-- Record 6: Cancelled / Inactive Studio -->
+        <record id="estate_property_demo_6" model="estate.property">
+            <field name="name">Urban Studio Apartment</field>
+            <field name="description">Compact studio apartment with an open layout and modern interiors.</field>
+            <field name="postcode">380006</field>
+            <field name="date_availability">2027-01-05</field>
+            <field name="expected_price">3500000</field>
+            <field name="active">False</field>
+            <field name="bedrooms">1</field>
+            <field name="living_area">65</field>
+            <field name="facades">1</field>
+            <field name="garage">False</field>
+            <field name="garden">False</field>
+        </record>
+
+        <!-- Record 7: Lake View Apartment -->
+        <record id="estate_property_demo_7" model="estate.property">
+            <field name="name">Riverfront Apartment</field>
+            <field name="description">Bright apartment with beautiful views and a private balcony.</field>
+            <field name="postcode">380007</field>
+            <field name="date_availability">2027-03-01</field>
+            <field name="expected_price">7800000</field>
+            <field name="bedrooms">2</field>
+            <field name="living_area">125</field>
+            <field name="facades">2</field>
+            <field name="garage">True</field>
+            <field name="garden">False</field>
+        </record>
+
+        <!-- Record 8: Weekend House -->
+        <record id="estate_property_demo_8" model="estate.property">
+            <field name="name">Green Valley Retreat</field>
+            <field name="description">Peaceful weekend home surrounded by greenery with a large private garden.</field>
+            <field name="postcode">382115</field>
+            <field name="date_availability">2027-01-15</field>
+            <field name="expected_price">7200000</field>
+            <field name="bedrooms">3</field>
+            <field name="living_area">190</field>
+            <field name="facades">3</field>
+            <field name="garage">True</field>
+            <field name="garden">True</field>
+            <field name="garden_area">250</field>
+            <field name="garden_orientation">north</field>
+        </record>
+
+        <!-- Record 9: Heritage House -->
+        <record id="estate_property_demo_9" model="estate.property">
+            <field name="name">Classic Heritage House</field>
+            <field name="description">Beautiful traditional house with classic architecture and renovated interiors.</field>
+            <field name="postcode">380016</field>
+            <field name="date_availability">2026-12-10</field>
+            <field name="expected_price">12500000</field>
+            <field name="bedrooms">4</field>
+            <field name="living_area">260</field>
+            <field name="facades">2</field>
+            <field name="garage">False</field>
+            <field name="garden">True</field>
+            <field name="garden_area">100</field>
+            <field name="garden_orientation">south</field>
+        </record>
+
+        <!-- Record 10: Large Estate -->
+        <record id="estate_property_demo_10" model="estate.property">
+            <field name="name">Grand Country Estate</field>
+            <field name="description">Large premium estate with extensive living space, private garden, and multiple parking spaces.</field>
+            <field name="postcode">382421</field>
+            <field name="date_availability">2027-03-15</field>
+            <field name="expected_price">32000000</field>
+            <field name="bedrooms">6</field>
+            <field name="living_area">600</field>
+            <field name="facades">4</field>
+            <field name="garage">True</field>
+            <field name="garden">True</field>
+            <field name="garden_area">900</field>
+            <field name="garden_orientation">south</field>
+        </record>
+    </data>
+
+</odoo>
