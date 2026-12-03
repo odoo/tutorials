@@ -1,5 +1,9 @@
+import logging
+from odoo.exceptions import UserError
 from odoo import api, fields, models
 from operator import eq, ge, gt, le, lt, ne
+
+_logger = logging.getLogger(__name__)
 
 
 class EstateProperty(models.Model):
@@ -118,7 +122,55 @@ class EstateProperty(models.Model):
             if had_values:
                 return {
                     'warning': {
-                        'title': 'Warning',
-                        'message': 'Garden Area and orientation cleared'
+                        'title': self.env._(
+                            'Warning'
+                        ),
+                        'message': self.env._(
+                            'Garden Area and orientation cleared'
+                        )
                     }
                 }
+
+    @api.autovacuum
+    def _gc_state_cancelled(self):
+        """Auto delete cancelled properties after 30 days of inactivity"""
+
+        limit = fields.Datetime.subtract(fields.Datetime.now(), days=30)
+        records = self.search([
+            ('state', '=', 'cancelled'),
+            ('write_date', '<', limit)
+        ])
+        if not records:
+            return
+        ids = records.ids
+        records.unlink()
+        _logger.info(
+            "Autovacuum deleted %d cancelled properties %s (user: %s)",
+            len(ids), ids, self.env.user.login
+        )
+
+    def action_sold(self):
+        self.ensure_one()
+        if self.state == "cancelled":
+            raise UserError(
+                self.env._("Property is cancelled already. It cannot be sold.")
+            )
+        if self.state == "sold":
+            raise UserError(
+                self.env._("This property is already sold.")
+            )
+        self.state = "sold"
+        return True
+
+    def action_cancelled(self):
+        self.ensure_one()
+        if self.state == "sold":
+            raise UserError(
+                self.env._("Property is sold already. It cannot be cancelled.")
+            )
+        if self.state == "cancelled":
+            raise UserError(
+                self.env._("This property is already cancelled")
+            )
+        self.state = "cancelled"
+        return True

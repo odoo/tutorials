@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffer(models.Model):
@@ -45,3 +46,31 @@ class EstatePropertyOffer(models.Model):
         for offer in self:
             start = (offer.create_date or fields.Datetime.now()).date()
             offer.validity = (offer.date_deadline - start).days
+
+    def action_accepted(self):
+        self.ensure_one()
+        (self.property_id.offer_ids - self).write({"status": "refused"})
+        self.property_id.write({
+            "buyer_id": self.partner_id.id,
+            "selling_price": self.price
+        })
+        self.status = "accepted"
+        return True
+
+    def action_refused(self):
+        self.ensure_one()
+        if self.status == "accepted":
+            self.property_id.write({
+                "selling_price": 0,
+                "buyer_id": False
+            })
+            self.status = "refused"
+        return True
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_accepted(self):
+        for offer in self:
+            if offer.status == "accepted":
+                raise UserError(
+                    self.env._("Accepted offer cannot be deleted.")
+                )
