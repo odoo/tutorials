@@ -1,41 +1,50 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Root Menu -->
+    <menuitem
+        id="estate_menu_root"
+        name="Real Estate"
+        sequence="10"
+        web_icon="estate,static/description/icon.png"
+    />
 
-        <!-- Root Menu -->
-        <menuitem
-                id="estate_menu_root"
-                name="Real Estate"
-                sequence="10"
-                web_icon="estate,static/description/icon.png"
-        />
+    <!-- Advertisements Menu -->
+    <menuitem
+        id="estate_menu_advertisements"
+        name="Advertisements"
+        parent="estate_menu_root"
+        sequence="10"
+    />
 
-        <!-- Advertisements Menu -->
-        <menuitem id="estate_advertisements_menu"
-                name="Advertisements"
-                parent="estate_menu_root" />
+    <menuitem
+        id="estate_menu_property"
+        name="Properties"
+        parent="estate_menu_advertisements"
+        action="estate_property_action"
+        sequence="10"
+    />
 
-        <!-- estate property -->
-        <menuitem id="estate_submenu_property"
-                name="Properties"
-                action="estate_property_view"
-                parent="estate_advertisements_menu" />
+    <!-- Settings Menu -->
+    <menuitem
+        id="estate_menu_settings"
+        name="Settings"
+        parent="estate_menu_root"
+        sequence="90"
+    />
 
+    <menuitem
+        id="estate_menu_property_type"
+        name="Property Types"
+        parent="estate_menu_settings"
+        action="estate_property_type_action"
+        sequence="10"
+    />
 
-        <!-- Setting menu -->
-        <menuitem id="estate_setting_menu"
-                name="Settings"
-                parent="estate_menu_root" />
-
-        <!-- estate property type -->
-        <menuitem id="estate_menu_property_type"
-                name="Property Type"
-                parent="estate_setting_menu"
-                action="estate_property_type_view" />
-
-        <!-- estate property tag -->
-        <menuitem id="estate_menu_property_tag"
-                name="Property Tag"
-                parent="estate_setting_menu"
-                action="estate_property_tag_view" />
-
+    <menuitem
+        id="estate_menu_property_tag"
+        name="Property Tags"
+        parent="estate_menu_settings"
+        action="estate_property_tag_action"
+        sequence="20"
+    />
 </odoo>

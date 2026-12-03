@@ -1,4 +1,3 @@
-from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
@@ -14,7 +13,8 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date(
-        copy=False, default=lambda self: fields.Date.today() + relativedelta(months=3)
+        copy=False,
+        default=lambda self: fields.Date.add(fields.Date.today(), months=3),
     )
 
     expected_price = fields.Float(required=True)
@@ -43,17 +43,25 @@ class EstateProperty(models.Model):
             ("cancelled", "Cancelled"),
         ],
         default="new",
-        store=True,
         tracking=True,
     )
 
     property_type_id = fields.Many2one("estate.property.type")
-    buyer_id = fields.Many2one("res.partner", copy=False)
+    buyer_id = fields.Many2one("res.partner", copy=False, readonly=True)
     salesperson_id = fields.Many2one("res.users", default=lambda self: self.env.user)
     tag_ids = fields.Many2many("estate.property.tag")
     offer_ids = fields.One2many("estate.property.offer", "property_id")
     total_area = fields.Integer(compute="_compute_total_area")
     best_price = fields.Float(compute="_compute_best_price")
+
+    _check_expected_price = models.Constraint(
+        "CHECK(expected_price > 0)",
+        "The expected price of property must be positive.",
+    )
+    _check_selling_price_positive = models.Constraint(
+        "CHECK(selling_price >= 0)",
+        "The selling price of property must be positive.",
+    )
 
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
@@ -62,9 +70,25 @@ class EstateProperty(models.Model):
 
     @api.depends("offer_ids.price")
     def _compute_best_price(self):
-
         for record in self:
-            record.best_price = max(record.offer_ids.mapped("price"), default=0)
+            record.best_price = max(record.offer_ids.mapped("price"), default=0.0)
+
+    @api.constrains("selling_price", "expected_price")
+    def _check_selling_price(self):
+        for record in self:
+            if float_is_zero(record.selling_price, precision_rounding=0.01):
+                continue
+
+            min_price = record.expected_price * 0.9
+            if (
+                float_compare(record.selling_price, min_price, precision_rounding=0.01)
+                < 0
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "Selling price cannot be less than 90% of expected price."
+                    )
+                )
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -73,15 +97,22 @@ class EstateProperty(models.Model):
             self.garden_orientation = "north"
         else:
             self.garden_area = 0
-            self.garden_orientation = ""
+            self.garden_orientation = False
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_property_not_new_and_cancelled(self):
+        for record in self:
+            if record.state not in ("new", "cancelled"):
+                raise UserError(self.env._("Property can't be deleted."))
 
     def action_on_sold_button(self):
         self.ensure_one()
-
+        if self.state == "cancelled":
+            raise UserError(self.env._("Cancelled property cannot be sold."))
         if not self.buyer_id:
             raise UserError(
                 self.env._(
-                    "Please assign a buyer_id before sending the Sold confirmation email."
+                    "Please assign a buyer before sending the Sold confirmation email."
                 )
             )
 
@@ -107,54 +138,18 @@ class EstateProperty(models.Model):
             },
         }
 
-    def message_post(self, **kwargs):
-        res = super().message_post(**kwargs)
-        if (
-            self.env.context.get("mark_estate_as_sold")
-            and self.state == "offer_accepted"
-        ):
-            self.state = "sold"
-            # self.create_invoice()
-        return res
-
-    # def create_invoice(self):
-    #     return True
-
     def action_on_cancel_button(self):
-        if self.state != "sold":
-            self.state = "cancelled"
-        else:
-            raise UserError(self.env._("Sold property cannot be cancelled."))
-
-    _check_expected_price = models.Constraint(
-        "CHECK(expected_price > 0)",
-        "The expected price of property must be positive",
-    )
-    _check_selling_price = models.Constraint(
-        "CHECK(selling_price >= 0)",
-        "The selling price of property must be positive",
-    )
-
-    @api.constrains("selling_price", "expected_price")
-    def _check_selling_price(self):
         for record in self:
-            if float_is_zero(record.selling_price, precision_rounding=0.01):
-                continue
+            if record.state == "sold":
+                raise UserError(self.env._("Sold property cannot be cancelled."))
+            record.state = "cancelled"
 
-            min_price = record.expected_price * 0.9
-
-            if (
-                float_compare(record.selling_price, min_price, precision_rounding=0.01)
-                < 0
-            ):
-                raise ValidationError(
-                    self.env._(
-                        "Selling price cannot be less than 90% of expected price."
-                    )
-                )
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_if_property_not_new_and_cancelled(self):
+    def action_mark_as_sold(self):
         for record in self:
-            if record.state not in ("new", "cancelled"):
-                raise UserError(self.env._("Property can't be deleted"))
+            if record.state == "offer_accepted":
+                record.state = "sold"
+
+    def _message_post_after_hook(self, message, msg_vals):
+        if self.env.context.get("mark_estate_as_sold"):
+            self.filtered(lambda r: r.state == "offer_accepted").action_mark_as_sold()
+        return super()._message_post_after_hook(message, msg_vals)

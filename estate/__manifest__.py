@@ -1,15 +1,17 @@
 {
     "name": "Real Estate",
     "version": "1.0",
+    "category": "Sales/Real Estate",
     "summary": "Manage real estate properties and offers",
-    "description": "This is my first estate module.",
+    "description": "Manage real estate properties, property types, tags, and buyer offers.",
     "author": "Gautam",
     "license": "LGPL-3",
     "depends": ["base", "mail"],
     "data": [
         "security/ir.model.access.csv",
         "data/mail_template_data.xml",
-        "views/res.users.xml",
+        "wizard/estate_assign_type.xml",
+        "views/res_users_views.xml",
         "views/estate_property_offer.xml",
         "views/estate_property_views.xml",
         "views/estate_property_type_view.xml",
@@ -22,5 +24,4 @@
         "demo/demo_estate_property.xml",
     ],
     "application": True,
-    "installable": True,
 }

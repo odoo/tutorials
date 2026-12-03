@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate_property_view_form_inherit_event" model="ir.ui.view">
+        <field name="name">estate.property.view.form.inherit.event</field>
+        <field name="model">estate.property</field>
+        <field name="inherit_id" ref="estate.estate_property_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button
+                    name="action_open_event"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-calendar"
+                    string="Event"
+                    invisible="not event_id"
+                />
+            </xpath>
+            <xpath expr="//field[@name='property_type_id']" position="after">
+                <field name="event_id"/>
+            </xpath>
+            <xpath expr="//field[@name='offer_ids']/list/field[@name='partner_id']" position="before">
+                <field name="registration_id" options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+            <xpath expr="//field[@name='offer_ids']/list/field[@name='partner_id']" position="attributes">
+                <attribute name="column_invisible">True</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
