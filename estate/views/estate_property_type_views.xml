@@ -23,13 +23,22 @@
         <field name="model">estate.property.type</field>
         <field name="arch" type="xml">
             <form string="create or edit">
+                <div class="oe_button_box" name="button_box">
+                    <button
+                        name="action_offers_with_property_type"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-money">
+                        <field name="offer_count" widget="statinfo" string="offers" />
+                    </button>
+                </div>
                 <h1>
                     <field name="name" placeholder="Title" />
                 </h1>
                 <notebook>
                     <page string="Properties" >
                         <field name="property_ids" readonly="True">
-                            <list >
+                            <list>
                                 <field name="name" />
                                 <field name="expected_price" />
                                 <field name="status" />
