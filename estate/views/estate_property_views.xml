@@ -47,8 +47,7 @@
                     <field 
                         name="state" 
                         widget="statusbar" 
-                        statusbar_visible="new,offer_received,offer_accepted"
-                        options="{'clickable':'1'}" />
+                        statusbar_visible="new,offer_received,offer_accepted" />
                 </header>
                 <sheet>
                     <div>
@@ -69,7 +68,7 @@
                         </group>
                         <group>
                             <field name="expected_price" />
-                            <field name="best_price" />
+                            <field name="best_price" invisible="not offer_ids"/>
                             <field name="selling_price" />
                         </group>
                     </group>
@@ -82,8 +81,8 @@
                                 <field name="facades" />
                                 <field name="garage" />
                                 <field name="garden" />
-                                <field name="garden_area" />
-                                <field name="garden_orientation" />
+                                <field name="garden_area" invisible="not garden" />
+                                <field name="garden_orientation" invisible="not garden" />
                                 <field name="total_area" />
                             </group>
                         </page>
@@ -104,7 +103,10 @@
                                         title="Refuse offer"
                                         type="object"
                                         icon="close"/>
-                                    <field name="status" />
+                                    <field 
+                                        name="status" 
+                                        widget="badge" 
+                                        decoration-success="status == 'accepted'" />
                                 </list>
                             </field>
                         </page>

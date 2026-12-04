@@ -47,30 +47,79 @@ class EstatePropertyOffer(models.Model):
             start = (offer.create_date or fields.Datetime.now()).date()
             offer.validity = (offer.date_deadline - start).days
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        """ Change state of property to offer_received
+        on first offer creation
+        """
+
+        offers = super().create(vals_list)
+        offers.property_id.filtered(
+            lambda p: p.state == "new"
+        ).write({"state": "offer_received"})
+        return offers
+
     def action_accepted(self):
+        """ Accept current offer and update property state """
+
         self.ensure_one()
         (self.property_id.offer_ids - self).write({"status": "refused"})
         self.property_id.write({
             "buyer_id": self.partner_id.id,
-            "selling_price": self.price
+            "selling_price": self.price,
+            "state": "offer_accepted"
         })
         self.status = "accepted"
         return True
 
     def action_refused(self):
+        """ Refuse current offer and update property state """
+
         self.ensure_one()
         if self.status == "accepted":
             self.property_id.write({
                 "selling_price": 0,
-                "buyer_id": False
+                "buyer_id": False,
+                "state": "offer_received"
             })
-            self.status = "refused"
+        self.status = "refused"
+
+        # Inform user all offers on current property are refused
+        if all(
+            offer.status == "refused"
+            for offer in self.property_id.offer_ids
+        ):
+            return {
+                "type": "ir.actions.client",
+                "tag": "display_notification",
+                "params": {
+                    "message": self.env._(
+                        "All offers for this property are refused."
+                    ),
+                    "type": "info",
+                    "next": {
+                        "type": "ir.actions.client",
+                        "tag": "soft_reload"
+                    }
+                }
+            }
         return True
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_accepted(self):
+        """ Raise if user tries to delete accepted offer """
         for offer in self:
             if offer.status == "accepted":
                 raise UserError(
                     self.env._("Accepted offer cannot be deleted.")
                 )
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_reset_property_state(self):
+        """ Reset property state back to new if all offers on
+        current property are deleted
+        """
+
+        for prop in self.property_id:
+            if not (prop.offer_ids - self) and prop.state == "offer_received":
+                prop.state = "new"
