@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Relation Fields -->
+    <record id="field_estate_property_offer_buyer_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property_offer"/>
+        <field name="name">x_buyer_id</field>
+        <field name="field_description">Customer</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.partner</field>
+        <field name="required">True</field>
+        <field name="on_delete">cascade</field>
+    </record>
+    <record id="field_estate_property_offer_property_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property_offer"/>
+        <field name="name">x_property_id</field>
+        <field name="field_description">Property</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_estate.property</field>
+        <field name="required">True</field>
+        <field name="on_delete">cascade</field>
+    </record>
+
+    <!-- Many2one -->
+    <record id="field_estate_property_property_type_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_property_type_id</field>
+        <field name="field_description">Property Type</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">x_estate.property.type</field>
+        <field name="required">True</field>
+        <field name="on_delete">cascade</field>
+    </record>
+    <record id="field_estate_property_buyer_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_buyer_id</field>
+        <field name="field_description">Customer</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.partner</field>
+    </record>
+    <record id="field_estate_property_salesperson_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_salesperson_id</field>
+        <field name="field_description">Salesperson</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.users</field>
+        <field name="domain">[('share', '=', False)]</field>
+    </record>
+
+    <record id="field_estate_property_sale_order_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_sale_order_id</field>
+        <field name="field_description">Sale Order</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">sale.order</field>
+    </record>
+
+    <!-- Many2many -->
+    <record id="field_estate_property_property_tag_ids" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_property_tag_ids</field>
+        <field name="field_description">Tags</field>
+        <field name="ttype">many2many</field>
+        <field name="relation">x_estate.property.tag</field>
+    </record>
+
+    <!-- One2many -->
+    <record id="field_estate_property_property_offer_ids" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_property_offer_ids</field>
+        <field name="field_description">Offers</field>
+        <field name="ttype">one2many</field>
+        <field name="relation">x_estate.property.offer</field>
+        <field name="relation_field">x_property_id</field>
+    </record>
+
+    <!-- Related -->
+    <record id="field_estate_property_country_id" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">x_country_id</field>
+        <field name="field_description">Buyer's Country</field>
+        <field name="ttype">many2one</field>
+        <field name="relation">res.country</field>
+        <field name="related">x_buyer_id.country_id</field>
+        <field name="readonly">True</field>
+        <field name="store">False</field>
+    </record>
+</odoo>

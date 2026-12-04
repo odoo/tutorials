@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Website Controller -->
+    <record id="server_action_estate_list" model="ir.actions.server">
+        <field name="name">Estate List Controller</field>
+        <field name="model_id" ref="estate.model_estate_property" />
+        <field name="website_published">True</field>
+        <field name="website_path">estate</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_public'))]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+html = '<html><body><h1>Properties</h1><ul>'
+for property in request.env['x_estate.property'].search([]):
+    html += f'<li>{property.x_name}</li>'
+html += '</ul></body></html>'
+response = request.make_response(html)
+        ]]></field>
+    </record>
+
+    <record id="server_action_estate_json_list" model="ir.actions.server">
+        <field name="name">Estate JSON List Controller</field>
+        <field name="model_id" ref="estate.model_estate_property" />
+        <field name="website_published">True</field>
+        <field name="website_path">estate_json</field>
+        <field name="group_ids" eval="[Command.link(ref('base.group_public'))]"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+properties = request.env['x_estate.property'].search([])
+data = []
+for property in properties:
+    data.append(property.x_name)
+response = request.make_json_response(data, headers=None, cookies=None, status=200)
+        ]]></field>
+    </record>
+</odoo>

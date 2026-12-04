@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="x_estate_property_offer_view_list" model="ir.ui.view">
+        <field name="name">x_estate.property.offer.list</field>
+        <field name="model">x_estate.property.offer</field>
+        <field name="arch" type="xml">
+            <list string="Offers">
+                <field name="x_price"/>
+                <field name="x_buyer_id"/>
+                <field name="x_state"/>
+                <button name="estate.action_x_estate_property_offer_accept" 
+                    type="action" 
+                    string="Accept" 
+                    icon="check"
+                    invisible="x_state != 'pending'"/>
+            </list>
+        </field>
+    </record>
+</odoo>

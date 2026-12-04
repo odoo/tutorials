@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="x_estate_website_property_view_form" model="ir.ui.view">
+        <field name="name">x_estate.property.form.inherit.estate_website</field>
+        <field name="model">x_estate.property</field>
+        <field name="inherit_id" ref="estate.x_estate_property_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='x_date_availability']" position="after">
+                <field name="x_api_published"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

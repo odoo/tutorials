@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Actions -->
+     <record id="action_x_estate_property_offer_accept" model="ir.actions.server">
+        <field name="model_id" ref="estate.model_estate_property_offer"/>
+        <field name="name">Accept</field>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+for offer in records:
+    property = offer.x_property_id
+    property['x_selling_price'] = offer.x_price
+    property['x_buyer_id'] = offer.x_buyer_id
+    property.x_property_offer_ids['x_state'] = 'refused'
+    offer['x_state'] = 'accepted'
+        ]]>
+        </field>
+    </record>
+    
+    <record id="action_x_estate_property_refuse_all_offers" model="ir.actions.server">
+        <field name="model_id" ref="estate.model_estate_property"/>
+        <field name="name">Refuse All Offers</field>
+        <field name="state">code</field>
+        <field name="binding_model_id" ref="estate.model_estate_property"/>
+        <field name="binding_view_types">tree,form</field>
+        <field name="code"><![CDATA[
+records.x_offer_ids.write({'x_status': 'refused'})
+        ]]>
+        </field>
+    </record>
+
+    <!-- Overriding via UI element -->
+    <record id="action_x_estate_property_create_from_sale_order_btn" model="ir.actions.server">
+        <field name="name">Confirm and create property from sale order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+env.ref('estate.action_x_estate_property_create_from_sale_order_auto').with_context(
+    active_model=records._name,
+    active_ids=records.ids,
+    active_id=record.id if record else False
+).run()
+        ]]></field>
+    </record>
+
+    <!-- Overriding via Automation rules-->
+    <record id="action_x_estate_property_create_from_sale_order_auto" model="ir.actions.server">
+        <field name="name">Create property from sale order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code"><![CDATA[
+for order in records:
+    property_type = env['x_estate.property.type'].sudo().search([('x_name', '=', 'Residential')], limit=1)
+    property = env['x_estate.property'].sudo().create({
+        'x_name': order.name,
+        'x_expected_price': 0,
+        'x_selling_price': 0,
+        'x_sale_order_id': order.id,
+        'x_property_type_id': property_type.id,
+    })
+        ]]></field>
+    </record>
+</odoo>

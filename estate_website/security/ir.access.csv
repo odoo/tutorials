@@ -1,0 +1,3 @@
+id,name,model_id,group_id:id,operation,domain
+access_estate_property_r,x_estate.property,x_estate.property,base.group_public,r,"[('x_api_published', '=', True)]"
+access_estate_property_u,x_estate.property,x_estate.property,base.group_public,u,"[('id', '=', False)]"
