@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_sale_order_form" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.estate</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_confirm'][@type='object']" position="attributes">
+                <attribute name="type">action</attribute>
+                <attribute name="name">estate.action_x_estate_property_create_from_sale_order_btn</attribute>
+            </xpath>
+            <!-- since the button is present twice in the original view, we need to replace it twice -->
+            <xpath expr="//button[@name='action_confirm'][@type='object']" position="attributes">
+                <attribute name="type">action</attribute>
+                <attribute name="name">estate.action_x_estate_property_create_from_sale_order_btn</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

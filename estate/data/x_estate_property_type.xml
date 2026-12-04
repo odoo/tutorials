@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="x_estate_property_type_residential" model="x_estate.property.type">
+            <field name="x_name">Residential</field>
+        </record>
+        <record id="x_estate_property_type_commercial" model="x_estate.property.type">
+            <field name="x_name">Commercial</field>
+        </record>
+        <record id="x_estate_property_type_industrial" model="x_estate.property.type">
+            <field name="x_name">Industrial</field>
+        </record>
+        <record id="x_estate_property_type_land" model="x_estate.property.type">
+            <field name="x_name">Land</field>
+        </record>
+    </data>
+</odoo>
