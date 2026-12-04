@@ -7,6 +7,7 @@ class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
     _table = "estate_property"
+    _order = "id desc"
 
     name = fields.Char(required=True)
     description = fields.Text()
