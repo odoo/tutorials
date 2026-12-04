@@ -1,0 +1,30 @@
+<odoo>
+    <record id="rule_public_user_no_write" model="ir.rule">
+        <field name="name">Public User: Prevent Write on Properties</field>
+        <!-- Le modèle concerné -->
+        <field name="model_id" ref="model_real_estate_property"/>
+        <!-- Le groupe ciblé : base.group_public -->
+        <field name="groups" eval="[(4, ref('base.group_public'))]"/>
+        <!-- Le domaine impossible : aucune ligne ne correspond -->
+        <field name="domain_force">[('id', '=', False)]</field>
+        <!-- On applique cette règle UNIQUEMENT sur l'opération d'écriture (write) -->
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_public_user_read_published" model="ir.rule">
+        <field name="name">Public User: Read Published Properties</field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="groups" eval="[(4, ref('base.group_public'))]"/>
+        <!-- Domaine métier : uniquement les biens publiés -->
+        <field name="domain_force">[('x_api_published', '=', True)]</field>
+        <!-- S'applique UNIQUEMENT à la lecture (read) -->
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+</odoo>
