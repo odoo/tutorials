@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="field_estate_property_offer_price" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property_offer"/>
+        <field name="name">x_price</field>
+        <field name="field_description">Price</field>
+        <field name="ttype">float</field>
+        <field name="required">True</field>
+    </record>
+    <record id="field_estate_property_offer_state" model="ir.model.fields">
+        <field name="model_id" ref="estate.model_estate_property_offer"/>
+        <field name="name">x_state</field>
+        <field name="field_description">Status</field>
+        <field name="ttype">selection</field>
+    </record>
+
+    <record id="option_property_offer_state_pending" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_estate_property_offer_state"/>
+        <field name="sequence">1</field>
+        <field name="value">pending</field>
+        <field name="name">Pending</field>
+    </record>
+    <record id="option_property_offer_state_accepted" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_estate_property_offer_state"/>
+        <field name="sequence">2</field>
+        <field name="value">accepted</field>
+        <field name="name">Accepted</field>
+    </record>
+    <record id="option_property_offer_state_refused" model="ir.model.fields.selection">
+        <field name="field_id" ref="field_estate_property_offer_state"/>
+        <field name="sequence">3</field>
+        <field name="value">refused</field>
+        <field name="name">Refused</field>
+    </record>
+
+    <record id="default_estate_property_offer_state" model="ir.default">
+        <field name="field_id" ref="estate.field_estate_property_offer_state"/>
+        <field name="json_value">"pending"</field>
+    </record>
+</odoo>
