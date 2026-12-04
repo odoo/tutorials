@@ -18,6 +18,9 @@
                         class="oe_highlight" />
                     <button name="action_set_property_status_cancel" type="object" string="Cancel"
                         class="oe_highlight" />
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="new,offer_received,offer_accepted,sold"
+                        options="{'clickable': True}" />
                 </header>
                 <sheet>
                     <h1>
@@ -28,7 +31,6 @@
                     <separator />
                     <group>
                         <group>
-                            <field name="state" />
                             <field name="property_type_id" />
                             <field name="postal_code" />
                             <field name="date_availability" />
