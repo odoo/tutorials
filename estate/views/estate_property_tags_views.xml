@@ -5,4 +5,14 @@
         <field name="res_model">estate.property.tags</field>
         <field name="view_mode">list,form</field>
     </record>
+    <record id="estate_property_tags_view_list" model="ir.ui.view">
+        <field name="name">estate.property.tags.list</field>
+        <field name="model">estate.property.tags</field>
+        <field name="arch" type="xml">
+            <list string="Property tags">
+                <field name="name"/>
+                <field name="number_of_properties"/>
+            </list>
+        </field>
+    </record>
 </odoo>

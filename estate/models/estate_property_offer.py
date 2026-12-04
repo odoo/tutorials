@@ -7,7 +7,7 @@ class EstatePropertyOffer(models.Model):
 
     price = fields.Float()
     status = fields.Selection(
-        copy=False, selection=[('accepted', "Accepted"), ('refused', "Refused")]
+        copy=False, readonly=True, selection=[('accepted', "Accepted"), ('refused', "Refused")]
     )
     partner_id = fields.Many2one(comodel_name="res.partner", required=True)
     property_id = fields.Many2one(
@@ -32,3 +32,15 @@ class EstatePropertyOffer(models.Model):
                 i.validity = (i.date_deadline - i.create_date.date()).days
             else:
                 i.validity = (i.date_deadline - fields.Date.today()).days
+
+    def action_accepted(self):
+        for offer in self:
+            offer.status = 'accepted'
+            other_offers = offer.property_id.offer_ids - offer
+            other_offers.write({'status': 'refused'})
+            offer.property_id.selling_price = offer.price
+            offer.property_id.buyer_id = offer.partner_id
+
+    def action_refused(self):
+        for offer in self:
+            offer.status = 'refused'
