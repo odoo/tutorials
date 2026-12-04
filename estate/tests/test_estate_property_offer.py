@@ -1,6 +1,7 @@
 from .common import BaseStateEstate
 from odoo.exceptions import UserError
 
+
 class EstatePropertyOfferTestCase(BaseStateEstate):
 
     # Computed

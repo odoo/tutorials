@@ -1,0 +1,16 @@
+<odoo>
+    <record id="estate2_property_tag_view_list" model="ir.ui.view">
+        <field name="name">estate2.property.tag.view.list</field>
+        <field name="model">x_estate2.property.tag</field>
+        <field name="arch" type="xml">
+            <list name="Tags">
+                <field name="x_name"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="estate2_property_tag_action" model="ir.actions.act_window">
+        <field name="name">Estate Property Tags Action</field>
+        <field name="res_model">x_estate2.property.tag</field>
+    </record>
+</odoo>

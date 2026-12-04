@@ -1,5 +1,6 @@
 from odoo.tests import TransactionCase
 
+
 class BaseStateEstate(TransactionCase):
     @classmethod
     def setUpClass(cls):
