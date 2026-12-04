@@ -1,4 +1,5 @@
 from odoo import api, models, fields
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOfferModel(models.Model):
@@ -38,6 +39,19 @@ class EstatePropertyOfferModel(models.Model):
         for record in self:
             create_date = record.create_date.date() if record.create_date else fields.Date.today()
             record.validity = (record.date_deadline - create_date).days
+
+    @api.model
+    def create(self, vals_list):
+        for vals in vals_list:
+            offer_property = self.env['estate.property'].browse(vals['property_id'])
+
+            max_offer_price = max(offer_property.offer_ids.mapped(lambda offer: offer.price), default=0)
+            if vals['price'] <= max_offer_price:
+                raise UserError("The price must be greater than %s!" % max_offer_price)
+
+            offer_property.status = 'offer_received'
+
+        return super().create(vals)
 
     def offer_accepted(self):
         self.ensure_one()
