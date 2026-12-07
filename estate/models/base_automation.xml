@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="automation_rule_x_estate_property_create_from_sale_order" model="base.automation">
+        <field name="name">Create property from sale order</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="trigger">on_state_set</field>
+        <field name="trg_selection_field_id" ref="sale.selection__sale_order__state__sale"/>
+        <field name="trigger_field_ids" eval="[(4, ref('sale.field_sale_order__state'))]"/>
+        <field name="action_server_ids" eval="[(4, ref('action_x_estate_property_create_from_sale_order_auto'))]"/>
+    </record>
+</odoo>

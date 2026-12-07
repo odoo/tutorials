@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="x_estate_property_tag_cosy" model="x_estate.property.tag">
+            <field name="x_name">Cosy</field>
+        </record>
+        <record id="x_estate_property_tag_modern" model="x_estate.property.tag">
+            <field name="x_name">Modern</field>
+        </record>
+    </data>
+</odoo>
