@@ -19,6 +19,8 @@ class EstatePorpertyOffer(models.Model):
     # Relational Fields
     partner_id = fields.Many2one("res.partner", "Partner", required=True)
     property_id = fields.Many2one("estate.property", "Property", required=True)
+    property_type_id = fields.Many2one(
+        related="property_id.property_type_id", string="Property Type", store=True)
 
     _check_offer_price = models.Constraint(
         'CHECK(price > 0)',
