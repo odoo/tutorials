@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate2_property_type_view_list" model="ir.ui.view">
+        <field name="name">estate2.property.type.view.list</field>
+        <field name="model">x_estate2.property.type</field>
+        <field name="arch" type="xml">
+            <list name="Property types">
+                <field name="x_name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="estate2_property_type_action" model="ir.actions.act_window">
+        <field name="name">Estate2 Property Types Action</field>
+        <field name="res_model">x_estate2.property.type</field>
+    </record>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+     <record id="action_website_estate_properties" model="ir.actions.server">
+        <field name="name">Website: Get Published Properties JSON</field>
+        <field name="model_id" ref="base.model_ir_filters"/>
+        <field name="state">code</field>
+        <field name="website_published" eval="True"/>
+        <field name="website_path">estate</field>
+        <field name="code"><![CDATA[
+properties = env['x_estate2.property'].search([])
+data = [
+    {
+        'id': p.id,
+        'name': p.x_name,
+        'expected_price': p.x_expected_price,
+        'living_area': p.x_living_area,
+    }
+    for p in properties
+]
+response = request.make_json_response(data)
+        ]]></field>
+    </record>
+</odoo>

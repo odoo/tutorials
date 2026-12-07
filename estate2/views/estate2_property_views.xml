@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate2_property_view_list" model="ir.ui.view">
+        <field name="name">estate2.property.view.list</field>
+        <field name="model">x_estate2.property</field>
+        <field name="arch" type="xml">
+            <list string="Properties">
+                <field name="x_name"/>
+                <field name="x_postcode"/>
+                <field name="x_bedrooms"/>
+                <field name="x_living_area"/>
+                <field name="x_expected_price"/>
+                <field name="x_selling_price" optional="hide"/>
+                <field name="x_date_availability" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="estate2_property_view_form" model="ir.ui.view">
+        <field name="name">estate2.property.view.form</field>
+        <field name="model">x_estate2.property</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!--- <button name="estate2.action_x_estate_property_refuse_all_offers" type="action" string="Refuse all offers"/> -->
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="x_name"/>
+                            <field name="x_postcode"/>
+                            <field name="x_description"/>
+                            <field name="x_property_tag_ids" 
+                                widget="many2many_tags" 
+                                options="{'color_field': 'x_color_tag',
+                                'on_tag_click': 'edit_color'}"/>
+                        </group>
+                        <group>
+                            <field name="x_expected_price"/>
+                            <field name="x_selling_price"/>
+                            <field name="x_date_availability"/>
+                            <field name="x_api_published"/>
+                        </group>
+                    </group>
+                        <notebook>
+                            <page string="Details">
+                                <group>
+                                    <field name="x_property_type_id"/>
+                                    <field name="x_bedrooms"/>
+                                    <field name="x_living_area"/>
+                                    <field name="x_facades"/>
+                                    <field name="x_garage"/>
+                                    <field name="x_garden"/>
+                                </group>
+                                <group invisible="not x_garden">
+                                    <field name="x_garden_area"/>
+                                    <field name="x_garden_orientation"/>
+                                </group>
+                                <group>
+                                    <field name="x_total_area"/>
+                                </group>
+                            </page>
+                            <page string="Offers">
+                                <group>
+                                    <field name="x_property_offer_ids"/>
+                                </group>
+                            </page>
+                            <page string="More infos">
+                                <group>
+                                    <field name="x_user_id"/>
+                                    <field name="x_partner_id"/>
+                                </group>
+                            </page>
+                        </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="estate2_property_action" model="ir.actions.act_window">
+        <field name="name">Estate2 Property Action</field>
+        <field name="res_model">x_estate2.property</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

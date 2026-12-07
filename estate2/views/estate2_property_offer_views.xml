@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate2_property_offer_view_list" model="ir.ui.view">
+        <field name="name">estate2.property.offer.view.list</field>
+        <field name="model">x_estate2.property.offer</field>
+        <field name="arch" type="xml">
+            <list name="Offers">
+                <field name="x_price"/>
+                <field name="x_partner_id"/>
+                <field name="x_offer_state"/>
+                <button name="estate2.action_x_offer_accept_offer_refuse_other" 
+                type="action" 
+                string="Accept"
+                invisible="x_offer_state in ('accepted','refused')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="estate2_property_offer_view_form" model="ir.ui.view">
+        <field name="name">estate2.property.offer.view.form</field>
+        <field name="model">x_estate2.property.offer</field>
+        <field name="arch" type="xml">
+            <form name="Offers Form">
+                    <field name="x_price"/>
+                    <field name="x_partner_id"/>
+                    <field name="x_offer_state"/>
+            </form>
+        </field>
+    </record>
+
+</odoo>

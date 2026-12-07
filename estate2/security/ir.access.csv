@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_real_estate_property,access_real_estate_property,x_estate2.property,base.group_user,crud
+access_real_estate_property_type,access_real_estate_property_type,x_estate2.property.type,base.group_user,crud
+access_real_estate_property_tag,access_real_estate_property_tag,x_estate2.property.tag,base.group_user,crud
+access_real_estate_property_offer,access_real_estate_property_offer,x_estate2.property.offer,base.group_user,crud
+access_real_estate_property_public_write,access_real_estate_property_public_write,x_estate2.property,base.group_public,"r"
