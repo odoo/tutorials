@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate_property_view_form_inherit_sign" model="ir.ui.view">
+        <field name="name">estate.property.form.inherit.sign</field>
+        <field name="model">estate.property</field>
+        <field name="inherit_id" ref="estate.estate_property_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="signature_pending" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='offer_ids']/list/button[@name='action_accept']"
+                   position="attributes">
+                <attribute name="invisible">status or parent.signature_pending</attribute>
+            </xpath>
+              <xpath expr="//field[@name='offer_ids']/list/button[@name='action_refuse']"
+                   position="attributes">
+                <attribute name="invisible">status or parent.signature_pending</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
