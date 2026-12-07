@@ -5,7 +5,6 @@ class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Real Estate Property"
     _order = "id asc"
-    
     name = fields.Char(required=True)
     description = fields.Text()
     postcode = fields.Char()
