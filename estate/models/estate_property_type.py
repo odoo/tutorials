@@ -10,6 +10,8 @@ class EstatePropertyType(models.Model):
         comodel_name="estate.property", inverse_name="property_type_id")
     number_of_properties = fields.Integer(
         compute="_compute_number_of_properties")
+    _check_name = models.Constraint(
+        'unique(name)', 'Property type name must be unique.')
 
     @api.depends("property_ids")
     def _compute_number_of_properties(self):

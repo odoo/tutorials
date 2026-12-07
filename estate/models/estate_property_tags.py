@@ -9,6 +9,7 @@ class EstatePropertyTags(models.Model):
     property_ids = fields.Many2many(comodel_name="estate.property")
     number_of_properties = fields.Integer(
         compute="_compute_number_of_properties")
+    _check_name = models.Constraint('unique(name)', 'Tag name must be unique.')
 
     @api.depends("property_ids")
     def _compute_number_of_properties(self):
