@@ -21,6 +21,6 @@ class EstateProperty(models.Model):
         string='Face',
         selection=[('north', 'North'),
                     ('south', 'South'),
-                    ('east', 'East'), 
+                    ('east', 'East'),
                     ('west', 'West')]
     )
