@@ -1,5 +1,6 @@
 from odoo import models, fields
 
+
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Real Estate Property"
@@ -18,11 +19,9 @@ class EstateProperty(models.Model):
     garden = fields.Boolean()
     garden_area = fields.Integer()
     garden_orientation = fields.Selection(
-        string = 'Face',
-        selection = [('north','North'),
-                     ('south','South'),
-                     ('east','East'), 
-                     ('west','West')]
+        string='Face',
+        selection=[('north', 'North'),
+                    ('south', 'South'),
+                    ('east', 'East'), 
+                    ('west', 'West')]
     )
-    
-    
