@@ -33,6 +33,11 @@ class EstatePropertyOffer(models.Model):
         string="Deadline"
     )
 
+    _check_price = models.Constraint(
+        "CHECK(price > 0)",
+        "Price must be strictly positive"
+    )
+
     @api.depends('create_date', 'validity')
     def _compute_date_deadline(self):
         for offer in self:

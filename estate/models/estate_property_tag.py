@@ -7,3 +7,7 @@ class EstatePropertyTag(models.Model):
 
     name = fields.Char(string="Property Tag", required=True)
     color = fields.Integer()
+
+    _unique_name = models.Constraint(
+        "UNIQUE(name)"
+    )

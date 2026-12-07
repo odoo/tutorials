@@ -1,5 +1,5 @@
 {
-    'name':  'Real Estate',
+    'name': 'Real Estate',
     'version': '1.0',
     'depends': ['base'],
     'author': 'Jolly Patel',

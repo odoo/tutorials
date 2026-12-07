@@ -1,6 +1,7 @@
 import logging
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo import api, fields, models
+from odoo.tools import float_is_zero, float_compare
 from operator import eq, ge, gt, le, lt, ne
 
 _logger = logging.getLogger(__name__)
@@ -80,6 +81,16 @@ class EstateProperty(models.Model):
         search="_search_best_price"
     )
 
+    _check_expected_price = models.Constraint(
+        "CHECK(expected_price > 0)",
+        "Expected price must be strictly posititve."
+    )
+
+    _check_selling_price = models.Constraint(
+        "CHECK(selling_price >= 0)",
+        "Selling price must be positive."
+    )
+
     @api.depends("garden_area", "living_area")
     def _compute_total_area(self):
         for record in self:
@@ -95,13 +106,13 @@ class EstateProperty(models.Model):
         if operator not in ["=", ">", "<", "!=", ">=", "<="]:
             raise NotImplementedError(f"Unsupported Operator {operator}")
         ops = {
-                "=": eq,
-                ">": gt,
-                "<": lt,
-                "!=": ne,
-                ">=": ge,
-                "<=": le
-            }
+            "=": eq,
+            ">": gt,
+            "<": lt,
+            "!=": ne,
+            ">=": ge,
+            "<=": le
+        }
         props = self.search([]).filtered(
             lambda prop: ops[operator](
                 prop.best_price,
@@ -174,3 +185,22 @@ class EstateProperty(models.Model):
             )
         self.state = "cancelled"
         return True
+
+    @api.constrains("expected_price", "selling_price")
+    def _check_selling_price_ratio(self):
+        for prop in self:
+            if float_is_zero(prop.selling_price, precision_digits=2):
+                continue
+            if (
+                float_compare(
+                    prop.selling_price,
+                    prop.expected_price * 0.9,
+                    precision_digits=2
+                ) < 0
+            ):
+                raise ValidationError(
+                    self.env._(
+                        "Selling price cannot be lower than %(percent)s%% of the expected price.",
+                        percent=90
+                    )
+                )
