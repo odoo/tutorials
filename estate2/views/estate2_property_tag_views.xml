@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="estate2_property_tag_view_list" model="ir.ui.view">
         <field name="name">estate2.property.tag.view.list</field>
@@ -5,6 +6,7 @@
         <field name="arch" type="xml">
             <list name="Tags">
                 <field name="x_name"/>
+                <field name="x_color_tag" widget="color_picker"/>
             </list>
         </field>
     </record>

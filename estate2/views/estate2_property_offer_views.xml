@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="estate2_property_offer_view_list" model="ir.ui.view">
         <field name="name">estate2.property.offer.view.list</field>

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="model_real_estate_property_tag" model="ir.model">
         <field name="name">Real Estate Property Tag</field>

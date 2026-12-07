@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="estate2_menu_root" name="Estate2">
         <menuitem id="estate2_first_level_menu" name="First Level">

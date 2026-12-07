@@ -14,6 +14,7 @@
         "models/estate2_property_tag.xml",
         "models/estate2_property.xml",
         "models/estate2_property_offer.xml",
+        "controllers/estate2_controler.xml",
         "security/ir.access.csv",
         "views/estate2_property_type_views.xml",
         "views/estate2_property_tag_views.xml",

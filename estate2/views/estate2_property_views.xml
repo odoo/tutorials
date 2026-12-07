@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="estate2_property_view_list" model="ir.ui.view">
         <field name="name">estate2.property.view.list</field>
@@ -38,9 +39,9 @@
                             <field name="x_expected_price"/>
                             <field name="x_selling_price"/>
                             <field name="x_date_availability"/>
+                            <field name="x_api_published"/>
                         </group>
                     </group>
-                    <group>
                         <notebook>
                             <page string="Details">
                                 <group>
@@ -50,7 +51,7 @@
                                     <field name="x_facades"/>
                                     <field name="x_garage"/>
                                     <field name="x_garden"/>
-                                </group>s
+                                </group>
                                 <group invisible="not x_garden">
                                     <field name="x_garden_area"/>
                                     <field name="x_garden_orientation"/>
@@ -71,7 +72,6 @@
                                 </group>
                             </page>
                         </notebook>
-                    </group>
                 </sheet>
             </form>
         </field>
