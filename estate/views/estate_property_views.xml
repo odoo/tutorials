@@ -36,18 +36,29 @@
                         name="action_sold"
                         type="object"
                         string="Sold"
-                        title="Mark property as sold. Can't be canelled" />
+                        title="Mark property as sold. Can't be canelled"
+                        class="btn-primary"
+                        invisible="state != 'offer_accepted'" />
+                    
+                    <button 
+                        name="action_sold"
+                        type="object"
+                        string="Sold"
+                        title="Mark property as sold. Can't be canelled"
+                        invisible="state not in ('new', 'offer_received')" />
 
                     <button 
                         name="action_cancelled"
                         type="object"
                         string="Cancel"
-                        title="Mark property as cancelled. Can't be sold" />
+                        title="Mark property as cancelled. Can't be sold"
+                        class="btn-secondary"
+                        invisible="state in ('sold', 'cancelled')" />
 
                     <field 
                         name="state" 
                         widget="statusbar" 
-                        statusbar_visible="new,offer_received,offer_accepted" />
+                        statusbar_visible="new,offer_received,offer_accepted,sold" />
                 </header>
                 <sheet>
                     <div>
@@ -62,7 +73,7 @@
                     </div>
                     <group>
                         <group>
-                            <field name="property_type" />
+                            <field name="property_type" options="{'no_create': True, 'no_open': True}" />
                             <field name="postcode" />
                             <field name="date_availability" />
                         </group>
@@ -97,12 +108,14 @@
                                         name="action_accepted"
                                         title="Accept offer"
                                         type="object"
-                                        icon="check"/>
+                                        icon="check"
+                                        invisible="status in ('accepted', 'refused')" />
                                     <button 
                                         name="action_refused"
                                         title="Refuse offer"
                                         type="object"
-                                        icon="close"/>
+                                        icon="close"
+                                        invisible="status in ('accepted', 'refused')" />
                                     <field 
                                         name="status" 
                                         widget="badge" 

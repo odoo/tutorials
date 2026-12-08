@@ -6,6 +6,7 @@ class EstatePropertyOffer(models.Model):
     _name = 'estate.property.offer'
     _description = 'Real Estate Property Offer'
     _rec_name = 'property_id'
+    _order = "price desc"
 
     price = fields.Float()
     status = fields.Selection(
