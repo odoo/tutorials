@@ -82,6 +82,7 @@
                            options="{'clickable': '1'}"/>
                 </header>
                 <sheet>
+                    <span id="button_website" invisible="1"/>
                     <widget name="web_ribbon" id="cancelled_property" title="Cancelled" bg_color="text-bg-danger"
                             invisible="state != 'cancelled'"/>
                     <widget name="web_ribbon" id="sold_property" title="Sold" bg_color="text-bg-success"

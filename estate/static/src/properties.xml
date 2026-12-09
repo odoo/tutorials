@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="estate.Properties">
+            <div class="container-fluid p-4">
+                <h2 class="mb-4">Estate Properties</h2>
+                <div class="row g-3">
+                    <t t-foreach="state.properties"
+                       t-as="property"
+                       t-key="property.id">
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <t t-esc="property.name"/>
+                                    </h5>
+                                    <p class="text-muted">
+                                        <t t-esc="property.description"/>
+                                    </p>
+                                    <p class="text-muted">
+                                        <t t-esc="property.expected_price"/>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+    </t>
+
+</templates>

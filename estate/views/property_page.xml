@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="property_page" name="Estate Properties">
+        <t t-call="website.layout">
+            <div class="container py-4">
+                <owl-component name="estate.Properties"/>
+            </div>
+        </t>
+    </template>
+</odoo>
