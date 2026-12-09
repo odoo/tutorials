@@ -11,9 +11,9 @@ class EstatePropertyType(models.Model):
         default=1,
         help="Used to order types"
     )
+    property_ids = fields.One2many("estate.property", "property_type_id")
 
     _unique_name = models.Constraint(
-        "UNIQUE(name)"
+        "UNIQUE(name)",
+        "Property type must be unique"
     )
-
-    property_ids = fields.One2many("estate.property", "property_type")
