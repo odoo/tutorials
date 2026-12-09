@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="estate_offers" name="Estate Make Offer">
+        <t t-call="website.layout">
+            <div id="wrap" class="o_full_screen_height d-flex align-items-center">
+                <div class="container py-3">
+                    <nav aria-label="breadcrumb" class="mb-3">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="/properties">All Properties</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a t-attf-href="/properties/#{ slug(values) }">
+                                    <span t-out="values.name"/>
+                                </a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">
+                                Make an Offer
+                            </li>
+                        </ol>
+                    </nav>
+                    <div class="row g-3">
+                        <div class="col-lg-8">
+                            <t t-call="website_estate.estate_make_offer"/>
+                        </div>
+                        <aside class="col-lg-4" aria-label="Existing Offers">
+                            <t t-call="website_estate.estate_offers_sidebar"/>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- offer form -->
+    <template id="estate_make_offer" name="Offer Question">
+        <div class="card">
+            <div class="card-body p-3">
+                <div class="mb-3">
+                    <h1 class="h3 mb-2">Make an Offer for <t t-out="values.name"/>
+                    </h1>
+                    <small>Minimum &gt; <span t-out="minimum_offer"/>
+                    </small>
+                </div>
+
+                <div t-if="error == 'invalid_email'" class="alert alert-danger" role="alert">
+                    Enter a valid email address.
+                </div>
+                <div t-elif="error == 'invalid_contact'" class="alert alert-danger" role="alert">
+                    Enter your name and phone number.
+                </div>
+                <div t-elif="error == 'invalid_amount'" class="alert alert-danger" role="alert">
+                    Enter an offer amount of at least 1.
+                </div>
+                <div t-elif="error == 'below_minimum'" class="alert alert-danger" role="alert">
+                    Your offer must be at least 90% of the expected price.
+                </div>
+                <div t-elif="error == 'offer_too_low'" class="alert alert-danger" role="alert">
+                    Your offer must be at least as high as the existing offers.
+                </div>
+                <div t-elif="error == 'offer_pending'" class="alert alert-warning" role="alert">
+                    You already have a pending offer for this property. Please wait for an update before creating another one.
+                </div>
+
+                <form id="attendee_registration" t-attf-action="/properties/#{ slug(values) }/offer/confirm" method="post" class="js_website_submit_form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="mb-2">
+                        <label for="offer_name" class="form-label">Name</label>
+                        <input id="offer_name" type="text" name="name" class="form-control" placeholder="Enter your name" required="required"/>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="offer_phone" class="form-label">Phone Number</label>
+                        <input id="offer_phone" type="tel" name="phone" class="form-control" placeholder="Enter your phone number" required="required"/>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="offer_email" class="form-label">Email Address</label>
+                        <input id="offer_email" type="email" name="email" class="form-control" placeholder="Enter your email" required="required"/>
+                    </div>
+
+                    <div class="mb-2">
+                        <label for="offer_amount" class="form-label">Offer Amount</label>
+                        <input id="offer_amount" type="number" name="amount" class="form-control" placeholder="Enter your offer" required="required"/>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="offer_property" class="form-label">Property</label>
+                        <input id="offer_property" type="text" class="form-control" t-att-value="values.name" readonly="readonly"/>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Submit Offer
+                    </button>
+
+                    <div class="text-center mt-2">
+                        <a t-attf-href="/properties/#{ slug(values) }" class="text-decoration-none">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
+</odoo>

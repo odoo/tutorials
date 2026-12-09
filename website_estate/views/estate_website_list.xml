@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="index" name="Estate" track="1">
+        <t t-call="website.layout">
+            <div id="wrap">
+
+                <t t-call="website_estate.index_topbar"/>
+
+                <section class="container py-3">
+                    <div class="row g-3">
+                        <t t-call="website_estate.estate_list"/>
+                    </div>
+                </section>
+
+            </div>
+        </t>
+    </template>
+
+
+    <template id="index_topbar" name="Topbar">
+        <section class="py-3">
+            <div class="container">
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+
+                    <div class="d-flex justify-content-between gap-3">
+                        <h1 class="h3 mb-1">
+                            Em' Estates
+                        </h1>
+                        <form action="/properties" method="get" class="js_website_submit_form">
+                            <div class="d-flex gap-1">
+                                <input type="search" name="search" class="form-control" placeholder="Search for properties..." />
+                                <button type="submit" class="btn btn-primary">Search</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <template id="estate_list">
+        <t t-if="properties">
+            <t t-foreach="properties" t-as="p">
+                <a t-attf-href="/properties/#{ slug(p) }" class="col-12 col-md-6 col-xl-4 d-block text-decoration-none text-reset">
+
+                    <div class="card h-100">
+
+                        <t t-if="p.image_estate">
+                            <div class="ratio ratio-16x9 bg-light">
+                                <img t-attf-src="/web/image/estate.property/#{p.id}/image_estate" t-att-alt="p.name" class="w-100 h-100 object-fit-cover"/>
+                            </div>
+                        </t>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h2 class="card-title h5 mb-2">
+                                <span t-out="p.name"/>
+                            </h2>
+
+                            <p class="mb-3">
+                                <i class="fa fa-map-marker me-2"/>
+                                <span t-out="p.postcode"/>
+                            </p>
+
+                            <div class="d-flex flex-wrap align-items-center gap-3 mb-3 small">
+                                <span>
+                                    <i class="fa fa-bed me-1"/>
+                                    <span t-out="p.bedrooms"/>
+                                    beds
+                                </span>
+                                <span>
+                                    <i class="fa fa-arrows-alt me-1"/>
+                                    <span t-out="p.living_area"/>
+                                    sqm
+                                </span>
+                                <span t-if="p.property_type_id" class="badge text-bg-secondary" t-out="p.property_type_id.name"/>
+                            </div>
+
+                            <div class="mt-auto">
+                                <div>
+                                    <small class="d-block">
+                                        Expected Price
+                                    </small>
+                                    <span t-field="p.expected_price"/>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </a>
+            </t>
+        </t>
+        <div t-else="" class="col-12 text-center py-5">
+            <p class="mb-0 text-muted">No properties are available right now.</p>
+        </div>
+    </template>
+</odoo>

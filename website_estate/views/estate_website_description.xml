@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="estate_description" name="Estate Header">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-3">
+                    <nav aria-label="breadcrumb" class="mb-3">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="/properties">All Properties</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">
+                                <span t-out="values.name"/>
+                            </li>
+                        </ol>
+                    </nav>
+                    <div class="row g-3">
+                        <t t-if="success">
+                            <div class="alert alert-success">
+                                Your offer has been submitted successfully.
+                            </div>
+                        </t>
+
+                        <div class="col-lg-8">
+                            <t t-call="website_estate.estate_description_full"/>
+                        </div>
+                        <!-- <aside class="col-lg-4" aria-label="Existing Offers">
+                            <t t-call="website_estate.estate_offers_sidebar"/>
+                        </aside> -->
+                        <div class="col-lg-4">
+                            <div class="position-sticky" style="top: 70px;">
+                                <a t-attf-href="/properties/#{ slug(values) }/offer" class="btn btn-primary p-3">
+                                    Make an Offer
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="estate_description_full">
+        <div class="card h-100">
+            <div t-if="values.image_estate" class="ratio ratio-16x9">
+                <img t-attf-src="/web/image/estate.property/#{values.id}/image_estate" t-att-alt="values.name" class="w-100 h-100 object-fit-cover rounded-top"/>
+            </div>
+            <div class="card-body p-3">
+                <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                    <div>
+                        <h1 class="h3 mb-2" t-out="values.name"/>
+                        <p class="mb-0">
+                            <i class="fa fa-map-marker me-2"/>
+                            <span t-out="values.postcode"/>
+                        </p>
+                    </div>
+                    <div>
+                        <small class="d-block">Expected Price</small>
+                        <h2 class="h4 mb-0" t-field="values.expected_price"/>
+                    </div>
+                </div>
+
+                <hr class="my-3"/>
+
+                <div class="mb-4">
+                    <h2 class="h5 mb-2">About This Property</h2>
+                    <p t-out="values.description"/>
+                </div>
+
+                <h2 class="h5 mb-2">Property Details</h2>
+                <div class="row g-2 mb-4">
+                    <div class="col-6 col-md-4">
+                        <small class="d-block">Bedrooms</small>
+                        <h3 class="h6 mb-0" t-out="values.bedrooms"/>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <small class="d-block">Living Area</small>
+                        <h3 class="h6 mb-0">
+                            <span t-out="values.living_area"/>
+                            <small>sq ft</small>
+                        </h3>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <small class="d-block">Total Area</small>
+                        <h3 class="h6 mb-0">
+                            <span t-out="values.total_area"/>
+                            <small>sq ft</small>
+                        </h3>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <small class="d-block">Facades</small>
+                        <h3 class="h6 mb-0" t-out="values.facades"/>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <small class="d-block">Garage</small>
+                        <h3 class="h6 mb-0">
+                            <span t-out="values.garage"/>
+                        </h3>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <small class="d-block">Availability</small>
+                        <h3 class="h6 mb-0" t-out="values.date_availability"/>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h2 class="h5 mb-2">Garden</h2>
+                    <t t-if="values.garden">
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4">
+                                <small class="d-block">Garden Area</small>
+                                <span>
+                                    <span t-out="values.garden_area"/>
+                                    sq ft
+                                </span>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <small class="d-block">Orientation</small>
+                                <span t-out="values.garden_orientation"/>
+                            </div>
+                        </div>
+                    </t>
+                    <p t-else="" class="mb-0">No garden</p>
+                </div>
+
+                <div class="mb-4">
+                    <h2 class="h5 mb-2">Property Type</h2>
+                    <span t-out="values.property_type_id.name"/>
+                </div>
+
+                <div class="mb-3">
+                    <h2 class="h5 mb-2">Property Tags</h2>
+                    <t t-foreach="values.tags_ids" t-as="tag">
+                        <span class="badge text-bg-secondary me-2 mb-2">
+                            <span t-out="tag.name"/>
+                        </span>
+                    </t>
+                </div>
+
+                <!-- <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a t-attf-href="/properties/#{ slug(values) }/offer" class="btn btn-primary w-100 p-3">
+                        Make an Offer
+                    </a>
+                </div> -->
+            </div>
+        </div>
+    </template>
+
+</odoo>

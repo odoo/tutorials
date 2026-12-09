@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="estate_property_view_form_website" model="ir.ui.view">
+        <field name="name">estate.property.view.form.website</field>
+        <field name="model">estate.property</field>
+        <field name="inherit_id" ref="estate.estate_property_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button string="Publish" name="website_publish_button" type="object" class="btn-primary" invisible="website_published or not can_publish"/>
+                <button string="Unpublish" name="website_publish_button" type="object" invisible="not website_published or not can_publish"/>
+            </xpath>
+            <xpath expr="//page[@name='info']" position="inside">
+                <group>
+                    <field name="is_published" />
+                </group>
+            </xpath>
+            <xpath expr="//sheet/group[1]" position="before">
+                <div name="button_box" class="oe_button_box">
+                    <field name="is_published" widget="website_redirect_button"/>
+                </div>
+                <field name="image_estate" widget="image" class="oe_avatar" nolabel="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

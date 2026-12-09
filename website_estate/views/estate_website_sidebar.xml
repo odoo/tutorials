@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="estate_offers_sidebar" name="Existing Property Offers">
+        <div class="card h-100">
+            <div class="card-body d-flex flex-column">
+                <h2 class="h5 mb-3 text-center">Bidders</h2>
+                <t t-if="offers">
+                    <ul class="list-group list-group-flush">
+                        <t t-foreach="offers" t-as="offer">
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div t-field="offer.price"/>
+                                    <small class="text-muted">
+                                        By
+                                        <span t-if="offer.partner_id.name != offer.partner_id.email" t-out="offer.partner_id.name"/>
+                                        <span t-else="">Buyer</span>
+                                    </small>
+                                </div>
+                                <span t-if="offer.status == 'accepted'" class="badge text-bg-success">
+                                    Accepted
+                                </span>
+                                <span t-elif="offer.status == 'refused'" class="badge text-bg-secondary">
+                                    Refused
+                                </span>
+                                <span t-else="" class="badge text-bg-primary">
+                                    Pending
+                                </span>
+                            </li>
+                        </t>
+                    </ul>
+                </t>
+                <p t-else="" class="flex-grow-1 d-flex align-items-center justify-content-center text-center mb-0">
+                    No one, Be one!
+                </p>
+            </div>
+        </div>
+    </template>
+
+</odoo>
