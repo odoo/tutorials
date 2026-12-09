@@ -24,6 +24,10 @@ class EstatePropertyOffer(models.Model):
         comodel_name="estate.property",
         required=True
     )
+    property_type_id = fields.Many2one(
+        related="property_id.property_type_id",
+        store=True
+    )
     validity = fields.Integer(
         default=7,
         string="Validity (days)"

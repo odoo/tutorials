@@ -11,7 +11,11 @@
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
-            <list string="Property List">
+            <list 
+                string="Property List"
+                decoration-success="state in ('offer_received', 'offer_accepted')" 
+                decoration-muted="state == 'sold'"
+                decoration-bf="state == 'offer_accepted'">
                 <field name="name" />
                 <field name="property_type_id" />
                 <field name="postcode" />
@@ -19,7 +23,7 @@
                 <field name="living_area" />
                 <field name="expected_price" />
                 <field name="selling_price" />
-                <field name="date_availability" />
+                <field name="date_availability" optional="hide" />
                 <field name="best_price" />
                 <field name="tag_ids" widget="many2many_tags" options="{'color_field':'color'}" />
             </list>
@@ -39,13 +43,6 @@
                         title="Mark property as sold. Can't be canelled"
                         class="btn-primary"
                         invisible="state != 'offer_accepted'" />
-                    
-                    <button 
-                        name="action_sold"
-                        type="object"
-                        string="Sold"
-                        title="Mark property as sold. Can't be cancelled"
-                        invisible="state not in ('new', 'offer_received')" />
 
                     <button 
                         name="action_cancelled"
@@ -69,7 +66,7 @@
                             name="tag_ids"
                             widget="many2many_tags"
                             placeholder="Tags"
-                            options="{'color_field': 'color'}" />
+                            options="{'color_field': 'color', 'tag_limit': 4}" />
                     </div>
                     <group>
                         <group>
@@ -98,8 +95,11 @@
                             </group>
                         </page>
                         <page string="Offers">
-                            <field name="offer_ids">
-                                <list editable="bottom">
+                            <field name="offer_ids" readonly="state in ('offer_accepted', 'sold', 'cancelled')">
+                                <list 
+                                    editable="bottom" 
+                                    decoration-success="status == 'accepted'"
+                                    decoration-danger="status == 'refused'">
                                     <field name="price" />
                                     <field name="partner_id" />
                                     <field name="validity" />
@@ -116,10 +116,6 @@
                                         type="object"
                                         icon="close"
                                         invisible="status in ('accepted', 'refused')" />
-                                    <field 
-                                        name="status" 
-                                        widget="badge" 
-                                        decoration-success="status == 'accepted'" />
                                 </list>
                             </field>
                         </page>
@@ -144,7 +140,7 @@
                 <field name="postcode" />
                 <field name="expected_price" />
                 <field name="bedrooms" />
-                <field name="living_area" />
+                <field name="living_area" filter_domain="[('living_area', '&gt;=', self)]" />
                 <field name="facades" />
                 <field name="property_type_id" />
                 <filter name="filter_available"
