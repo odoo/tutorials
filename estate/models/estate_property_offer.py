@@ -38,6 +38,7 @@ class EstatePropertyOffer(models.Model):
     def action_accepted(self):
         for offer in self:
             offer.status = 'accepted'
+            offer.property_id.state = 'offer_accepted'
             other_offers = offer.property_id.offer_ids - offer
             other_offers.write({'status': 'refused'})
             offer.property_id.selling_price = offer.price
@@ -45,4 +46,19 @@ class EstatePropertyOffer(models.Model):
 
     def action_refused(self):
         for offer in self:
+            if offer.status == 'refused':
+                return True
+            if offer.status == 'accepted':
+                offer.property_id.state = 'offer_received'
             offer.status = 'refused'
+
+    # if any offer is created, the property state should be changed to "offer_received".
+    @api.model_create_multi
+    def create(self, vals_list):
+        offers = super().create(vals_list)
+
+        for offer in offers:
+            if offer.property_id.state == "new":
+                offer.property_id.state = "offer_received"
+
+        return offers
