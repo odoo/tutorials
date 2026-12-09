@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="assign_property_view_form" model="ir.ui.view">
+        <field name="name">estate.property.type.assign.view.form</field>
+        <field name="model">estate.property.type.assign</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="property_type_id" readonly="True"/>
+                    <field
+                        name="property_ids"
+                        widget="many2many_tags"
+                        string="Properties"
+                        domain="[('property_type_id', '!=', property_type_id)]"
+                    />
+                </group>
+                <footer>
+                    <button
+                        name="action_on_assign_property_type"
+                        type="object"
+                        string="Save"
+                        class="btn-primary"
+                    />
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="assign_property_action" model="ir.actions.act_window">
+        <field name="name">Assign Property</field>
+        <field name="res_model">estate.property.type.assign</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="estate.model_estate_property_type"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

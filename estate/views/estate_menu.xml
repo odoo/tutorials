@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem
+        id="estate_menu_root"
+        name="Real Estate"
+        sequence="10"
+        web_icon="estate,static/description/icon.png"
+    />
+
+    <!-- Advertisements Menu -->
+    <menuitem
+        id="estate_menu_advertisements"
+        name="Advertisements"
+        parent="estate_menu_root"
+        sequence="10"
+    />
+
+    <menuitem
+        id="estate_menu_property"
+        name="Properties"
+        parent="estate_menu_advertisements"
+        action="estate_property_action"
+        sequence="10"
+    />
+
+    <!-- Settings Menu -->
+    <menuitem
+        id="estate_menu_settings"
+        name="Settings"
+        parent="estate_menu_root"
+        sequence="90"
+    />
+
+    <menuitem
+        id="estate_menu_property_type"
+        name="Property Types"
+        parent="estate_menu_settings"
+        action="estate_property_type_action"
+        sequence="10"
+    />
+
+    <menuitem
+        id="estate_menu_property_tag"
+        name="Property Tags"
+        parent="estate_menu_settings"
+        action="estate_property_tag_action"
+        sequence="20"
+    />
+</odoo>
