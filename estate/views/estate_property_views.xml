@@ -52,6 +52,11 @@
                   decoration-success="state in ('offer_received','offer_accepted')"
                   decoration-bf="state=='offer_accepted'"
                   decoration-muted="state=='sold'">
+                <header>
+                    <button string="Create offer" class="oe_stat_button" type="action" icon="fa-usd"
+                            name="%(estate.estate_property_offer_wizard_action)d">
+                    </button>
+                </header>
                 <field name="name"/>
                 <field name="description"/>
                 <field name="property_type_id"/>
