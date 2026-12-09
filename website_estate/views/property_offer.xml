@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="property_offer" name="Property Offer">
+        <t t-call="website.layout">
+            <div class="container-fluid px-4 pt-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="/">Home</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a href="/properties">Properties</a>
+                    </li>
+                </ol>
+            </div>
+            <div class="container py-5">
+                <div class="row">
+
+                    <!-- Left: Offer Form -->
+                    <div class="col-lg-5">
+                        <t t-if="error">
+                            <div class="alert alert-danger" role="alert">
+                                <t t-esc="error"/>
+                            </div>
+                        </t>
+                        <h3>Make an Offer</h3>
+
+                        <form t-attf-action="/property/offer/#{ slug(property) }/submit"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   t-att-value="request.csrf_token()"/>
+
+                            <input type="hidden"
+                                   name="property_id"
+                                   t-att-value="property.id"/>
+
+                            <div class="mb-3">
+                                <label class="form-label">Name</label>
+                                <input type="text"
+                                       name="partner_name"
+                                       class="form-control"
+                                       required="required"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       required="required"/>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Offer Price</label>
+                                <input type="number"
+                                       name="price"
+                                       class="form-control"
+                                       min="0.01"
+                                       step="0.01"
+                                       required="required"/>
+                                <small class="text-muted">
+                                    Current best offer:
+                                    <t t-out="property.best_price"/>
+                                </small>
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+                                Submit Offer
+                            </button>
+
+                        </form>
+                    </div>
+
+                    <!-- Right: Existing Offers -->
+                    <div class="col-lg-7">
+                        <h3>Existing Offers</h3>
+
+                        <t t-if="property.offer_ids">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <t t-foreach="property.offer_ids"
+                                       t-as="offer">
+                                        <tr>
+                                            <td>
+                                                <t t-out="offer.partner_id.name"/>
+                                            </td>
+                                            <td>
+                                                <t t-out="offer.price"/>
+                                            </td>
+                                            <td>
+                                                <t t-out="offer.status or 'Pending'"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-else="">
+                            <p class="text-muted">
+                                No offers have been submitted yet.
+                            </p>
+                        </t>
+
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
