@@ -5,7 +5,9 @@
     "category": "Marketing",
     "depends": ["base", "mail"],
     "data": [
+        "security/security.xml",
         "security/ir.model.access.csv",
+        "security/ir_rules.xml",
         "views/res_users_views.xml",
         "data/mail_data.xml",
         "views/estate_property_offer_views.xml",
