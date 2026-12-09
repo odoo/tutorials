@@ -55,6 +55,9 @@ class EstateProperty(models.Model):
     property_tag_ids = fields.Many2many('estate.property.tag', string='Property Tags')
     offer_ids = fields.One2many('estate.property.offer', 'property_id', string='Offers')
     best_price = fields.Float('Best Offer', compute='_compute_best_offer')
+    bathroom = fields.Integer('Bathroom', default=1)
+    property_reference_name = fields.Char('Reference name', readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', compute='_compute_company_id', store=True)
 
     _check_expected_price = models.Constraint(
         'CHECK(expected_price > 0)',
@@ -66,6 +69,16 @@ class EstateProperty(models.Model):
         'The selling price of a property must be positive',
     )
 
+    # _check_bathroom_value = models.Constraint(
+    #     'CHECK(bathroom > 0)',
+    #     'A property must have at least one bathroom',
+    # )
+
+    @api.depends("salesperson_id")
+    def _compute_company_id(self):
+        for record in self:
+            record.company_id = record.salesperson_id.company_id
+
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
         for record in self:
@@ -76,13 +89,30 @@ class EstateProperty(models.Model):
         for record in self:
             record.best_price = max(record.offer_ids.mapped("price"), default=0.0)
 
-    @api.constrains("selling_price", "expected_price")
+    @api.constrains('selling_price', 'expected_price')
     def _check_selling_price_percentage(self):
-        if (
-                not float_is_zero(self.selling_price, precision_digits=2)
-                and float_compare(self.selling_price, (self.expected_price * (90 / 100)), precision_digits=2) == -1
-        ):
-            raise ValidationError("The selling price cannot be lower than 90% of the expected price.")
+        for record in self:
+            if (
+                    not float_is_zero(record.selling_price, precision_digits=2)
+                    and record.selling_price < record.expected_price * 0.9
+            ):
+                raise ValidationError(
+                    "Selling price cannot be lower than 90% of expected price."
+                )
+
+    @api.constrains("bathroom")
+    def _check_bathroom_value_constrains(self):
+        if self.bathroom <= 0:
+            raise UserError('A property must have at least one bathroom')
+
+    # PROP/serial_number-property_name
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name'):
+                sequence = self.env['ir.sequence'].next_by_code('estate.property')
+                vals['property_reference_name'] = sequence + '-' + vals['name']
+        return super().create(vals_list)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_property_if_new_or_cancelled(self):
