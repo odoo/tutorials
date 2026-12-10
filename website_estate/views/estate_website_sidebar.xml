@@ -11,11 +11,6 @@
                             <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
                                 <div>
                                     <div t-field="offer.price"/>
-                                    <small class="text-muted">
-                                        By
-                                        <span t-if="offer.partner_id.name != offer.partner_id.email" t-out="offer.partner_id.name"/>
-                                        <span t-else="">Buyer</span>
-                                    </small>
                                 </div>
                                 <span t-if="offer.status == 'accepted'" class="badge text-bg-success">
                                     Accepted

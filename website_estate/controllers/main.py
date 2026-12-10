@@ -32,14 +32,9 @@ class EstateController(http.Controller):
         website=True,
     )
     def property_detail(self, estate, **post):
-        offers = (
-            request.env['estate.property.offer']
-            .sudo()
-            .search([('property_id', '=', estate.id)])
-        )
         return request.render(
             "website_estate.estate_description",
-            {'values': estate, 'offers': offers, 'success': post.get('success')},
+            {'values': estate, 'success': post.get('success')},
         )
 
     @http.route(
@@ -52,13 +47,15 @@ class EstateController(http.Controller):
         offers = (
             request.env['estate.property.offer']
             .sudo()
-            .search([('property_id', '=', estate.id)])
+            .search(
+                [('property_id', '=', estate.id)],
+                order='price desc',
+            )
         )
 
-        minimum_offer = max(1, estate.expected_price * 0.9)
-
-        if offers:
-            minimum_offer = max(offers.mapped('price'))
+        minimum_bid_amount = (
+            offers[0]['price'] if offers else max(1, estate.expected_price * 0.9)
+        )
 
         return request.render(
             "website_estate.estate_offers",
@@ -66,7 +63,7 @@ class EstateController(http.Controller):
                 'values': estate,
                 'offers': offers,
                 'error': post.get('error'),
-                'minimum_offer': minimum_offer,
+                'minimum_bid_amount': minimum_bid_amount,
             },
         )
 

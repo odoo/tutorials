@@ -40,7 +40,7 @@
                 <div class="mb-3">
                     <h1 class="h3 mb-2">Make an Offer for <t t-out="values.name"/>
                     </h1>
-                    <small>Minimum &gt; <span t-out="minimum_offer"/>
+                    <small>Minimum &gt; <span t-out="minimum_bid_amount"/>
                     </small>
                 </div>
 
@@ -63,7 +63,7 @@
                     You already have a pending offer for this property. Please wait for an update before creating another one.
                 </div>
 
-                <form id="attendee_registration" t-attf-action="/properties/#{ slug(values) }/offer/confirm" method="post" class="js_website_submit_form">
+                <form t-attf-action="/properties/#{ slug(values) }/offer/confirm" method="post" class="js_website_submit_form">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                     <div class="mb-2">
