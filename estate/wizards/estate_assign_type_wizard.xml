@@ -5,7 +5,7 @@
         <field name="name">estate.assign.type.view.form</field>
         <field name="model">estate.assign.type.wizard</field>
         <field name="arch" type="xml">
-            <form string="estate_property_assign_type_form">
+            <form>
                 <sheet>
                     <group>
                         <field name="property_type_id"/>
