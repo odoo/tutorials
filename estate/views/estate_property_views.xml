@@ -4,8 +4,46 @@
     <record id="estate_property_model_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">kanban,list,form</field>
         <field name="context">{'search_default_available': True, 'search_default_current': True}</field>
+    </record>
+
+    <record id="property_kanban_view" model="ir.ui.view">
+        <field name="name">estate.property.kanban</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="property_type_id" records_draggable="false">
+                <field name="status" />
+                <templates>
+                    <t t-name="card">
+                        <div style="margin:5px 10px">
+                            <div class="d-flex justify-content-between">
+                                <h3>
+                                    <field name="name" class="fw-bolder" />
+                                </h3>
+                                <field name="status" widget="label_selection"
+                                    options="{'classes': { 'new': 'default', 'offer_received': 'info', 'offer_accepted': 'primary', 'sold': 'success', 'cancelled': 'danger'}}" />
+                            </div>
+                            <span>Expected Price: </span>
+                            <field name="expected_price" class="fw-semibold" />
+                            <div
+                                t-if="record.status.raw_value == 'offer_received'">
+                                <span>Best Price: </span>
+                                <field name="best_price" class="fw-semibold" />
+                            </div>
+                            <div t-if="record.status.raw_value == 'offer_accepted'">
+                                <span>Selling Price: </span>
+                                <field name="selling_price" class="fw-semibold" />
+                            </div>
+                            <div style="margin-top:10px">
+                                <field name="property_tag_id" widget="many2many_tags"
+                                    options="{'color_field': 'color'}" />
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
     </record>
 
     <record id="property_view_tree" model="ir.ui.view">
@@ -21,7 +59,8 @@
                 <field name="name" string="Title" />
                 <field name="property_type_id" />
                 <field name="postcode" />
-                <field name="property_tag_id" widget="many2many_tags" options="{'color_field': 'color'}" />
+                <field name="property_tag_id" widget="many2many_tags"
+                    options="{'color_field': 'color'}" />
                 <field name="bedrooms" string="Bedrooms" />
                 <field name="living_area" string="Living Area (sqm)" />
                 <field name="expected_price" />
@@ -52,7 +91,8 @@
                         <field name="name" placeholder="Title" />
                     </h1>
                     <h3>
-                        <field name="property_tag_id" widget="many2many_tags" placeholder="Property Tags" options="{'color_field': 'color'}" />
+                        <field name="property_tag_id" widget="many2many_tags"
+                            placeholder="Property Tags" options="{'color_field': 'color'}" />
                     </h3>
                     <br />
                     <group>
@@ -116,7 +156,7 @@
                     domain="['|', ('status', '=', 'new'),
                   ('status', '=', 'offer_received')]"
                 />
-                <filter 
+                <filter
                     string="Archived"
                     name="archived"
                     domain="[('active', '=', 'false')]"
