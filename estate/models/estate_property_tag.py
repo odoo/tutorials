@@ -8,4 +8,4 @@ class EstatePropertyTag(models.Model):
 
     name = fields.Char(string="Property Tag", required=True)
     color = fields.Integer(string="Color")
-    _unique_name = models.UniqueIndex("(name)", "A role with the same name already exists.")
+    _unique_name = models.UniqueIndex("(name)", "A tag with the same name already exists.")

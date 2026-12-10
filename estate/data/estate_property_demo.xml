@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo noupdate="1">
+<odoo>
 
-    <data>
+    <data noupdate="1">
+        <!-- Users -->
         <record id="estate_property_manager_user" model="res.users">
             <field name="name">Property Manager</field>
             <field name="login">manager</field>
@@ -22,13 +23,76 @@
 
         <record id="estate_property_agent_user3" model="res.users">
             <field name="name">Property Agent3</field>
-            <field name="login">agent3</field>rapoluvenky7@gmail.com
+            <field name="login">agent3</field>
             <field name="password">agent3</field>
         </record>
+
+        <!-- Property Types -->
+        <record id="estate_property_type_house" model="estate.property.type">
+            <field name="name">House</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="estate_property_type_apartment" model="estate.property.type">
+            <field name="name">Apartment</field>
+            <field name="sequence">2</field>
+        </record>
+
+        <record id="estate_property_type_penthouse" model="estate.property.type">
+            <field name="name">Penthouse</field>
+            <field name="sequence">3</field>
+        </record>
+
+        <record id="estate_property_type_villa" model="estate.property.type">
+            <field name="name">Villa</field>
+            <field name="sequence">4</field>
+        </record>
+
+        <record id="estate_property_type_country_estate" model="estate.property.type">
+            <field name="name">Country Estate</field>
+            <field name="sequence">5</field>
+        </record>
+
+        <!-- Property Tags -->
+        <record id="estate_property_tag_cozy" model="estate.property.tag">
+            <field name="name">Cozy</field>
+            <field name="color">1</field>
+        </record>
+
+        <record id="estate_property_tag_renovated" model="estate.property.tag">
+            <field name="name">Renovated</field>
+            <field name="color">2</field>
+        </record>
+
+        <record id="estate_property_tag_luxury" model="estate.property.tag">
+            <field name="name">Luxury</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="estate_property_tag_city_center" model="estate.property.tag">
+            <field name="name">City Center</field>
+            <field name="color">4</field>
+        </record>
+
+        <record id="estate_property_tag_waterfront" model="estate.property.tag">
+            <field name="name">Waterfront</field>
+            <field name="color">5</field>
+        </record>
+
+        <record id="estate_property_tag_garden" model="estate.property.tag">
+            <field name="name">Private Garden</field>
+            <field name="color">10</field>
+        </record>
+
+        <!-- Properties-->
 
         <!-- Record 1: New House -->
         <record id="estate_property_demo_1" model="estate.property">
             <field name="name">Family House</field>
+            <field name="state">new</field>
+            <field name="property_type_id" ref="estate_property_type_house"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_cozy'), ref('estate_property_tag_garden')])]"/>
             <field name="description">Comfortable family house with a spacious garden and modern interiors.</field>
             <field name="postcode">380015</field>
             <field name="date_availability">2026-12-15</field>
@@ -36,8 +100,8 @@
             <field name="bedrooms">3</field>
             <field name="living_area">180</field>
             <field name="facades">2</field>
-            <field name="garage">True</field>
-            <field name="garden">True</field>
+            <field name="garage" eval="True"/>
+            <field name="garden" eval="True"/>
             <field name="garden_area">120</field>
             <field name="garden_orientation">south</field>
         </record>
@@ -45,36 +109,89 @@
         <!-- Record 2: Offer Received Apartment -->
         <record id="estate_property_demo_2" model="estate.property">
             <field name="name">Modern City Apartment</field>
-            <field name="description">Modern apartment located close to the city centre with excellent amenities.</field>
+            <field name="state">offer_received</field>
+            <field name="property_type_id" ref="estate_property_type_apartment"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_city_center'), ref('estate_property_tag_renovated')])]"/>
+            <field name="description">Modern apartment located close to the city centre with excellent amenities.
+            </field>
             <field name="postcode">380009</field>
             <field name="date_availability">2027-01-10</field>
             <field name="expected_price">6200000</field>
             <field name="bedrooms">2</field>
             <field name="living_area">110</field>
             <field name="facades">1</field>
-            <field name="garage">False</field>
-            <field name="garden">False</field>
+            <field name="garage" eval="False"/>
+            <field name="garden" eval="False"/>
+        </record>
+
+        <!-- Record 2: Offer Received Apartment Offers-->
+        <record id="estate_property_demo_2_offer_1" model="estate.property.offer">
+            <field name="price">7200000</field>
+            <field name="partner_id" ref="base.res_partner_address_24"/>
+            <field name="property_id" ref="estate_property_demo_2"/>
+        </record>
+
+        <record id="estate_property_demo_2_offer_2" model="estate.property.offer">
+            <field name="price">8200000</field>
+            <field name="partner_id" ref="base.res_partner_address_25"/>
+            <field name="property_id" ref="estate_property_demo_2"/>
         </record>
 
         <!-- Record 3: Sold Villa -->
         <record id="estate_property_demo_3" model="estate.property">
             <field name="name">Luxury Garden Villa</field>
-            <field name="description">Spacious luxury villa with multiple bedrooms, a large garden, and private parking.</field>
+            <field name="state">sold</field>
+            <field name="property_type_id" ref="estate_property_type_villa"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_luxury'), ref('estate_property_tag_garden')])]"/>
+            <field name="description">Spacious luxury villa with multiple bedrooms, a large garden, and private
+                parking.
+            </field>
             <field name="postcode">380058</field>
             <field name="date_availability">2026-11-20</field>
-            <field name="expected_price">18500000</field>
+            <field name="expected_price">10000</field>
+            <field name="selling_price">15000</field>
             <field name="bedrooms">5</field>
             <field name="living_area">420</field>
             <field name="facades">4</field>
-            <field name="garage">True</field>
-            <field name="garden">True</field>
+            <field name="garage" eval="True"/>
+            <field name="garden" eval="True"/>
             <field name="garden_area">300</field>
             <field name="garden_orientation">west</field>
+            <field name="buyer_id" ref="base.res_partner_address_24"/>
+            <field name="salesperson_id" ref="estate_property_agent_user1"/>
+        </record>
+
+        <!-- Record 3: Sold Villa offers -->
+        <record id="estate_property_demo_3_offer_1" model="estate.property.offer">
+            <field name="price">10000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_14"/>
+            <field name="property_id" ref="estate_property_demo_3"/>
+        </record>
+
+        <record id="estate_property_demo_3_offer_2" model="estate.property.offer">
+            <field name="price">12000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_25"/>
+            <field name="property_id" ref="estate_property_demo_3"/>
+        </record>
+
+        <record id="estate_property_demo_3_offer_3" model="estate.property.offer">
+            <field name="price">15000</field>
+            <field name="status">accepted</field>
+            <field name="partner_id" ref="base.res_partner_address_24"/>
+            <field name="property_id" ref="estate_property_demo_3"/>
         </record>
 
         <!-- Record 4: New Penthouse -->
         <record id="estate_property_demo_4" model="estate.property">
             <field name="name">Premium Penthouse</field>
+            <field name="state">new</field>
+            <field name="property_type_id" ref="estate_property_type_penthouse"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_luxury'), ref('estate_property_tag_city_center')])]"/>
             <field name="description">Elegant top-floor penthouse with a large terrace and panoramic city views.</field>
             <field name="postcode">380001</field>
             <field name="date_availability">2027-02-01</field>
@@ -82,8 +199,8 @@
             <field name="bedrooms">4</field>
             <field name="living_area">320</field>
             <field name="facades">3</field>
-            <field name="garage">True</field>
-            <field name="garden">True</field>
+            <field name="garage" eval="True"/>
+            <field name="garden" eval="True"/>
             <field name="garden_area">90</field>
             <field name="garden_orientation">west</field>
         </record>
@@ -91,37 +208,55 @@
         <!-- Record 5: Offer Accepted House -->
         <record id="estate_property_demo_5" model="estate.property">
             <field name="name">Suburban Family Home</field>
-            <field name="description">Well-maintained family home with a peaceful neighbourhood and private garden.</field>
+            <field name="state">offer_accepted</field>
+            <field name="property_type_id" ref="estate_property_type_house"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_cozy'), ref('estate_property_tag_garden')])]"/>
+            <field name="description">Well-maintained family home with a peaceful neighbourhood and private garden.
+            </field>
             <field name="postcode">380052</field>
             <field name="date_availability">2026-12-20</field>
-            <field name="expected_price">9500000</field>
+            <field name="expected_price">10000</field>
+            <field name="selling_price">15000</field>
             <field name="bedrooms">3</field>
             <field name="living_area">200</field>
             <field name="facades">2</field>
-            <field name="garage">True</field>
-            <field name="garden">True</field>
+            <field name="garage" eval="True"/>
+            <field name="garden" eval="True"/>
             <field name="garden_area">150</field>
             <field name="garden_orientation">east</field>
+            <field name="buyer_id" ref="base.res_partner_address_24"/>
+            <field name="salesperson_id" ref="estate_property_agent_user2"/>
         </record>
 
-        <!-- Record 6: Cancelled / Inactive Studio -->
-        <record id="estate_property_demo_6" model="estate.property">
-            <field name="name">Urban Studio Apartment</field>
-            <field name="description">Compact studio apartment with an open layout and modern interiors.</field>
-            <field name="postcode">380006</field>
-            <field name="date_availability">2027-01-05</field>
-            <field name="expected_price">3500000</field>
-            <field name="active">False</field>
-            <field name="bedrooms">1</field>
-            <field name="living_area">65</field>
-            <field name="facades">1</field>
-            <field name="garage">False</field>
-            <field name="garden">False</field>
+        <!-- Record 5: Offer Accepted House Offers -->
+        <record id="estate_property_demo_5_offer_1" model="estate.property.offer">
+            <field name="price">10000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_14"/>
+            <field name="property_id" ref="estate_property_demo_5"/>
         </record>
 
-        <!-- Record 7: Lake View Apartment -->
+        <record id="estate_property_demo_5_offer_2" model="estate.property.offer">
+            <field name="price">12000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_25"/>
+            <field name="property_id" ref="estate_property_demo_5"/>
+        </record>
+
+        <record id="estate_property_demo_5_offer_3" model="estate.property.offer">
+            <field name="price">15000</field>
+            <field name="status">accepted</field>
+            <field name="partner_id" ref="base.res_partner_address_24"/>
+            <field name="property_id" ref="estate_property_demo_5"/>
+        </record>
+
+        <!-- Record 6: Canceled Riverfront Apartment -->
         <record id="estate_property_demo_7" model="estate.property">
             <field name="name">Riverfront Apartment</field>
+            <field name="state">cancelled</field>
+            <field name="property_type_id" ref="estate_property_type_apartment"/>
+            <field name="tag_ids" eval="[Command.set([ref('estate_property_tag_waterfront')])]"/>
             <field name="description">Bright apartment with beautiful views and a private balcony.</field>
             <field name="postcode">380007</field>
             <field name="date_availability">2027-03-01</field>
@@ -129,13 +264,39 @@
             <field name="bedrooms">2</field>
             <field name="living_area">125</field>
             <field name="facades">2</field>
-            <field name="garage">True</field>
-            <field name="garden">False</field>
+            <field name="garage" eval="True"/>
+            <field name="garden" eval="False"/>
         </record>
 
-        <!-- Record 8: Weekend House -->
+        <!-- Record 6: Riverfront Apartment Offers -->
+        <record id="estate_property_demo_7_offer_1" model="estate.property.offer">
+            <field name="price">10000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_14"/>
+            <field name="property_id" ref="estate_property_demo_7"/>
+        </record>
+
+        <record id="estate_property_demo_7_offer_2" model="estate.property.offer">
+            <field name="price">12000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_25"/>
+            <field name="property_id" ref="estate_property_demo_7"/>
+        </record>
+
+        <record id="estate_property_demo_7_offer_3" model="estate.property.offer">
+            <field name="price">15000</field>
+            <field name="status">refused</field>
+            <field name="partner_id" ref="base.res_partner_address_24"/>
+            <field name="property_id" ref="estate_property_demo_7"/>
+        </record>
+
+        <!-- Record 7: Weekend House -->
         <record id="estate_property_demo_8" model="estate.property">
             <field name="name">Green Valley Retreat</field>
+            <field name="state">new</field>
+            <field name="property_type_id" ref="estate_property_type_house"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_cozy'), ref('estate_property_tag_garden')])]"/>
             <field name="description">Peaceful weekend home surrounded by greenery with a large private garden.</field>
             <field name="postcode">382115</field>
             <field name="date_availability">2027-01-15</field>
@@ -149,10 +310,14 @@
             <field name="garden_orientation">north</field>
         </record>
 
-        <!-- Record 9: Heritage House -->
+        <!-- Record 8: Heritage House -->
         <record id="estate_property_demo_9" model="estate.property">
             <field name="name">Classic Heritage House</field>
-            <field name="description">Beautiful traditional house with classic architecture and renovated interiors.</field>
+            <field name="state">new</field>
+            <field name="property_type_id" ref="estate_property_type_apartment"/>
+            <field name="tag_ids" eval="[Command.set([ref('estate_property_tag_waterfront')])]"/>
+            <field name="description">Beautiful traditional house with classic architecture and renovated interiors.
+            </field>
             <field name="postcode">380016</field>
             <field name="date_availability">2026-12-10</field>
             <field name="expected_price">12500000</field>
@@ -165,10 +330,16 @@
             <field name="garden_orientation">south</field>
         </record>
 
-        <!-- Record 10: Large Estate -->
+        <!-- Record 9: Large Estate -->
         <record id="estate_property_demo_10" model="estate.property">
             <field name="name">Grand Country Estate</field>
-            <field name="description">Large premium estate with extensive living space, private garden, and multiple parking spaces.</field>
+            <field name="state">new</field>
+            <field name="property_type_id" ref="estate_property_type_penthouse"/>
+            <field name="tag_ids"
+                   eval="[Command.set([ref('estate_property_tag_luxury'), ref('estate_property_tag_city_center')])]"/>
+            <field name="description">Large premium estate with extensive living space, private garden, and multiple
+                parking spaces.
+            </field>
             <field name="postcode">382421</field>
             <field name="date_availability">2027-03-15</field>
             <field name="expected_price">32000000</field>

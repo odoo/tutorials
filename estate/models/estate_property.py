@@ -3,6 +3,7 @@ from dateutil.relativedelta import relativedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
+from odoo.tools.translate import _
 
 
 class EstateProperty(models.Model):
@@ -15,6 +16,7 @@ class EstateProperty(models.Model):
         required=True,
         help="Enter the Name of the property",
         index="trigram",
+        translate=True
     )
     description = fields.Text(string="Description")
     postcode = fields.Char(string="Postcode")
@@ -74,6 +76,7 @@ class EstateProperty(models.Model):
     buyer_id = fields.Many2one(
         'res.partner',
         string="Buyer",
+        copy=False
     )
     offer_ids = fields.One2many(
         "estate.property.offer",
@@ -82,15 +85,14 @@ class EstateProperty(models.Model):
     )
     total_area = fields.Float(compute="_compute_total_area", string="Total Area (sqm)")
     best_price = fields.Float(compute="_compute_best_price", string="Best Price")
-    validity = fields.Integer(string="Validity (days)", default=7)
 
     _check_expected_price = models.Constraint(
         'CHECK(expected_price > 0)',
-        'Expected Price can be strictly positive',
+        'Expected Price must be strictly positive',
     )
     _check_selling_price_positive = models.Constraint(
         'CHECK(selling_price >= 0)',
-        'Selling price can be strictly positive',
+        'Selling price must be strictly positive',
     )
 
     @api.depends("living_area", "garden_area")
@@ -117,9 +119,7 @@ class EstateProperty(models.Model):
                 precision_digits=2,
             )
             if result == -1:
-                raise ValidationError(
-                    "The Selling Price should 90% of the Expected Price",
-                )
+                raise ValidationError(_("The Selling Price should 90% of the Expected Price"))
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -131,23 +131,29 @@ class EstateProperty(models.Model):
             self.garden_orientation = False
 
     @api.ondelete(at_uninstall=False)
-    def _unlink_if_new_or_canceled(self):
+    def _unlink_if_new_or_cancelled(self):
         for record in self:
             if record.state not in ['new', 'cancelled']:
-                raise UserError("Only new or cancelled properties can be deleted")
+                raise UserError(_("Only new or cancelled properties can be deleted"))
 
     def action_to_sold(self):
         self.ensure_one()
         if self.state == "cancelled":
-            raise UserError("A cancelled property cannot be sold")
+            raise UserError(_("A cancelled property cannot be sold"))
         if self.state != "offer_accepted":
-            raise UserError("You can only sell a property after an offer has been accepted.")
+            raise UserError(_("You can only sell a property after an offer has been accepted."))
         self.state = "sold"
 
     def action_to_cancel(self):
         self.ensure_one()
         if self.state == "sold":
-            raise UserError("A sold property cannot be cancelled")
+            raise UserError(_("A sold property cannot be cancelled"))
         if self.state == "cancelled":
-            raise UserError("Property is already cancelled")
+            raise UserError(_("Property is already cancelled"))
         self.state = "cancelled"
+
+    def _cron_refuse_expired_offers(self):
+        properties = self.env["estate.property"].search(
+            ['&', ('offer_ids.date_deadline', '=', fields.Date.today()), ('offer_ids.status', '=', False)]
+        )
+        properties.offer_ids.status = "refused"

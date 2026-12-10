@@ -22,6 +22,7 @@ class EstatePropertyType(models.Model):
         string="Offer Count",
         compute="_compute_offer_count",
     )
+    _unique_name = models.UniqueIndex("(name)", "A type with the same name already exists.")
 
     @api.depends("offer_ids")
     def _compute_offer_count(self):

@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.translate import _
 
 
 class EstatePropertyOffer(models.Model):
@@ -47,36 +48,40 @@ class EstatePropertyOffer(models.Model):
     @api.depends("validity", "create_date")
     def _compute_date_deadline(self):
         for offer in self:
-            start_date = (
-                offer.create_date.date() if offer.create_date else fields.Date.today()
-            )
-            offer.date_deadline = fields.Date.add(
-                start_date,
-                days=offer.validity,
-            )
+            start_date = (offer.create_date.date() if offer.create_date else fields.Date.today())
+            offer.date_deadline = fields.Date.add(start_date, days=offer.validity)
 
     def _inverse_date_deadline(self):
         for offer in self:
-            start_date = (
-                offer.create_date.date() if offer.create_date else fields.Date.today()
-            )
-
+            start_date = (offer.create_date.date() if offer.create_date else fields.Date.today())
             offer.validity = (offer.date_deadline - start_date).days
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            property = self.env["estate.property"].browse(vals["property_id"])
+            prop = self.env["estate.property"].browse(vals["property_id"])
+            price = vals["price"]
 
-            if property.best_price and vals["price"] <= property.best_price:
-                raise UserError("The offer must be higher than the existing price.")
+            if not prop or not price:
+                raise KeyError(_("Both property and price must be provided."))
+
+            if prop.best_price and price <= prop.best_price:
+                raise UserError(_("The offer must be higher than the existing price."))
 
         offers = super().create(vals_list)
-        offers.mapped("property_id").state = "offer_received"
+        offers.mapped("property_id").filtered(lambda p: p.state == 'new').write({'state': 'offer_received'})
         return offers
 
     def action_to_accept_offer(self):
         self.ensure_one()
+
+        if self.property_id.state in ['sold', 'cancelled']:
+            raise UserError(_("Cannot accept an offer for a sold or cancelled property"))
+        if self.status:
+            raise UserError(_("The offer is already been processed"))
+        if 'accepted' in self.property_id.offer_ids.mapped('status'):
+            raise UserError(_("Another offer has already been accepted for this property"))
+
         refused_offer = self.property_id.offer_ids - self
         refused_offer.status = "refused"
         self.status = "accepted"

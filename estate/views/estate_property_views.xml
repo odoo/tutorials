@@ -5,7 +5,7 @@
     <record id="estate_property_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
-        <field name="view_mode">list,kanban,form</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
         <field name="context">{'search_default_date_availability_filter' : True}</field>
     </record>
 
@@ -91,6 +91,39 @@
                     </notebook>
                 </sheet>
             </form>
+        </field>
+    </record>
+
+    <record id="estate_property_view_calender" model="ir.ui.view">
+        <field name="name">estate.property.view.calender</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <calendar string="Available Properties" create="0" mode="month" date_start="date_availability">
+                <field name="name" string="Title" avatar_field="avatar_128"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="estate_property_view_pivot" model="ir.ui.view">
+        <field name="name">estate.property.view.pivot</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <pivot string="Expected Price Analysis" sample="1">
+                <field name="expected_price" type="measure"/>
+                <field name="state" type="col"/>
+                <field name="property_type_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="estate_property_view_graph" model="ir.ui.view">
+        <field name="name">estate.property.view.graph</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <graph string="Properties" sample="1">
+                <field name="expected_price"/>
+                <field name="property_type_id" type="col"/>
+            </graph>
         </field>
     </record>
 
