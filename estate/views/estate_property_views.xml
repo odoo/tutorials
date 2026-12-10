@@ -26,8 +26,8 @@
         <field name="arch" type="xml">
             <form string="Property">
                 <header>
-                    <button name="action_sold" type="object" string="Sold" class="btn-primary" confirm="Are you sure you want to mark this property as sold?"/>
-                    <button name="action_cancel" type="object" string="Cancel" class="btn-secondary" confirm="Are you sure you want to cancel this property?"/>
+                    <button name="action_sold" type="object" string="Sold" invisible="state == 'sold'" class="btn-primary" confirm="Are you sure you want to mark this property as sold?"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'sold'" class="btn-secondary" confirm="Are you sure you want to cancel this property?"/>
                     <field name='state' widget="statusbar" statusbar_visible="new,offer_received,offer_accepted"/>
                 </header>
                 <sheet>
@@ -42,7 +42,7 @@
                             <field name="date_availability" string="Available From"/>
                         </group>
                         <group>
-                            <field name="property_tag_ids" widget="many2many_tags"/>
+                            <field name="property_tag_ids" widget="many2many_tags" options="{'color_field':'color'}"/>
                             <field name="expected_price" decoration-danger="expected_price &lt; 10000"/>
                             <field name="best_price" string="Best Offer"/>
                             <field name="selling_price"/>
@@ -57,21 +57,21 @@
                                 <field name="facades"/>
                                 <field name="garage"/>
                                 <field name="garden"/>
-                                <field name="garden_area" string="Garden Area(sqm)"/>
-                                <field name="garden_orientation" />
+                                <field name="garden_area" string="Garden Area(sqm)" invisible="not garden"/>
+                                <field name="garden_orientation" invisible="not garden"/>
                                 <field name="total_area"/>
                                 <field name='active' default='True'/>
                             </group>
                         </page>
                         <page string="Offers">
-                            <field name="offer_ids">
+                            <field name="offer_ids" readonly="state in ['offer_accepted','sold','canceled']">
                                 <list editable="bottom">
                                     <field name="price"/>
                                     <field name="partner_id"/>
                                     <field name="validity" string="Validity (days)"/>
                                     <field name="date_deadline"/>
-                                    <button name="action_accepted" title="Accept" type="object" icon="check"/>
-                                    <button name="action_refused" title="Refuse" type="object" icon="close" />
+                                    <button name="action_accepted" title="Accept" type="object" icon="check" invisible="status in ['accepted', 'refused']" />
+                                    <button name="action_refused" title="Refuse" type="object" icon="close" invisible="status in ['accepted', 'refused']"/>
                                     <field name="status"/>
                                 </list>
                             </field>

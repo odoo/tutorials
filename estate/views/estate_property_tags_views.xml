@@ -9,10 +9,25 @@
         <field name="name">estate.property.tags.list</field>
         <field name="model">estate.property.tags</field>
         <field name="arch" type="xml">
-            <list string="Property tags">
+            <list string="Property tags" editable="bottom">
                 <field name="name"/>
                 <field name="number_of_properties"/>
+                <field name="color" widget="color_picker"/>
             </list>
+        </field>
+    </record>
+    <record id="estate_property_tags_view_form" model="ir.ui.view">
+        <field name="name">estate.property.tags.form</field>
+        <field name="model">estate.property.tags</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="name"/>
+                </group>
+                <group>
+                    <field name="color" widget="color_picker"/>
+                </group>
+            </form>
         </field>
     </record>
 </odoo>
