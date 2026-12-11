@@ -1,9 +1,9 @@
 from odoo import api, fields, models
 
 
-class EstatePropertyTags(models.Model):
-    _name = "estate.property.tags"
-    _description = "Estate Property Tags"
+class EstatePropertyTag(models.Model):
+    _name = "estate.property.tag"
+    _description = "Estate Property Tag"
     _order = "name"
 
     name = fields.Char(required=True)
@@ -15,5 +15,5 @@ class EstatePropertyTags(models.Model):
 
     @api.depends("property_ids")
     def _compute_number_of_properties(self):
-        for rec in self:
-            rec.number_of_properties = len(rec.property_ids)
+        for record in self:
+            record.number_of_properties = len(record.property_ids)

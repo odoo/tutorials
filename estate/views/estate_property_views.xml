@@ -9,14 +9,14 @@
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
-            <list string="Properties">
+            <list string="Properties" decoration-muted= "state == 'sold'" decoration-success= "state == 'offer_received' or state == 'offer_accepted'" decoration-bf = "state == 'offer_accepted'">
                 <field name="name" string="Title"/>
                 <field name="postcode"/>
                 <field name="bedrooms"/>
-                <field name="living_area" string="Living Area(sqm)"/>
+                <field name="living_area"/>
                 <field name="expected_price"/>
                 <field name="selling_price"/>
-                <field name="date_availability" string="Available From"/>
+                <field name="date_availability" optional="hide"/>
             </list>
         </field>
     </record>
@@ -37,9 +37,9 @@
                     <br></br>
                     <group>
                         <group>
-                            <field name="property_type_id" string="Property Type"/>
+                            <field name="property_type_id"/>
                             <field name="postcode"/>
-                            <field name="date_availability" string="Available From"/>
+                            <field name="date_availability"/>
                         </group>
                         <group>
                             <field name="property_tag_ids" widget="many2many_tags" options="{'color_field':'color'}"/>
@@ -53,26 +53,24 @@
                             <group>
                                 <field name="description"/>
                                 <field name="bedrooms"/>
-                                <field name="living_area" string="Living Area(sqm)"/>
+                                <field name="living_area"/>
                                 <field name="facades"/>
                                 <field name="garage"/>
                                 <field name="garden"/>
-                                <field name="garden_area" string="Garden Area(sqm)" invisible="not garden"/>
+                                <field name="garden_area" invisible="not garden"/>
                                 <field name="garden_orientation" invisible="not garden"/>
                                 <field name="total_area"/>
-                                <field name='active' default='True'/>
                             </group>
                         </page>
                         <page string="Offers">
                             <field name="offer_ids" readonly="state in ['offer_accepted','sold','canceled']">
-                                <list editable="bottom">
+                                <list editable="bottom" decoration-muted = "property_state == 'sold'" decoration-danger="status == 'refused'" decoration-success="status == 'accepted'">
                                     <field name="price"/>
                                     <field name="partner_id"/>
-                                    <field name="validity" string="Validity (days)"/>
+                                    <field name="validity"/>
                                     <field name="date_deadline"/>
                                     <button name="action_accepted" title="Accept" type="object" icon="check" invisible="status in ['accepted', 'refused']" />
                                     <button name="action_refused" title="Refuse" type="object" icon="close" invisible="status in ['accepted', 'refused']"/>
-                                    <field name="status"/>
                                 </list>
                             </field>
                         </page>
@@ -96,7 +94,7 @@
                 <field name="postcode"/>
                 <field name="expected_price"/>
                 <field name="bedrooms"/>
-                <field name="living_area" string="Living Area(sqm)"/>
+                <field name="living_area"/>
                 <field name="facades"/>
                 <separator/>
                 <filter name="state" string="Available" domain="['|',('state','=','new'),('state','=','offer_received')]"/>

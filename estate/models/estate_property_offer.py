@@ -13,28 +13,29 @@ class EstatePropertyOffer(models.Model):
     partner_id = fields.Many2one(comodel_name="res.partner", required=True)
     property_id = fields.Many2one(
         comodel_name="estate.property", required=True)
-    validity = fields.Integer(default=7)
+    validity = fields.Integer(default=7, string="Validity (days)")
     date_deadline = fields.Date(
         compute="_compute_date_deadline", inverse="_inverse_date_deadline")
     _check_price = models.Constraint(
         'CHECK(price > 0)', 'Offer price must be strictly positive.')
+    property_state = fields.Selection(related='property_id.state')
 
     @api.depends('create_date', 'validity')
     def _compute_date_deadline(self):
-        for d in self:
-            if d.create_date:
-                d.date_deadline = fields.Date.add(
-                    d.create_date, days=d.validity)
+        for offer in self:
+            if offer.create_date:
+                offer.date_deadline = fields.Date.add(
+                    offer.create_date, days=offer.validity)
             else:
-                d.date_deadline = fields.Date.add(
-                    fields.Date.today(), days=d.validity)
+                offer.date_deadline = fields.Date.add(
+                    fields.Date.today(), days=offer.validity)
 
     def _inverse_date_deadline(self):
-        for i in self:
-            if i.create_date:
-                i.validity = (i.date_deadline - i.create_date.date()).days
+        for offer in self:
+            if offer.create_date:
+                offer.validity = (offer.date_deadline - offer.create_date.date()).days
             else:
-                i.validity = (i.date_deadline - fields.Date.today()).days
+                offer.validity = (offer.date_deadline - fields.Date.today()).days
 
     def action_accepted(self):
         for offer in self:
@@ -47,19 +48,15 @@ class EstatePropertyOffer(models.Model):
 
     def action_refused(self):
         for offer in self:
-            if offer.status == 'refused':
-                return True
-            if offer.status == 'accepted':
-                offer.property_id.state = 'offer_received'
             offer.status = 'refused'
 
     # if any offer is created, the property state should be changed to "offer_received".
     @api.model_create_multi
     def create(self, vals_list):
-        offers = super().create(vals_list)
+        offer = super().create(vals_list)
 
-        for offer in offers:
-            if offer.property_id.state == "new":
-                offer.property_id.state = "offer_received"
+        property = offer.property_id
+        if property.state == 'new':
+            property.write({'state': 'offer_received'})
 
-        return offers
+        return offer
