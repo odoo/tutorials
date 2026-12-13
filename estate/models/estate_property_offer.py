@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class EstatePorpertyOffer(models.Model):
@@ -18,7 +19,8 @@ class EstatePorpertyOffer(models.Model):
 
     # Relational Fields
     partner_id = fields.Many2one("res.partner", "Partner", required=True)
-    property_id = fields.Many2one("estate.property", "Property", required=True)
+    property_id = fields.Many2one(
+        "estate.property", "Property", required=True, ondelete='cascade')
     property_type_id = fields.Many2one(
         related="property_id.property_type_id", string="Property Type", store=True)
 
@@ -59,3 +61,18 @@ class EstatePorpertyOffer(models.Model):
     def _make_excluded_offers_refused(self):
         for offer in self.property_id.offer_ids.filtered(lambda o: o.id != self.id):
             offer.status = 'refused'
+
+    # CRUD Methods
+    @api.model_create_multi
+    def create(self, val_list):
+        for val in val_list:
+            property_id = val.get('property_id')
+            property = self.env['estate.property'].browse(property_id)
+            existing_max_offer_price = max(
+                property.offer_ids.mapped('price'), default=0.0)
+            if val.get('price') < existing_max_offer_price:
+                raise ValidationError(
+                    f"offer price {val['price']} must be greate then existing offer price : {existing_max_offer_price}")
+            if property.state == 'new':
+                property.state = 'offer_received'
+        return super().create(val_list)

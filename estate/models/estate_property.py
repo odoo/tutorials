@@ -121,3 +121,11 @@ class EstateProperty(models.Model):
         else:
             self.state = "cancelled"
             return True
+
+    # CRUD Methods
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_state_in_new_cancelled(self):
+        for record in self:
+            if record.state not in ['new', 'cancelled']:
+                raise ValidationError(
+                    f"Property {record.name} must in New/Cancelled state to delete it !")
