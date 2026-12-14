@@ -15,8 +15,16 @@ class EstatePropertyType(models.Model):
         'unique(name)', 'Property type name must be unique.')
     sequence = fields.Integer('Sequence', default=2,
                               help="Used to order property types.")
+    offer_ids = fields.One2many(
+        comodel_name="estate.property.offer", inverse_name="property_type_id")
+    offer_count = fields.Integer(compute="_compute_offer_count")
 
     @api.depends("property_ids")
     def _compute_number_of_properties(self):
         for record in self:
             record.number_of_properties = len(record.property_ids)
+
+    @api.depends("offer_ids")
+    def _compute_offer_count(self):
+        for record in self:
+            record.offer_count = len(record.offer_ids)

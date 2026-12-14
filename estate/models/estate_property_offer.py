@@ -18,7 +18,8 @@ class EstatePropertyOffer(models.Model):
         compute="_compute_date_deadline", inverse="_inverse_date_deadline")
     _check_price = models.Constraint(
         'CHECK(price > 0)', 'Offer price must be strictly positive.')
-    property_state = fields.Selection(related='property_id.state')
+    property_type_id = fields.Many2one(
+        related='property_id.property_type_id', store=True)
 
     @api.depends('create_date', 'validity')
     def _compute_date_deadline(self):
@@ -33,9 +34,11 @@ class EstatePropertyOffer(models.Model):
     def _inverse_date_deadline(self):
         for offer in self:
             if offer.create_date:
-                offer.validity = (offer.date_deadline - offer.create_date.date()).days
+                offer.validity = (offer.date_deadline -
+                                  offer.create_date.date()).days
             else:
-                offer.validity = (offer.date_deadline - fields.Date.today()).days
+                offer.validity = (offer.date_deadline -
+                                  fields.Date.today()).days
 
     def action_accepted(self):
         for offer in self:
