@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <record model="ir.module.category" id="module_category_estate_data">
+        <field name="name">Estate</field>
+        <field name="sequence">1</field>
+    </record>
+    <record model="res.groups.privilege" id="res_groups_privilege_estate">
+        <field name="name">Estate</field>
+        <field name="category_id" ref="module_category_estate_data"/>
+    </record>
+    <record id="estate_portal_user" model="res.groups">
+        <field name="name">Estate Portal Group</field>
+        <field name="privilege_id" ref="res_groups_privilege_estate"/>
+    </record>
+</odoo>

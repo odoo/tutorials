@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <record id="estate_property_image_view" model="ir.ui.view">
+        <field name="name">estate.property.image.view</field>
+        <field name="model">estate.property</field>
+        <field name="inherit_id" ref="estate.estate_property_view_form"/>
+        <field name="arch" type="xml">
+            <sheet>
+                <div class="oe_button_box" name="button_box">
+                    <div class="o_stat_info">
+                        <span id="button_website" position="before">
+                            <field name="is_published" widget="website_redirect_button"/>
+                        </span>
+                    </div>
+                </div>
+            </sheet>
+            <xpath expr="//field[@name='description']" position="after">
+                <group>
+                    <field name="image_url"/>
+                    <field name="is_published" widget="boolean_toggle"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
