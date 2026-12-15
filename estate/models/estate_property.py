@@ -86,6 +86,13 @@ class EstateProperty(models.Model):
             property.best_price = max(
                 property.offer_ids.mapped('price'), default=0)
 
+    @api.ondelete(at_uninstall=False)
+    def unlink_property(self):
+        for property in self:
+            if property.state not in ['new', 'canceled']:
+                raise UserError(
+                    "Only New and Canceled properties can be deleted.")
+
     @api.onchange("garden")
     def _onchange_garden(self):
         for property in self:

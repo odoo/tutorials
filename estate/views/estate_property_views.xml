@@ -35,7 +35,6 @@
                     <h1>
                         <field name="name" placeholder="Title"/>
                     </h1>
-                    <br></br>
                     <group>
                         <group>
                             <field name="property_type_id"/>

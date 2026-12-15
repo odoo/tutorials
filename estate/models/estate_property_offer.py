@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class EstatePropertyOffer(models.Model):
@@ -12,7 +13,7 @@ class EstatePropertyOffer(models.Model):
     )
     partner_id = fields.Many2one(comodel_name="res.partner", required=True)
     property_id = fields.Many2one(
-        comodel_name="estate.property", required=True)
+        comodel_name="estate.property", required=True, ondelete="cascade")
     validity = fields.Integer(default=7, string="Validity (days)")
     date_deadline = fields.Date(
         compute="_compute_date_deadline", inverse="_inverse_date_deadline")
@@ -56,6 +57,15 @@ class EstatePropertyOffer(models.Model):
     # if any offer is created, the property state should be changed to "offer_received".
     @api.model_create_multi
     def create(self, vals_list):
+        for vals in vals_list:
+            property = self.env['estate.property'].browse(
+                vals.get('property_id'))
+        if property.offer_ids:
+            highest_offer = max(property.offer_ids.mapped("price"))
+
+            if vals.get('price', 0) < highest_offer:
+                raise ValidationError(
+                    "The offer amount must be higher than the existing offer")
         offer = super().create(vals_list)
 
         property = offer.property_id
