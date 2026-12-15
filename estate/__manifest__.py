@@ -1,0 +1,13 @@
+{
+    'name': 'Real Estate',
+    'version': '1.0',
+    'depends': ['base'],
+    'author': 'Pibal',
+    'description': 'A cool real estate app',
+    'application': True,
+    'data': [
+        'security/ir.access.csv',
+        'views/estate_property_views.xml',
+        'views/estate_menus.xml',
+    ]
+}
