@@ -80,7 +80,6 @@ class EstatePropertyOffer(models.Model):
             "state": "offer_accepted"
         })
         self.status = "accepted"
-        return True
 
     def action_refused(self):
         """ Refuse current offer and update property state """
@@ -113,7 +112,6 @@ class EstatePropertyOffer(models.Model):
                     }
                 }
             }
-        return True
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_accepted(self):

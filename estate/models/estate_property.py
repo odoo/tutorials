@@ -173,7 +173,6 @@ class EstateProperty(models.Model):
                 self.env._("This property is already sold.")
             )
         self.state = "sold"
-        return True
 
     def action_cancelled(self):
         self.ensure_one()
@@ -186,7 +185,6 @@ class EstateProperty(models.Model):
                 self.env._("This property is already cancelled")
             )
         self.state = "cancelled"
-        return True
 
     @api.autovacuum
     def _gc_state_cancelled(self):
