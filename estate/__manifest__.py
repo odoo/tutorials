@@ -8,5 +8,5 @@
         'views/estate_menus.xml',
         'security/ir.access.csv',
     ],
-    'application' : True,
+    'application': True,
 }
