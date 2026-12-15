@@ -6,6 +6,7 @@
         Real State Tutorial Module
     """,
     "installable": True,
+    "application": True,
     "auto_install": False,
     "depends": [
         "base",

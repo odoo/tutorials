@@ -9,7 +9,7 @@
     </record>
 
     <record id="property_offer_list" model="ir.ui.view">
-        <field name="name">estate.property.list</field>
+        <field name="name">estate.property.offer.list</field>
         <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
             <list editable="bottom"
@@ -20,9 +20,9 @@
                 <field name="property_id" column_invisible="context.get('is_property_invisible')" />
                 <field name="validity" />
                 <field name="date_deadline" string="Deadline" />
-                <button name="offer_accepted" title="Accept" type="object" icon="fa-check"
+                <button name="action_offer_accepted" title="Accept" type="object" icon="fa-check"
                     invisible="status" />
-                <button name="offer_refused" title="Refuse" type="object" icon="fa-close"
+                <button name="action_offer_refused" title="Refuse" type="object" icon="fa-close"
                     invisible="status" />
             </list>
         </field>

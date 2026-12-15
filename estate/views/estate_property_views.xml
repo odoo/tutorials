@@ -36,7 +36,7 @@
                                 <field name="selling_price" class="fw-semibold" />
                             </div>
                             <div style="margin-top:10px">
-                                <field name="property_tag_id" widget="many2many_tags"
+                                <field name="property_tag_ids" widget="many2many_tags"
                                     options="{'color_field': 'color'}" />
                             </div>
                         </div>
@@ -59,7 +59,7 @@
                 <field name="name" string="Title" />
                 <field name="property_type_id" />
                 <field name="postcode" />
-                <field name="property_tag_id" widget="many2many_tags"
+                <field name="property_tag_ids" widget="many2many_tags"
                     options="{'color_field': 'color'}" />
                 <field name="bedrooms" string="Bedrooms" />
                 <field name="living_area" string="Living Area (sqm)" />
@@ -76,11 +76,11 @@
         <field name="arch" type="xml">
             <form string="create or edit">
                 <header>
-                    <button name="sold_property" string="Sold" type="object" class="oe_highlight"
+                    <button name="action_sold_property" string="Sold" type="object" class="oe_highlight"
                         invisible="status not in ['offer_accepted']" />
-                    <button name="sold_property" string="Sold" type="object"
+                    <button name="action_sold_property" string="Sold" type="object"
                         invisible="status in ['offer_accepted', 'sold', 'cancelled']" />
-                    <button name="cancel_property" string="Cancel" type="object"
+                    <button name="action_cancel_property" string="Cancel" type="object"
                         invisible="status in ['sold', 'cancelled']"
                         confirm="Are you sure you want to cancel this property?" />
                     <field name="status" widget="statusbar"
@@ -91,7 +91,7 @@
                         <field name="name" placeholder="Title" />
                     </h1>
                     <h3>
-                        <field name="property_tag_id" widget="many2many_tags"
+                        <field name="property_tag_ids" widget="many2many_tags"
                             placeholder="Property Tags" options="{'color_field': 'color'}" />
                     </h3>
                     <br />
@@ -159,7 +159,7 @@
                 <filter
                     string="Archived"
                     name="archived"
-                    domain="[('active', '=', 'false')]"
+                    domain="[('active', '=', 'False')]"
                 />
                 <filter string="Postcode" name="group_by_postcode"
                     context="{'group_by':'postcode'}" />

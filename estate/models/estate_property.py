@@ -1,9 +1,9 @@
-from odoo import api, models, fields
+from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.float_utils import float_is_zero, float_compare
+from odoo.tools import float_compare, float_is_zero
 
 
-class EstatePropertyModel(models.Model):
+class EstateProperty(models.Model):
     _name = 'estate.property'
     _description = "Estate Property Model"
     _order = 'id desc'
@@ -11,15 +11,18 @@ class EstatePropertyModel(models.Model):
     name = fields.Char(string="Title", required=True)
     property_type_id = fields.Many2one(
         "estate.property.type", string="Property Type")
-    property_tag_id = fields.Many2many(
+    property_tag_ids = fields.Many2many(
         "estate.property.tag", string="Property Tag")
     description = fields.Text()
     postcode = fields.Char(string="Postal code")
     date_availability = fields.Date(string="Available From", copy=False,
                                     default=lambda self: fields.Date.add(fields.Date.today(), months=3))
-    buyer_id = fields.Many2one(comodel_name="res.partner", string="Buyer", copy=False)
-    salesperson_id = fields.Many2one(comodel_name="res.users", string="Salesperson", default=lambda self: self.env.user)
-    offer_ids = fields.One2many(comodel_name='estate.property.offer', inverse_name="property_id", string="Offers")
+    buyer_id = fields.Many2one(
+        comodel_name="res.partner", string="Buyer", copy=False)
+    salesperson_id = fields.Many2one(
+        comodel_name="res.users", string="Salesperson", default=lambda self: self.env.user)
+    offer_ids = fields.One2many(
+        comodel_name='estate.property.offer', inverse_name="property_id", string="Offers")
     best_price = fields.Float(compute="_compute_best_offer_price")
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
@@ -65,7 +68,7 @@ class EstatePropertyModel(models.Model):
             if not float_is_zero(record.selling_price, 2) and \
                     float_compare(record.selling_price, record.expected_price * 0.90, 2) < 0:
                 raise ValidationError(
-                    "The selling price cannot be lower than 90% of the expected price!")
+                    self.env._("The selling price cannot be lower than 90% of the expected price!"))
 
     @api.depends('garden_area', 'living_area')
     def _compute_total_area(self):
@@ -75,7 +78,8 @@ class EstatePropertyModel(models.Model):
     @api.depends('offer_ids.price')
     def _compute_best_offer_price(self):
         for record in self:
-            record.best_price = max(record.mapped('offer_ids.price'), default=0.0)
+            record.best_price = max(record.mapped(
+                'offer_ids.price'), default=0.0)
 
     @api.onchange('garden')
     def _onchange_garden(self):
@@ -90,21 +94,25 @@ class EstatePropertyModel(models.Model):
     def _unlink_if_property_status_new_cancelled(self):
         for record in self:
             if record.status not in ['new', 'cancelled']:
-                raise UserError("New or Cancelled property cannot be deleted!")
+                raise UserError(self.env._(
+                    "Only New or Cancelled property can be deleted!"))
 
-    def sold_property(self):
+    def action_sold_property(self):
         for record in self:
             if record.status == 'cancelled':
-                raise UserError("Cancelled Property cannot be sold!")
+                raise UserError(self.env._(
+                    "Cancelled Property cannot be sold!"))
 
-            offers_status = record.offer_ids.mapped(lambda offer: offer.status)
+            offers_status = record.offer_ids.mapped('status')
             if 'accepted' not in offers_status:
-                raise UserError('Please accept an offer before Sold.')
+                raise UserError(self.env._(
+                    "Please accept an offer before Sold."))
 
             record.status = 'sold'
 
-    def cancel_property(self):
+    def action_cancel_property(self):
         for record in self:
             if record.status == 'sold':
-                raise UserError("Sold Property cannot be cancelled!")
+                raise UserError(self.env._(
+                    "Sold Property cannot be cancelled!"))
             record.status = 'cancelled'

@@ -1,7 +1,7 @@
 from odoo import models, fields, api
 
 
-class EstatePropertyTypeModel(models.Model):
+class EstatePropertyType(models.Model):
     _name = "estate.property.type"
     _description = "Estate Property Type Model"
     _order = 'name'
@@ -22,9 +22,7 @@ class EstatePropertyTypeModel(models.Model):
     @api.depends('offer_ids')
     def _compute_offers_count(self):
         for record in self:
-            offers = record.mapped(
-                lambda property_type: property_type.offer_ids)
-            record.offer_count = len(offers if offers else [])
+            record.offer_count = len(record.offer_ids)
 
     def action_offers_with_property_type(self):
         self.ensure_one()
