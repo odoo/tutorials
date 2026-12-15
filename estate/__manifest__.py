@@ -1,11 +1,11 @@
 {
     'name': 'Estate',
     'depends': [
-        'base'
+        'base',
     ],
     'application': True,
     'installable': True,
     'data': [
         'security/ir.access.csv',
-    ]
+    ],
 }
