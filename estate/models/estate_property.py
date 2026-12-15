@@ -1,19 +1,20 @@
-from odoo import fields,models
+from odoo import fields, models
 
 ORIENTATION = [
-    ("north","North"),
-    ("south","South"),
-    ("east","East"),
-    ("west","West"),
+    ("north", "North"),
+    ("south", "South"),
+    ("east", "East"),
+    ("west", "West"),
 ]
+
 
 class EstateProperty(models.Model):
     _name = "estate_property"
     _description = "An estate property"
 
-    name = fields.Char('Estate Name', required=True)
+    name = fields.Char("Estate Name", required=True)
     description = fields.Text()
-    postcode = fields.Char('Post Code')
+    postcode = fields.Char("Post Code")
     date_availability = fields.Date()
     expected_price = fields.Float(required=True)
     selling_price = fields.Float()
