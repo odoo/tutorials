@@ -1,3 +1,5 @@
+from dateutil.relativedelta import relativedelta
+
 from odoo import fields, models
 
 ORIENTATION = [
@@ -7,6 +9,16 @@ ORIENTATION = [
     ("west", "West"),
 ]
 
+STATE = [
+    ("new", "New"),
+    ("received", "Offer Received"),
+    ("accepted", "Offer Accepted"),
+    ("sold", "Sold"),
+    ("cancelled", "Cancelled"),
+]
+
+availability = fields.Date().today() + relativedelta(months=3)
+
 
 class EstateProperty(models.Model):
     _name = "estate_property"
@@ -15,13 +27,16 @@ class EstateProperty(models.Model):
     name = fields.Char("Estate Name", required=True)
     description = fields.Text()
     postcode = fields.Char("Post Code")
-    date_availability = fields.Date()
+    date_availability = fields.Date(copy=False, default=availability)
     expected_price = fields.Float(required=True)
-    selling_price = fields.Float()
-    bedrooms = fields.Integer()
+    selling_price = fields.Float(readonly=True, copy=False)
+    bedrooms = fields.Integer(default=2)
     living_area = fields.Integer()
     facades = fields.Integer()
     garage = fields.Boolean()
     garden = fields.Boolean()
     garden_area = fields.Integer()
     garden_orientation = fields.Selection(ORIENTATION)
+
+    active = fields.Boolean("Active", default=False)
+    state = fields.Selection(STATE, required=True, copy=False, default=STATE[0][0])
