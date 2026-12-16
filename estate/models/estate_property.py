@@ -1,6 +1,6 @@
 import datetime
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 class EstateProperty(models.Model):
 	_name = 'estate.property'
@@ -29,10 +29,11 @@ class EstateProperty(models.Model):
 	expected_price = fields.Char(required=True, string='Expected Price')
 	selling_price = fields.Float(readonly=True, copy=False, string='Selling Price')
 	bedrooms = fields.Integer(default=2, string='Number of Bedrooms')
-	living_area = fields.Integer(string='Size of the living area')
+	living_area = fields.Integer(string='Living area (sqm)')
 	facades = fields.Integer()
 	garage = fields.Boolean()
-	garden_area = fields.Integer(string='Size of the garden')
+	garden = fields.Boolean()
+	garden_area = fields.Integer(string='Garden area (sqm)')
 	garden_orientation = fields.Selection(
 		string='Orientation',
 		selection=[
@@ -74,4 +75,30 @@ class EstateProperty(models.Model):
 	# Because a One2many is a virtual relationship, there must be a Many2one field defined in the comodel.
 	offer_ids = fields.One2many('estate.property.offer', 'property_id')
 
-# ------------------------------------------------------------------------------
+# CHAPTER 8 --------------------------------------------------------------------
+	
+	total_area = fields.Integer(compute='_compute_total_area', string='Total Area (sqm)')
+
+	@api.depends('living_area', 'garden_area')
+	def _compute_total_area(self):
+		for record in self:
+			record.total_area = record.living_area + record.garden_area
+
+	best_price = fields.Float(compute='_compute_best_price')
+
+	@api.depends('offer_ids')
+	def _compute_best_price(self):
+		for record in self:
+			record.best_price = max(record.offer_ids.mapped('price')) if record.offer_ids else 0
+
+	@api.onchange('garden')
+	def _onchange_garden(self):
+		if self.garden:
+			self.garden_area = 10
+			self.garden_orientation = 'north'
+		else:
+			self.garden_area = 0
+			self.garden_orientation = False
+			#return {'warning': {
+            #    'title': _("Warning"),
+            #    'message': ('This option is not supported for Authorize.net')}}
