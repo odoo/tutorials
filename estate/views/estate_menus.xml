@@ -4,5 +4,9 @@
     <menuitem id="advertisements_menu" name="Advertisements">
         <menuitem id="properties_item" action="properties_action"/>
     </menuitem>
+    <menuitem id="settings_menu" name="Settings">
+        <menuitem id="property_types_item" action="property_types_action"/>
+        <menuitem id="property_tags_item" action="property_tags_action"/>
+    </menuitem>
 </menuitem>
 </odoo>
