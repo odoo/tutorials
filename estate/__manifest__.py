@@ -4,4 +4,7 @@
         'base',
     ],
     'application': True,
+    'data': [
+        'security/ir.access.csv',
+    ],
 }
