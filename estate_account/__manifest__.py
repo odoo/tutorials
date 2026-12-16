@@ -5,6 +5,9 @@
     'summary': "Estate management Accounting",
     'description': """Estate Property Accounting Module""",
     'depends': ['estate', 'account'],
+    'data': [
+        'report/estate_property_templates.xml',
+    ],
     'category': 'Real Estate/Brokerage',
     'license': 'LGPL-3',
     'application': True,

@@ -60,11 +60,11 @@ class EstatePropertyOffer(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             prop = self.env["estate.property"].browse(vals["property_id"])
+            if prop.state == "sold":
+                raise UserError(_("The Property is already Sold"))
             price = vals["price"]
-
             if not prop or not price:
                 raise KeyError(_("Both property and price must be provided."))
-
             if prop.best_price and price <= prop.best_price:
                 raise UserError(_("The offer must be higher than the existing price."))
 

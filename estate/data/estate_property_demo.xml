@@ -141,7 +141,7 @@
         <!-- Record 3: Sold Villa -->
         <record id="estate_property_demo_3" model="estate.property">
             <field name="name">Luxury Garden Villa</field>
-            <field name="state">sold</field>
+            <field name="state">new</field>
             <field name="property_type_id" ref="estate_property_type_villa"/>
             <field name="tag_ids"
                    eval="[Command.set([ref('estate_property_tag_luxury'), ref('estate_property_tag_garden')])]"/>
@@ -183,6 +183,10 @@
             <field name="status">accepted</field>
             <field name="partner_id" ref="base.res_partner_address_24"/>
             <field name="property_id" ref="estate_property_demo_3"/>
+        </record>
+
+        <record id="estate_property_demo_3" model="estate.property">
+            <field name="state">sold</field>
         </record>
 
         <!-- Record 4: New Penthouse -->

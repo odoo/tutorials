@@ -39,6 +39,8 @@
                 <header>
                     <button name="action_to_sold" type="object" string="Sold" icon="fa-check"
                             invisible="state in ['sold', 'cancelled','new', 'offer_received']"/>
+                    <button name="%(estate.action_estate_property_report)d" type="action" string="Print" icon="fa-print"
+                            invisible="state != 'sold'"/>
                     <button name="action_to_cancel" type="object" string="Cancel" icon="fa-times"
                             invisible="state in ['sold', 'cancelled']"/>
                     <field name="state" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold"/>
@@ -86,6 +88,8 @@
                             <group>
                                 <field name="salesperson_id"/>
                                 <field name="buyer_id"/>
+                                <field name="company_id" groups="base.group_multi_company"
+                                       options="{'no_create': True}"/>
                             </group>
                         </page>
                     </notebook>

@@ -12,6 +12,8 @@
     'data': [
         'security/estate_property_groups.xml',
         'security/ir.model.access.csv',
+        'report/estate_property_templates.xml',
+        'report/estate_property_reports.xml',
         'views/estate_property_views.xml',
         'views/estate_property_offer_views.xml',
         'views/estate_property_type_views.xml',

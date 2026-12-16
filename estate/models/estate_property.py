@@ -2,7 +2,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.float_utils import float_compare, float_is_zero
+from odoo.tools import float_compare, float_is_zero
 from odoo.tools.translate import _
 
 
@@ -10,6 +10,7 @@ class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Real Estate Property"
     _order = "id desc"
+    _check_company_auto = True
 
     name = fields.Char(
         string="Property Title",
@@ -17,6 +18,12 @@ class EstateProperty(models.Model):
         help="Enter the Name of the property",
         index="trigram",
         translate=True
+    )
+    company_id = fields.Many2one(
+        "res.company",
+        string="Company",
+        default=lambda self: self.env.company,
+        required=True
     )
     description = fields.Text(string="Description")
     postcode = fields.Char(string="Postcode")
@@ -72,11 +79,13 @@ class EstateProperty(models.Model):
         'res.users',
         string="Salesperson",
         default=lambda self: self.env.user,
+        check_company=True
     )
     buyer_id = fields.Many2one(
         'res.partner',
         string="Buyer",
-        copy=False
+        copy=False,
+        check_company=True,
     )
     offer_ids = fields.One2many(
         "estate.property.offer",
