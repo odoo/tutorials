@@ -11,6 +11,15 @@
         <field name="domain">[('property_type_id', '=', active_id)]</field>
     </record>
 
+    <record id="estate_property_offer_refuse_offers" model="ir.actions.server">
+        <field name="name">Refuse Offers</field>
+        <field name="model_id" ref="model_estate_property_offer"/>
+        <field name="binding_model_id" ref="model_estate_property_offer" />
+        <field name="binding_view_types">list, form</field>
+        <field name="state">code</field>
+        <field name="code">records.action_refused()</field>
+    </record>
+
     <record id="estate_property_offer_view_list" model="ir.ui.view">
         <field name="name">estate.property.offer.list</field>
         <field name="model">estate.property.offer</field>

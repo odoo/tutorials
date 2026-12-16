@@ -1,15 +1,14 @@
+from random import randint
 from odoo import fields, models
 
 
 class EstatePropertyTag(models.Model):
     _name = 'estate.property.tag'
     _description = 'Real Estate Property Tags'
-    _order = "name"
+    _inherit = ["estate.unique.name.mixin"]
 
-    name = fields.Char(string="Property Tag", required=True)
-    color = fields.Integer()
+    def _get_default_color(self):
+        return randint(1, 11)
 
-    _unique_name = models.Constraint(
-        "UNIQUE(name)",
-        "Property tag must be unique"
-    )
+    name = fields.Char(string="Property Tag")
+    color = fields.Integer(default=_get_default_color)

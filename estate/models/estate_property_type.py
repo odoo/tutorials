@@ -4,9 +4,10 @@ from odoo import api, fields, models
 class EstatePropertyType(models.Model):
     _name = 'estate.property.type'
     _description = 'Real Estate Property Types'
+    _inherit = ['estate.unique.name.mixin']
     _order = "sequence, name"
 
-    name = fields.Char(string="Property Type", required=True)
+    name = fields.Char(string="Property Type")
     sequence = fields.Integer(
         default=1,
         help="Used to order types"
@@ -21,11 +22,6 @@ class EstatePropertyType(models.Model):
     )
     offer_count = fields.Integer(
         compute="_compute_offer_count"
-    )
-
-    _unique_name = models.Constraint(
-        "UNIQUE(name)",
-        "Property type must be unique"
     )
 
     @api.depends("offer_ids")

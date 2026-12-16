@@ -173,6 +173,12 @@ class EstateProperty(models.Model):
                 self.env._("This property is already sold.")
             )
         self.state = "sold"
+        return {
+            "effect": {
+                "type": "rainbow_man",
+                "message": self.env._("Congratulations, The Property is Sold!")
+            }
+        }
 
     def action_cancelled(self):
         self.ensure_one()

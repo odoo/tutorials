@@ -35,7 +35,8 @@ class EstatePropertyOffer(models.Model):
     date_deadline = fields.Date(
         compute="_compute_date_deadline",
         inverse="_inverse_date_deadline",
-        string="Deadline"
+        string="Deadline",
+        store="True"
     )
 
     _check_price = models.Constraint(
@@ -131,3 +132,24 @@ class EstatePropertyOffer(models.Model):
         for prop in self.property_id:
             if not (prop.offer_ids - self) and prop.state == "offer_received":
                 prop.state = "new"
+
+    @api.model
+    def _cron_expire_offers(self, batch_size=100):
+        """ Refuse pending offers whose deadline has passed
+        """
+
+        domain = [
+            ("status", "=", False),
+            ("date_deadline", "<", fields.Date.today())
+        ]
+
+        expired_offers = self.search(domain, limit=batch_size)
+        expired_offers.lock_for_update()
+        expired_offers = expired_offers.filtered(
+            lambda offer: not offer.status
+        )
+        expired_offers.write({"status": "refused"})
+        self.env["ir.cron"]._commit_progress(
+            len(expired_offers),
+            remaining=self.search_count(domain)
+        )
