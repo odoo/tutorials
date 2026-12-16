@@ -34,3 +34,6 @@ class EstateProperty(models.Model):
             ('sold', 'Sold'),
             ('cancelled', 'Cancelled')],
         default='new')
+    property_type_id = fields.Many2one('estate.property.type')
+    salesman_id = fields.Many2one('res.users', default=lambda self: self.env.user)
+    buyer_id = fields.Many2one('res.partner')

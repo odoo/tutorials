@@ -1,2 +1,3 @@
 id,name,model_id,group_id/id,operation,domain
 access_estate_property,Estate Properties,estate.property,base.group_user,crud,
+access_estate_property_types,Estate Property Types,estate.property.type,base.group_user,crud,
