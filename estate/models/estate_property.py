@@ -11,7 +11,9 @@ class EstateProperty(models.Model):
     description = fields.Text(string="Description")
     postcode = fields.Char(string="Postal Code")
     available_from = fields.Date(
-        string="Available From", copy=False, default=date.today() + timedelta(30 * 3)
+        string="Available From",
+        copy=False,
+        default=date.today() + timedelta(30 * 3),
     )
     expected_price = fields.Float(string="Expected Price", required=True)
     selling_price = fields.Float(string="Selling Price", readonly=False, copy=False)
