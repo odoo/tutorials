@@ -2,3 +2,4 @@ id,name,model_id,group_id/id,operation,domain
 access_estate_property,Estate Properties,estate.property,base.group_user,crud,
 access_estate_property_types,Estate Property Types,estate.property.type,base.group_user,crud,
 access_estate_property_tags,Estate Property Tags,estate.property.tag,base.group_user,crud,
+access_estate_property_offers,Estate Property Offers,estate.property.offer,base.group_user,crud,
