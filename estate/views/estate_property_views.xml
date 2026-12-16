@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="estate_property_action" model="ir.actions.act_window">
+        <field name="name">Estate action</field>
+        <field name="res_model">estate_property</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="estate_property_list_view" model="ir.ui.view">
+      <field name="name">estate.property.list</field>
+      <field name="model">estate_property</field>
+      <field name="arch" type="xml">
+        <list string="Properties">
+          <field name="name"/>
+          <field name="postcode"/>
+          <field name="bedrooms"/>
+          <field name="living_area"/>
+          <field name="expected_price"/>
+          <field name="selling_price"/>
+          <field name="date_availability" string="Available From"/>
+        </list>
+      </field>
+    </record>
+
+    <record id="estate_property_form_view" model="ir.ui.view">
+      <field name="name">estate.property.form</field>
+      <field name="model">estate_property</field>
+      <field name="arch" type="xml">
+        <form string="Property">
+          <sheet>
+            <h1>
+              <field name="name"/>
+            </h1>
+            <div class="o_row">
+              <group>
+                <field name="postcode"/>
+                <field name="expected_price"/>
+              </group>
+              <group col="2">
+                <field name="date_availability" string="Available From"/>
+                <field name="selling_price"/>  
+              </group>
+            </div>
+            <notebook>
+              <page string="Description">
+                <group>
+                <field name="description"/>
+                <field name="bedrooms"/>
+                <field name="living_area" string="Living Area (sqm)"/>
+                <field name="facades"/>
+                <field name="garage"/>
+                <field name="garden"/>
+                <field name="garden_area"/>
+                <field name="garden_orientation"/>
+                </group>
+              </page>
+            </notebook>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="estate_property_search_view" model="ir.ui.view">
+      <field name="name">estate.property.search</field>
+      <field name="model">estate_property</field>
+      <field name="arch" type="xml">
+        <search string="Properties">
+          <field name="name"/>
+          <field name="postcode"/>
+          <field name="expected_price"/>
+          <field name="bedrooms"/>
+          <field name="living_area" string="Living Area (sqm)"/>
+          <field name="facades"/>
+
+          <group>
+            <filter name="postcodes" string="Postcodes" context="{'group_by':'postcode'}"/>
+          </group>
+          <group>
+            <filter name="available" string="Available Properties" domain="['|', ('state', '=', 'new'), ('state','=','offer')]"/>
+          </group>
+        </search>
+      </field>
+    </record>
+</odoo>
