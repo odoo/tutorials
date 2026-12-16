@@ -1,0 +1,7 @@
+<odoo>
+<menuitem id="estate_menu_root" name="Real Estate">
+    <menuitem id="advertisements_menu" name="Advertisements">
+        <menuitem id="properties_item" action="properties_action"/>
+    </menuitem>
+</menuitem>
+</odoo>
