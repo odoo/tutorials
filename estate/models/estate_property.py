@@ -6,10 +6,10 @@ class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
 
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Title', required=True)
     description = fields.Text(string='Description')
     postcode = fields.Char(string='Postal Code')
-    date_availability = fields.Date(string='Date Availability', copy=False, default=date.today() + timedelta(30 * 3))
+    available_from = fields.Date(string='Available From', copy=False, default=date.today() + timedelta(30 * 3))
     expected_price = fields.Float(string='Expected Price', required=True)
     selling_price = fields.Float(string='Selling Price', readonly=False, copy=False)
     bedrooms = fields.Integer(string='Bedrooms')
