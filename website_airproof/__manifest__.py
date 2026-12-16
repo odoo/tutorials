@@ -1,4 +1,4 @@
-{
+{  # noqa: B018
     'name': 'Airproof Theme',
     'description': 'Airproof Theme - Drones, modelling, camera',
     'category': 'Website/Theme',
