@@ -1,9 +1,15 @@
-from odoo import fields, models, api
+from odoo import fields, models, api, exceptions
 from odoo.tools import date_utils
+from odoo.tools.float_utils import float_compare
 
 class EstateProperty(models.Model):
     _name = 'estate.property'
     _description = 'Estate Property'
+
+    _check_expected_price_positive = models.Constraint(
+        'CHECK(expected_price > 0)',
+        'The expected price must be strictly positive.'
+    )
 
     name = fields.Char(string='Name', required=True)
     description = fields.Text(string='Description')
@@ -61,3 +67,26 @@ class EstateProperty(models.Model):
     def _onchange_garden(self):
         self.garden_area = 10 if self.garden else 0
         self.garden_orientation = 'north' if self.garden else False
+
+    @api.constrains('expected_price')
+    def _check_expected_compared_to_selling(self):
+        for record in self: 
+            if (
+                len([offer for offer in record.offer_ids if offer.status == 'accepted']) > 0 and 
+                float_compare(record.selling_price, record.expected_price * 0.9, 2) == -1
+            ):
+                raise exceptions.ValidationError('The selling price must be at least 90% of the expected price.')
+
+    def action_set_cancelled_state(self):
+        for record in self:
+            if record.state == 'sold':
+                raise exceptions.UserError(t'Sold properties cannot be cancelled.\nProperty name: ' + record.name)
+            record.state = 'cancelled'
+        return True
+
+    def action_set_sold_state(self):
+        for record in self:
+            if record.state == 'cancelled':
+                raise exceptions.UserError('Cancelled properties cannot be sold.\nProperty name: ' + record.name)
+            record.state = 'sold'
+        return True
