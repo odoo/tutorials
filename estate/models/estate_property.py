@@ -9,8 +9,7 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date(
-        copy=False,
-        default=lambda _: fields.Date.add(fields.Date.today(), months=3)
+        copy=False, default=lambda _: fields.Date.add(fields.Date.today(), months=3)
     )
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
@@ -41,4 +40,23 @@ class EstateProperty(models.Model):
         default="new",
         required=True,
         copy=False,
+    )
+    property_type_id = fields.Many2one(
+        comodel_name="estate.property.type",
+    )
+    buyer_id = fields.Many2one(
+        comodel_name="res.partner",
+        copy=False,
+    )
+    salesperson_id = fields.Many2one(
+        comodel_name="res.users",
+        default=lambda self: self.env.user,
+    )
+    tag_ids = fields.Many2many(
+        comodel_name="estate.property.tag",
+        string="Tags",
+    )
+    offer_ids = fields.One2many(
+        comodel_name="estate.property.offer",
+        inverse_name="property_id",
     )
