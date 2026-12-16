@@ -38,3 +38,4 @@ class EstateProperty(models.Model):
     salesman_id = fields.Many2one('res.users', default=lambda self: self.env.user)
     buyer_id = fields.Many2one('res.partner')
     property_tag_ids = fields.Many2many('estate.property.tag', string='Tags')
+    property_offer_ids = fields.One2many('estate.property.offer', 'property_id')
