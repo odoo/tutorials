@@ -60,10 +60,21 @@ class EstatePropertyOffer(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-        """ Change state of property to offer_received
-        on first offer creation
-        """
+        """Reject lower offers, then move new properties to 'offer_received'."""
 
+        best_prices = {}
+
+        for vals in vals_list:
+            prop = self.env["estate.property"].browse(vals["property_id"])
+            best = best_prices.get(prop.id, prop.best_price)
+            if vals["price"] < best:
+                raise UserError(
+                    self.env._(
+                        "The price must be atleast %.2f",
+                        best
+                    )
+                )
+            best_prices[prop.id] = vals["price"]
         offers = super().create(vals_list)
         offers.property_id.filtered(
             lambda p: p.state == "new"

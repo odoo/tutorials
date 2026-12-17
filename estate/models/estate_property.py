@@ -1,5 +1,6 @@
 import logging
 from operator import eq, ge, gt, le, lt, ne
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import float_is_zero, float_compare
@@ -191,6 +192,16 @@ class EstateProperty(models.Model):
                 self.env._("This property is already cancelled")
             )
         self.state = "cancelled"
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_offer_received_accepted_or_sold(self):
+        for record in self:
+            if record.state not in ('new', 'cancelled'):
+                raise UserError(
+                    self.env._(
+                        "Only new or cancelled properties can be deleted."
+                    )
+                )
 
     @api.autovacuum
     def _gc_state_cancelled(self):
