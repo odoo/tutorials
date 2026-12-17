@@ -73,7 +73,7 @@ class EstateProperty(models.Model):
     def _check_expected_compared_to_selling(self):
         for record in self: 
             if (
-                self._has_accepted_offer() and 
+                any(filter(lambda offer: offer.status == 'accepted', record.offer_ids)) and 
                 float_compare(record.selling_price, record.expected_price * 0.9, 2) == -1
             ):
                 raise exceptions.ValidationError('The selling price must be at least 90% of the expected price.')
@@ -97,7 +97,3 @@ class EstateProperty(models.Model):
                 raise exceptions.UserError('Cancelled properties cannot be sold.\nProperty name: ' + record.name)
             record.state = 'sold'
         return True
-
-    def _has_accepted_offer(self):
-        self.ensure_one()
-        return len([offer for offer in self.offer_ids if offer.status == 'accepted']) > 0
