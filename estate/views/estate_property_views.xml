@@ -24,7 +24,7 @@
             <form>
                 <header>
                     <button name="action_set_cancelled_state" type="object" string="Cancel" invisible="state == 'sold' or state == 'cancelled'"/>
-                    <button name="action_set_sold_state" type="object" string="Sold" invisible="state == 'sold' or state == 'cancelled'"/>
+                    <button name="action_set_sold_state" type="object" string="Sold" invisible="state != 'offer_accepted'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -95,11 +95,45 @@
         </field>
     </record>
 
+    <record id="estate_property_view_kanban" model="ir.ui.view">
+        <field name="name">estate.property.kanban</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="property_type_id">
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div style="display: flex; flex-direction: column;">
+                            <div>
+                                <field class="fw-bold fs-3" name="name"/> 
+                            </div>
+                            <div>
+                                <span>Expected Price: </span>
+                                <field name="expected_price"/>
+                            </div>
+                            <div t-if="record.state.raw_value == 'offer_received'">
+                                <span>Best Price: </span>
+                                <field name="best_price"/>
+                            </div>
+                            <div t-if="record.state.raw_value == 'offer_accepted'">
+                                <span>Selling Price: </span>
+                                <field name="selling_price"/>
+                            </div>
+                            <div>
+                                <field name="tag_ids"/>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
     <record id="estate_property_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
         <field name="context">{'search_default_available': True}</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,kanban</field>
     </record>
 
     
