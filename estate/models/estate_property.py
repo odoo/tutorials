@@ -44,6 +44,16 @@ class EstateProperty(models.Model):
     property_tag_ids = fields.Many2many('estate.property.tag', string='Tags')
     property_offer_ids = fields.One2many('estate.property.offer', 'property_id')
 
+    _check_expected_price = models.Constraint(
+        'CHECK(expected_price > 0)',
+        'The expected price must be strictly positive',
+    )
+
+    _check_selling_price = models.Constraint(
+        'CHECK(selling_price >= 0)',
+        'The selling price must be positive',
+    )
+
     @api.depends('living_area', 'garden_area')
     def _compute_total_area(self):
         self.total_area = self.living_area + self.garden_area
