@@ -4,5 +4,6 @@
     'depends': ['base', 'estate', 'account'],
     'author': 'Pibal',
     'description': 'Link Module',
-    'data': []
+    'data': [],
+    'license': 'LGPL-3'
 }
