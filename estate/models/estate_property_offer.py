@@ -61,3 +61,8 @@ class EstatePropertyOffer(models.Model):
                 other_offers = record.property_id.offer_ids.filtered(lambda o: o.status != "refused")
                 record.property_id.state = "offer_received" if other_offers else "new"
         return True
+
+    _check_strictly_positive_price = models.Constraint(
+    'CHECK(price > 0)',
+    'The price of an offer should be a strictly positive value.',
+    )
