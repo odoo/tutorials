@@ -48,7 +48,29 @@ class EstateProperty(models.Model):
         default="new",
     )
 
-    property_type = fields.Selection(
+    property_type = fields.Many2one(
         string="Property type",
-        selection=[("apartment", "Apartment"), ("house", "House")],
+        comodel_name="estate.property_type",
+    )
+
+    salesperson = fields.Many2one(
+        string="Sales person",
+        comodel_name="res.users",
+        default=lambda self: self.env.user,
+    )
+
+    buyer = fields.Many2one(
+        string="Buyer",
+        comodel_name="res.partner",
+    )
+
+    tags = fields.Many2many(
+        string="Tags",
+        comodel_name="estate.property_tags",
+    )
+
+    offers_ids = fields.One2many(
+        string="Offers",
+        comodel_name="estate.property.offer",
+        inverse_name="property_id",
     )

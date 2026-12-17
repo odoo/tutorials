@@ -13,6 +13,7 @@
                 <field name="name" />
                 <field name="description" optional="hidden" />
                 <field name="full_address" />
+                <field name="property_type" />
                 <field name="postcode" />
                 <field name="bedrooms" />
                 <field name="living_area_sqm" />
@@ -40,7 +41,8 @@
                 <field name="bedrooms" />
                 <field name="living_area_sqm" />
                 <field name="facades" />
-                <field name="full_address" string="Address/postcode/name" filter_domain="['|', '|', ('name', 'ilike', self), ('full_address', 'ilike', self), ('postcode', 'ilike', self)]" />
+                <field name="full_address" string="Address/postcode/name"
+                    filter_domain="['|', '|', ('name', 'ilike', self), ('full_address', 'ilike', self), ('postcode', 'ilike', self)]" />
                 <separator />
                 <filter name="available" string="Available"
                     domain="[ '|', ('state', '=', 'new'), ('state', '=', 'offer_received') ]" />
@@ -50,7 +52,7 @@
                 <filter string="Available Date" name="filter_available_date"
                     date="date_availability" />
                 <separator />
-                <filter string="Postcode" name="postcode" context="{'group_by': 'postcode'}"/>
+                <filter string="Postcode" name="postcode" context="{'group_by': 'postcode'}" />
 
             </search>
         </field>
@@ -66,9 +68,13 @@
                         <h1>
                             <field name="name" placeholder="Name" />
                         </h1>
+                        <group>
+                            <field name="tags" widget="many2many_tags" />
+                        </group>
                     </div>
                     <group>
                         <group>
+                            <field name="property_type" />
                             <field name="postcode" />
                             <field name="full_address" />
                             <field name="date_availability" />
@@ -109,6 +115,30 @@
                                     <field name="active" />
                                 </group>
                             </group>
+                        </page>
+                        <page string="Other info">
+                            <group>
+                                <field name="salesperson" />
+                                <field name="buyer" widget="many2one" copy="False" />
+                            </group>
+
+
+                        </page>
+                        <page string="Offers">
+                            <field name="offers_ids">
+                                <list create="True">
+                                    <field name="price" />
+                                    <field name="status" />
+                                    <field name="partner_id" />
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="price" />
+                                        <field name="status" />
+                                        <field name="partner_id" />
+                                    </group>
+                                </form>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>
