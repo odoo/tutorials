@@ -10,7 +10,8 @@ class EstatePropertyOffer(models.Model):
     price = fields.Float()
     status = fields.Selection(
         selection=[('yes', 'Accepted'), ('no', 'Refused')],
-        copy=False)
+        copy=False,
+        required=False)
     partner_id = fields.Many2one('res.partner', required=True)
     property_id = fields.Many2one('estate.property', required=True)
 
@@ -24,3 +25,11 @@ class EstatePropertyOffer(models.Model):
     @api.depends('date_deadline')
     def _inverse_deadline(self):
         self.validity = relativedelta(self.date_deadline, fields.Date.today()).days
+
+    def action_accept_offer(self):
+        self.status = 'yes'
+        self.property_id.selling_price = self.price
+        self.property_id.buyer_id = self.partner_id
+
+    def action_refuse_offer(self):
+        self.status = 'no'
