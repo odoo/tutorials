@@ -1,6 +1,8 @@
 from datetime import date, timedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools.translate import _
 
 
 class EstateProperty(models.Model):
@@ -80,3 +82,16 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = None
             self.garden_orientation = None
+
+    def cancel_property_action(self):
+        self.ensure_one()
+        if self.state == "sold":
+            raise UserError(_("Sold property cannot be cancelled"))
+
+        self.state = "cancelled"
+
+    def sold_property_action(self):
+        self.ensure_one()
+        if self.state == "cancelled":
+            raise UserError(_("Cancelled property cannot be sold"))
+        self.state = "sold"
