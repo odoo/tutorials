@@ -53,3 +53,12 @@ class EstateProperty(models.Model):
         self.best_price = 0.0
         if self.property_offer_ids:
             self.best_price = max(self.property_offer_ids.mapped('price'))
+
+    @api.onchange('garden')
+    def _onchange_garden(self):
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = 'north'
+        else:
+            self.garden_area = 0
+            self.garden_orientation = None
