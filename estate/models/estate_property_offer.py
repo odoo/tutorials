@@ -18,6 +18,11 @@ class EstatePropertyOffer(models.Model):
     validity = fields.Integer('Validity (days)', default=7, readonly=False)
     date_deadline = fields.Date('Deadline', compute='_compute_deadline', inverse='_inverse_deadline', readonly=False, store=True)
 
+    _check_offer_price = models.Constraint(
+        'CHECK(price > 0)',
+        'The offer price must be strictly positive',
+    )
+
     @api.depends('validity', 'date_deadline')
     def _compute_deadline(self):
         for offer in self:
