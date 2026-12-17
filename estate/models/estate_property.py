@@ -38,5 +38,12 @@ class EstateProperty(models.Model):
     garden_area = fields.Integer()
     garden_orientation = fields.Selection(ORIENTATION, default=ORIENTATION[0][0])
 
+    property_type_id = fields.Many2one("estate_property_type", string="Property Type")
+    salesperson_id = fields.Many2one("res.users", default=lambda self: self.env.uid)
+    buyer_id = fields.Many2one("res.partner", copy=False)
+
+    tag_ids = fields.Many2many("estate_property_tag", string="Tags")
+    offer_ids = fields.One2many("estate_property_offer", "property_id")
+
     active = fields.Boolean("Active", default=True)
     state = fields.Selection(STATE, required=True, copy=False, default=STATE[0][0])

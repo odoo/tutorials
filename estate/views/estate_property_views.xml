@@ -26,6 +26,7 @@
         <field name="arch" type="xml">
             <list string="Channel">
                 <field name="name" />
+                <field name="tag_ids"  widget="many2many_tags" />
                 <field name="postcode" />
                 <field name="bedrooms" />
                 <field name="living_area" />
@@ -36,7 +37,7 @@
     </record>
 
     <record id="estate_property_view_form" model="ir.ui.view">
-        <field name="name">etate_property_form</field>
+        <field name="name">estate_property_form</field>
         <field name="model">estate_property</field>
         <field name="arch" type="xml">
             <form string="My new house">
@@ -45,10 +46,12 @@
                         <h1 class="o_outlined">
                             <field class="text-break" name="name" placeholder="New House" />
                         </h1>
+                        <field name="tag_ids" widget="many2many_tags" />
                     </div>
                     <separator/>
                     <group>
                         <group>
+                            <field name="property_type_id" />
                             <field name="postcode" />
                             <field name="date_availability" />
                         </group>
@@ -71,7 +74,19 @@
                                     <field name="garden_orientation" />
                                 </group>
                                 <group name="right">
-                                    <field name="state" />
+                                </group>
+                            </group>
+                        </page>
+                        <page name="offers" string="Offers">
+                            <field name="offer_ids" />
+                        </page>
+                        <page name="others" string="Other Info">
+                            <group>
+                                <group name="left">
+                                    <field name="salesperson_id" />
+                                    <field name="buyer_id" />
+                                </group>
+                                <group name="right">
                                 </group>
                             </group>
                         </page>
