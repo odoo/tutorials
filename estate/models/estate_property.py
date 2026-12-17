@@ -6,6 +6,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Real Estate Property"
+    _order = "id desc"
 
     name = fields.Char(required=True)
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
@@ -47,7 +48,7 @@ class EstateProperty(models.Model):
         copy=False,
         default="new",
     )
-    partner_id = fields.Many2one("res.partner", string="Buyer", copy=False)
+    partner_id = fields.Many2one("res.partner", string="Buyer", copy=False, readonly=True)
     user_id = fields.Many2one(
         "res.users",
         string="Salesperson",
@@ -105,3 +106,19 @@ class EstateProperty(models.Model):
                 raise UserError("Sold properties cannot be cancelled.")
             record.state = "cancelled"
         return True
+
+    def _sync_offer_state(self):
+        for prop in self:
+            if prop.state in ("sold", "cancelled"):
+                continue
+            if not prop.offer_ids:
+                prop.state = "new"
+            elif any(offer.status == "accepted" for offer in prop.offer_ids):
+                prop.state = "offer_accepted"
+            else:
+                prop.state = "offer_received"
+                
+    
+    
+    
+
