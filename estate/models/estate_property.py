@@ -1,6 +1,7 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstateProperty(models.Model):
@@ -34,8 +35,9 @@ class EstateProperty(models.Model):
         ],
     )
     active = fields.Boolean("Is active", default=True)
-    state = fields.Selection(
-        string="Property state",
+    status = fields.Selection(
+        string="Status",
+        readonly=True,
         selection=[
             ("new", "New"),
             ("offer_received", "Offer Received"),
@@ -92,3 +94,34 @@ class EstateProperty(models.Model):
         for record in self:
             prices = record.offers_ids.mapped("price")
             record.best_price = max(prices, default=0.0)
+
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = "north"
+            return {
+                "warning": {
+                    "title": ("Warning"),
+                    "message": (
+                        "The garden area was set to 10 and orientation to north"
+                    ),
+                },
+            }
+        self.garden_area = None
+        self.garden_orientation = None
+        return None
+
+    def action_sold(self):
+        for record in self:
+            if record.status == "cancelled":
+                raise UserError("Cancelled properties cannot be sold!")
+            record.status = "sold"
+        return True
+
+    def action_cancel(self):
+        for record in self:
+            if record.status == "sold":
+                raise UserError("Sold properties cannot be cancelled !")
+        record.status = "cancelled"
+        return True
