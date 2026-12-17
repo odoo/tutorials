@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffer(models.Model):
@@ -32,3 +33,17 @@ class EstatePropertyOffer(models.Model):
             base_date = record.create_date.date() if record.create_date else fields.Date.today()
             if record.date_deadline:
                 record.validity = (record.date_deadline - base_date).days
+
+    def action_accept(self):
+        for record in self:
+            if record.property_id.offer_ids.filtered(lambda o: o.id != record.id and o.status == "accepted"):
+                raise UserError("Only one offer can be accepted for a given property.")
+            record.status = "accepted"
+            record.property_id.selling_price = record.price
+            record.property_id.partner_id = record.partner_id
+        return True
+
+    def action_refuse(self):
+        for record in self:
+            record.status = "refused"
+        return True
