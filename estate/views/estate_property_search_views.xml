@@ -14,7 +14,7 @@
                     name="available"
                     domain="[('date_availability', '&lt;=', context_today().strftime('%Y-%m-%d'))]"
                 />
-                <group expand="0" string="Group By">
+                <group>
                     <filter
                         string="Postcode"
                         name="group_by_postcode"
