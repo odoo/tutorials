@@ -1,11 +1,20 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+# Selection lists
 
 STATUSES = [
-    ("accepted", "Accepted"),
+    ("pending", "Pending"),
     ("refused", "Refused"),
+    ("accepted", "Accepted"),
 ]
+
+# Error messages
+
+ACCEPTANCE_ERROR_MSG = "A property can only have one accepted offer !"
+REFUSAL_ERROR_MSG = "You are trying to refuse and already accepted offer !"
 
 
 class EstatePropertyOffer(models.Model):
@@ -43,3 +52,22 @@ class EstatePropertyOffer(models.Model):
                 record.validity = max(delta.days, 0)
             else:
                 record.validity = 0
+
+    def accept_offer(self):
+        for record in self:
+            if record.property_id.state == "sold":
+                raise UserError(ACCEPTANCE_ERROR_MSG)
+            record.status = "accepted"
+            record.property_id.state = "sold"
+            record.property_id.selling_price = record.price
+            record.property_id.buyer_id = record.partner_id
+
+    def reject_offer(self):
+        for record in self:
+            # Unsure if it's a good idea to block.
+            # Maybe only a warning, asking if they're really sure
+            # (need to link to an actual action in view then)
+            # Then unselling the house and putting the offer to refused
+            # if record.status == "accepted":
+            #    raise UserError(REFUSAL_ERROR_MSG)
+            record.status = "refused"

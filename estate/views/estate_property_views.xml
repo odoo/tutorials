@@ -41,6 +41,10 @@
         <field name="model">estate_property</field>
         <field name="arch" type="xml">
             <form string="My new house">
+                <header>
+                    <button string="Sold" name="sell_property" type="object" class="oe_highlight"/>
+                    <button string="Cancel" name="cancel_sale" type="object" class="oe_highlight"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1 class="o_outlined">

@@ -1,6 +1,9 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+# Selection lists
 
 ORIENTATION = [
     ("north", "North"),
@@ -17,7 +20,10 @@ STATE = [
     ("cancelled", "Cancelled"),
 ]
 
-availability = fields.Date.today() + relativedelta(months=3)
+# Error messages
+
+CANCELLING_ERROR_MSG = "A sold property cannot be cancelled !"
+SELLING_ERROR_MSG = "A cancelled property cannot be sold !"
 
 
 class EstateProperty(models.Model):
@@ -27,7 +33,11 @@ class EstateProperty(models.Model):
     name = fields.Char("Estate Name", required=True)
     description = fields.Text()
     postcode = fields.Char()
-    date_availability = fields.Date("Available From", copy=False, default=availability)
+    date_availability = fields.Date(
+        "Available From",
+        copy=False,
+        default=fields.Date.today() + relativedelta(months=3),
+    )
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
     bedrooms = fields.Integer(default=2)
@@ -76,3 +86,15 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = False
+
+    def cancel_sale(self):
+        for record in self:
+            if record.state == "sold":
+                raise UserError(CANCELLING_ERROR_MSG)
+            record.state = "cancelled"
+
+    def sell_property(self):
+        for record in self:
+            if record.state == "cancelled":
+                raise UserError(SELLING_ERROR_MSG)
+            record.state = "sold"
