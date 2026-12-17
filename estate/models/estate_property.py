@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
@@ -54,3 +54,29 @@ class EstateProperty(models.Model):
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
     tag_ids = fields.Many2many("estate.property.tag", string="Estate Tags")
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
+
+    total_area = fields.Integer(compute="_compute_total_area")
+    best_offer = fields.Float(compute="_compute_best_offer")
+
+    @api.depends("living_area", "garden_area")
+    def _compute_total_area(self):
+        self.ensure_one()
+        self.total_area = self.living_area + self.garden_area
+
+    @api.depends("offer_ids.price")
+    def _compute_best_offer(self):
+        self.ensure_one()
+        if self.offer_ids:
+            self.best_offer = max(self.offer_ids.mapped("price"))
+        else:
+            self.best_offer = None
+
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        self.ensure_one()
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = "north"
+        else:
+            self.garden_area = None
+            self.garden_orientation = None

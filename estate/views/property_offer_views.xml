@@ -8,6 +8,8 @@
             <list string="Property Offers">
                 <field name="price"/>
                 <field name="partner_id"/>
+                <field name="validity"/>
+                <field name="deadline"/>
                 <field name="status"/>
             </list>
         </field>
@@ -19,15 +21,13 @@
         <field name="arch" type="xml">
             <form string="Property Offer">
                 <sheet>
-                    <h1>
-                        <field name="property_id" class="oe_title"/>
-                    </h1>
-                    <separator/>
                     <group>
                         <group>
                             <field name="price"/>
                             <field name="partner_id"/>
                             <field name="status"/>
+                            <field name="validity"/>
+                            <field name="deadline"/>
                         </group>
                     </group>
                 </sheet>
