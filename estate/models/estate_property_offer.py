@@ -36,8 +36,8 @@ class EstatePropertyOffer(models.Model):
             offer.validity = relativedelta(offer.date_deadline, date).days
 
     def action_accept_offer(self):
-        self.status = 'yes'
         self.property_id.selling_price = self.price
+        self.status = 'yes'
         self.property_id.buyer_id = self.partner_id
 
     def action_refuse_offer(self):
