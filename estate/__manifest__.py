@@ -1,6 +1,6 @@
 {
 	'name': "Real Estate",
-    'version': '0.9',
+    'version': '0.10',
 	'depends': ['base'],
     'author': "totra",
 	'data': [

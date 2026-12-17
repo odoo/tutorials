@@ -33,7 +33,8 @@ class EstatePropertyOffer(models.Model):
 
     def _inverse_deadline(self):
         for record in self:
-            record.validity = (record.date_deadline - record.create_date).days
+            start_date = record.create_date.date() if record.create_date else fields.Date.today()
+            record.validity = (record.date_deadline - start_date).days
 
     def action_accept_offer(self):
         for record in self:
@@ -42,13 +43,20 @@ class EstatePropertyOffer(models.Model):
                     raise UserError(_('Cannot accept another offer, refuse the other before accepting this one!'))
             record.status = 'accepted'
             record.property_id.buyer_id = record.partner_id
-            record.property_id.selling_price = record.price
+            record.property_id.selling_price = record.price 
         return True
 
     def action_refuse_offer(self):
         for record in self:
             if record.status == 'accepted':
-                record.property_id.buyer_id = 0
+                record.property_id.buyer_id = False
                 record.property_id.selling_price = 0
             record.status = 'refused'
         return True
+
+# CHAPTER 10 -------------------------------------------------------------------
+
+    _check_price = models.Constraint(
+        'CHECK(price > 0.0)',
+        'The Offer Price must be higher than zero!',
+    )
