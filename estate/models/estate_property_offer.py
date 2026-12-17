@@ -15,16 +15,20 @@ class EstatePropertyOffer(models.Model):
     partner_id = fields.Many2one('res.partner', required=True)
     property_id = fields.Many2one('estate.property', required=True)
 
-    validity = fields.Integer('Validity (days)', default=7, compute='_inverse_deadline', readonly=False)
-    date_deadline = fields.Date('Deadline', compute='_compute_deadline', readonly=False)
+    validity = fields.Integer('Validity (days)', default=7, readonly=False)
+    date_deadline = fields.Date('Deadline', compute='_compute_deadline', inverse='_inverse_deadline', readonly=False, store=True)
 
-    @api.depends('validity')
+    @api.depends('validity', 'date_deadline')
     def _compute_deadline(self):
-        self.date_deadline = fields.Date.add(fields.Date.today(), days=+self.validity)
+        for offer in self:
+            date = offer.create_date if offer.create_date else fields.Date.today()
+            offer.date_deadline = fields.Date.add(date, days=+offer.validity)
 
-    @api.depends('date_deadline')
+    @api.onchange('date_deadline')
     def _inverse_deadline(self):
-        self.validity = relativedelta(self.date_deadline, fields.Date.today()).days
+        for offer in self:
+            date = offer.create_date if offer.create_date else fields.Date.today()
+            offer.validity = relativedelta(offer.date_deadline, date).days
 
     def action_accept_offer(self):
         self.status = 'yes'
