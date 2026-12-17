@@ -1,0 +1,118 @@
+<odoo>
+    <record id="estate_property_action" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">estate.property</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="estate_property_list" model="ir.ui.view">
+        <field name="name">Estates List</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <list string="EEEEstates">
+                <field name="name" />
+                <field name="description" optional="hidden" />
+                <field name="full_address" />
+                <field name="postcode" />
+                <field name="bedrooms" />
+                <field name="living_area_sqm" />
+                <field name="expected_price" />
+                <field name="selling_price" sum="Total ll" />
+                <field name="date_availability" string="Available from" />
+                <column string="Extras">
+                    <field name="garage" />
+                    <field name="garden" />
+                    <field name="garden_area" />
+                </column>
+            </list>
+        </field>
+
+    </record>
+
+    <record id="estate_property_search" model="ir.ui.view">
+        <field name="name">estate.property.search</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="postcode" />
+                <field name="expected_price" />
+                <field name="bedrooms" />
+                <field name="living_area_sqm" />
+                <field name="facades" />
+                <field name="full_address" string="Address/postcode/name" filter_domain="['|', '|', ('name', 'ilike', self), ('full_address', 'ilike', self), ('postcode', 'ilike', self)]" />
+                <separator />
+                <filter name="available" string="Available"
+                    domain="[ '|', ('state', '=', 'new'), ('state', '=', 'offer_received') ]" />
+
+                <separator />
+
+                <filter string="Available Date" name="filter_available_date"
+                    date="date_availability" />
+                <separator />
+                <filter string="Postcode" name="postcode" context="{'group_by': 'postcode'}"/>
+
+            </search>
+        </field>
+
+    </record>
+    <record id="estate_property_form" model="ir.ui.view">
+        <field name="name">estate.property.form</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <form string="New property">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Name" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="postcode" />
+                            <field name="full_address" />
+                            <field name="date_availability" />
+                        </group>
+                        <group>
+                            <field name="expected_price" />
+                            <field name="selling_price" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <group>
+                                <group>
+                                    <field name="description" />
+                                </group>
+                                <newline />
+                                <group>
+                                    <field name="bedrooms" />
+                                    <field name="living_area_sqm" />
+                                    <field name="facades" />
+                                </group>
+                                <newline />
+
+                                <group string="Properties">
+                                    <field name="garage" />
+                                    <field name="garden" />
+                                </group>
+                                <newline />
+
+                                <group>
+                                    <field name="garden_area" />
+                                    <field name="garden_orientation" />
+                                </group>
+                                <newline />
+
+                                <group>
+                                    <field name="state" />
+                                    <field name="active" />
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -11,7 +11,6 @@
     'data': [
         'security/ir.access.csv',
         'views/estate_property_views.xml',
-        'views/estate_property_view_form_test.xml',
         'views/estate_menus.xml'
     ]
 }
