@@ -47,7 +47,7 @@ class EstateProperty(models.Model):
         copy=False,
         default="new",
     )
-    partner_id = fields.Many2one("res.partner", string="Buyer", copy=False)
+    partner_id = fields.Many2one("res.partner", string="Buyer", copy=False, readonly=True)
     user_id = fields.Many2one(
         "res.users",
         string="Salesperson",
