@@ -1,4 +1,6 @@
-from odoo import api, exceptions, fields, models
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 
 class EstateProperty(models.Model):
@@ -54,6 +56,13 @@ class EstateProperty(models.Model):
         'The selling price must be positive',
     )
 
+    @api.constrains('selling_price')
+    def _check_sell_price_percentage(self):
+        for record in self:
+            if not float_is_zero(record.selling_price, precision_digits=2) and float_compare(record.selling_price, (record.expected_price * 0.90), precision_digits=2) == -1:
+                err = 'The selling price must be at least 90% of the expected price! You must reduce the expected price if you want to accept this offer'
+                raise ValidationError(err)
+
     @api.depends('living_area', 'garden_area')
     def _compute_total_area(self):
         self.total_area = self.living_area + self.garden_area
@@ -76,13 +85,13 @@ class EstateProperty(models.Model):
     def action_set_cancelled(self):
         if self.state == 'sold':
             err = 'Sold properties cannot be cancelled.'
-            raise exceptions.UserError(err)
+            raise UserError(err)
         self.state = 'cancelled'
         return True
 
     def action_set_sold(self):
         if self.state == 'cancelled':
             err = 'Cancelled properties cannot be sold.'
-            raise exceptions.UserError(err)
+            raise UserError(err)
         self.state = 'sold'
         return True
