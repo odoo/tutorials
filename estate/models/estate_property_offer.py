@@ -29,13 +29,12 @@ class EstatePropertyOffers(models.Model):
 
     validity = fields.Integer(
         string="Validity",
-        default=7,
+        inverse="_inverse_validity",
+        compute="_compute_validity",
     )
 
     date_deadline = fields.Date(
         string="Deadline",
-        compute="_compute_date_deadline",
-        inverse="_inverse_validity",
     )
 
     created_date = fields.Date(
@@ -44,13 +43,30 @@ class EstatePropertyOffers(models.Model):
         default=fields.Date.today(),
     )
 
-    @api.depends("created_date", "validity")
-    def _compute_date_deadline(self):
+    @api.depends("created_date", "date_deadline")
+    def _compute_validity(self):
         for record in self:
-            record.date_deadline = record.created_date + relativedelta(
-                days=+record.validity,
-            )
+            if record.date_deadline:
+                diff = record.date_deadline - (
+                    record.created_date or fields.Date.today()
+                )
+                record.validity = int(diff.days)
+            else:
+                record.validity = 0
 
     def _inverse_validity(self):
         for record in self:
-            record.validity = record.date_deadline - record.created_date
+            if record.created_date:
+                record.date_deadline = record.created_date + relativedelta(
+                    days=+record.validity,
+                )
+            else:
+                record.date_deadline = fields.Date.today() + relativedelta(
+                    days=+record.validity,
+                )
+
+    def action_accept(self):
+        for record in self:
+            l = 1
+        # if "accepted" in record.property_id.offer_ids
+        return True
