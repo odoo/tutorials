@@ -105,3 +105,19 @@ class EstateProperty(models.Model):
                 raise UserError("Sold properties cannot be cancelled.")
             record.state = "cancelled"
         return True
+
+    def _sync_offer_state(self):
+        for prop in self:
+            if prop.state in ("sold", "cancelled"):
+                continue
+            if not prop.offer_ids:
+                prop.state = "new"
+            elif any(offer.status == "accepted" for offer in prop.offer_ids):
+                prop.state = "offer_accepted"
+            else:
+                prop.state = "offer_received"
+                
+    
+    
+    
+
