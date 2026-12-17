@@ -27,7 +27,6 @@
                         <group>
                             <field name="price"/>
                             <field name="partner_id"/>
-                            <field name="status"/>
                             <field name="validity"/>
                             <field name="deadline"/>
                         </group>

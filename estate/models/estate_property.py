@@ -1,7 +1,8 @@
 from datetime import date, timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare
 from odoo.tools.translate import _
 
 
@@ -18,7 +19,7 @@ class EstateProperty(models.Model):
         default=date.today() + timedelta(30 * 3),
     )
     expected_price = fields.Float(string="Expected Price", required=True)
-    selling_price = fields.Float(string="Selling Price", readonly=False, copy=False)
+    selling_price = fields.Float(string="Selling Price", readonly=True, copy=False)
     bedrooms = fields.Integer(string="Bedrooms")
     living_area = fields.Integer(string="Living Area (sqm)")
     facades = fields.Integer(string="Facades")
@@ -60,14 +61,21 @@ class EstateProperty(models.Model):
     total_area = fields.Integer(compute="_compute_total_area")
     best_offer = fields.Float(compute="_compute_best_offer")
 
+    _expected_price_strict_pos = models.Constraint(
+        "CHECK(expected_price > 0)",
+        "A property expected price must be strictly positive",
+    )
+    _sell_price_pos = models.Constraint(
+        "CHECK(selling_price >= 0)",
+        "A property selling price must be positive",
+    )
+
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
-        self.ensure_one()
         self.total_area = self.living_area + self.garden_area
 
     @api.depends("offer_ids.price")
     def _compute_best_offer(self):
-        self.ensure_one()
         if self.offer_ids:
             self.best_offer = max(self.offer_ids.mapped("price"))
         else:
@@ -95,3 +103,16 @@ class EstateProperty(models.Model):
         if self.state == "cancelled":
             raise UserError(_("Cancelled property cannot be sold"))
         self.state = "sold"
+
+    @api.constrains("selling_price", "expected_price")
+    def _selling_price_above_90_per_expected(self):
+        threshold = self.expected_price * 0.9
+        if (
+            float_compare(self.selling_price, threshold, precision_digits=2) == -1
+            and self.selling_price
+        ):
+            raise ValidationError(
+                _(
+                    "The selling price cannot be lower than 90% of the expected price",
+                ),
+            )
