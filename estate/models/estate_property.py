@@ -36,6 +36,7 @@ class EstateProperty(models.Model):
         default='new')
 
     total_area = fields.Integer('Total Area (sqm)', compute='_compute_total_area')
+    best_price = fields.Float(compute='_compute_best_price')
 
     property_type_id = fields.Many2one('estate.property.type')
     salesman_id = fields.Many2one('res.users', default=lambda self: self.env.user)
@@ -46,3 +47,9 @@ class EstateProperty(models.Model):
     @api.depends('living_area', 'garden_area')
     def _compute_total_area(self):
         self.total_area = self.living_area + self.garden_area
+
+    @api.depends('property_offer_ids')
+    def _compute_best_price(self):
+        self.best_price = 0.0
+        if self.property_offer_ids:
+            self.best_price = max(self.property_offer_ids.mapped('price'))
