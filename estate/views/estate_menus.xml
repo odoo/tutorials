@@ -5,6 +5,7 @@
         </menuitem>
         <menuitem id="estate_settings" name="Settings">
             <menuitem id="estate_property_type_menu_action" action="estate_property_type_action"/>
+            <menuitem id="estate_property_tag_menu_action" action="estate_property_tag_action"/>
         </menuitem>
     </menuitem>
 </odoo>
