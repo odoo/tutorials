@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import api, exceptions, fields, models
 
 
 class EstateProperty(models.Model):
@@ -62,3 +62,17 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = None
+
+    def action_set_cancelled(self):
+        if self.state == 'sold':
+            err = 'Sold properties cannot be cancelled.'
+            raise exceptions.UserError(err)
+        self.state = 'cancelled'
+        return True
+
+    def action_set_sold(self):
+        if self.state == 'cancelled':
+            err = 'Cancelled properties cannot be sold.'
+            raise exceptions.UserError(err)
+        self.state = 'sold'
+        return True

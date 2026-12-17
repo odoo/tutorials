@@ -49,6 +49,10 @@
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="Property">
+                <header>
+                    <button name="action_set_sold" type="object" string="Sell"/>
+                    <button name="action_set_cancelled" type="object" string="Cancel"/>
+                </header>
                 <sheet>
                     <!--Followed documentation to make the name field the "title" of form.
                         Used h1 tag for styling purposes, not sure if intended.-->
