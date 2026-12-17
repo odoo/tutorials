@@ -20,6 +20,10 @@ REFUSAL_ERROR_MSG = "You are trying to refuse and already accepted offer !"
 class EstatePropertyOffer(models.Model):
     _name = "estate_property_offer"
     _description = "An offer made on a property"
+    _check_price = models.Constraint(
+        "CHECK(price >=0)",
+        "The price cannot be below 0 !",
+    )
 
     price = fields.Float()
     status = fields.Selection(STATUSES, copy=False)
@@ -58,15 +62,16 @@ class EstatePropertyOffer(models.Model):
             if record.property_id.state == "sold":
                 raise UserError(ACCEPTANCE_ERROR_MSG)
             record.status = "accepted"
-            record.property_id.state = "sold"
-            record.property_id.selling_price = record.price
-            record.property_id.buyer_id = record.partner_id
+            # Declaring the sale here invalidates the use of the Sold button a bit.
+            # record.property_id.state = "sold"
+            # record.property_id.selling_price = record.price
+            # record.property_id.buyer_id = record.partner_id
 
     def reject_offer(self):
         for record in self:
             # Unsure if it's a good idea to block.
             # Maybe only a warning, asking if they're really sure
-            # (need to link to an actual action in view then)
+            # (need to link to an actual action in view then ?)
             # Then unselling the house and putting the offer to refused
             # if record.status == "accepted":
             #    raise UserError(REFUSAL_ERROR_MSG)

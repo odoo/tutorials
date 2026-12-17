@@ -1,7 +1,7 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 # Selection lists
 
@@ -23,12 +23,24 @@ STATE = [
 # Error messages
 
 CANCELLING_ERROR_MSG = "A sold property cannot be cancelled !"
-SELLING_ERROR_MSG = "A cancelled property cannot be sold !"
+SELLING_STATE_ERROR_MSG = "A cancelled property cannot be sold !"
+SELLING_OFFER_ERROR_MSG = "This property has no accepted offer !"
+SELLING_PRICE_ERROR_MSG = (
+    r"The selling price cannot be under 90% of the expected price."
+)
 
 
 class EstateProperty(models.Model):
     _name = "estate_property"
     _description = "An estate property"
+    _check_expected_price = models.Constraint(
+        "CHECK(expected_price >=0)",
+        "The price cannot be below 0 !",
+    )
+    _check_selling_price = models.Constraint(
+        "CHECK(selling_price >=0)",
+        "The price cannot be below 0 !",
+    )
 
     name = fields.Char("Estate Name", required=True)
     description = fields.Text()
@@ -96,5 +108,31 @@ class EstateProperty(models.Model):
     def sell_property(self):
         for record in self:
             if record.state == "cancelled":
-                raise UserError(SELLING_ERROR_MSG)
-            record.state = "sold"
+                raise UserError(SELLING_STATE_ERROR_MSG)
+            offer = self.get_accepted_offer(record)
+            if offer:
+                record.state = "sold"
+                record.selling_price = offer.price
+                record.buyer_id = offer.partner_id
+            else:
+                raise UserError(SELLING_OFFER_ERROR_MSG)
+
+    @api.constrains("selling_price")
+    @api.onchange("selling_price", "expected_price")
+    def _check_selling_price_above_90(self):
+        for record in self:
+            offer = self.get_accepted_offer(record)
+            if offer and record.state == "sold":
+                price_treshold = record.expected_price * 0.9
+                if record.selling_price < price_treshold:
+                    raise ValidationError(
+                        SELLING_PRICE_ERROR_MSG,
+                    )
+
+    def get_accepted_offer(self, record):
+        if record.offer_ids:
+            offers = record.offer_ids
+            for offer in offers:
+                if offer.status == "accepted":
+                    return offer
+        return None
