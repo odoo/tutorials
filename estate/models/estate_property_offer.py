@@ -1,5 +1,6 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 
 class EstatePropertyOffer(models.Model):
@@ -22,6 +23,11 @@ class EstatePropertyOffer(models.Model):
         inverse="_inverse_date_deadline",
     )
 
+    _price_positive = models.Constraint(
+        "CHECK(price > 0)",
+        "The offer price must be strictly positive.",
+    )
+
     @api.depends("create_date", "validity")
     def _compute_date_deadline(self):
         for record in self:
@@ -33,6 +39,16 @@ class EstatePropertyOffer(models.Model):
             base_date = record.create_date.date() if record.create_date else fields.Date.today()
             if record.date_deadline:
                 record.validity = (record.date_deadline - base_date).days
+
+    @api.onchange("price", "partner_id")
+    def _onchange_price(self):
+        if not self.partner_id:
+            return  
+        if self.price <= 0:
+            raise ValidationError("The offer price must be strictly positive.")
+        expected = self.property_id.expected_price
+        if expected and self.price < 0.9 * expected:
+            raise ValidationError("The offer price cannot be below 90% of the expected price.")
 
     def action_accept(self):
         for record in self:
