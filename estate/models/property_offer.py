@@ -42,12 +42,12 @@ class PropertyOffer(models.Model):
         if not create_date:
             create_date = date.today()
 
-        deadline_datetime = datetime(
-            self.deadline.year,
-            self.deadline.month,
-            self.deadline.day,
-        )
-        self.validity = (create_date - deadline_datetime) / timedelta(days=1)
+            deadline_datetime = datetime(
+                self.deadline.year,
+                self.deadline.month,
+                self.deadline.day,
+            )
+            self.validity = (create_date - deadline_datetime) / timedelta(days=1)
 
     def accept_offer_action(self):
         self.ensure_one()
@@ -65,3 +65,8 @@ class PropertyOffer(models.Model):
         if self.status:
             raise UserError(_("Offer already accepted/rejected"))
         self.status = "refused"
+
+    _price_strict_pos = models.Constraint(
+        "CHECK(price >= 0)",
+        "An offer price must be strictly positive",
+    )
