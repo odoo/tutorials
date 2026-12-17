@@ -52,6 +52,7 @@
                 <header>
                     <button name="action_set_sold" type="object" string="Sell"/>
                     <button name="action_set_cancelled" type="object" string="Cancel"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold"/>
                 </header>
                 <sheet>
                     <!--Followed documentation to make the name field the "title" of form.
