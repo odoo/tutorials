@@ -1,6 +1,8 @@
 from datetime import date, datetime, timedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools.translate import _
 
 
 class PropertyOffer(models.Model):
@@ -46,3 +48,20 @@ class PropertyOffer(models.Model):
             self.deadline.day,
         )
         self.validity = (create_date - deadline_datetime) / timedelta(days=1)
+
+    def accept_offer_action(self):
+        self.ensure_one()
+        if self.status:
+            raise UserError(_("Offer already accepted/rejected"))
+        for offer_id in self.property_id.offer_ids:
+            if offer_id.status == "accepted":
+                raise UserError(_("An offer is already accepted"))
+        self.property_id.selling_price = self.price
+        self.property_id.buyer_id = self.partner_id
+        self.status = "accepted"
+
+    def refuse_offer_action(self):
+        self.ensure_one()
+        if self.status:
+            raise UserError(_("Offer already accepted/rejected"))
+        self.status = "refused"
