@@ -1,6 +1,6 @@
 from dateutil.relativedelta import relativedelta
 
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
@@ -74,3 +74,21 @@ class EstateProperty(models.Model):
         comodel_name="estate.property.offer",
         inverse_name="property_id",
     )
+
+    total_area = fields.Float(compute="_compute_total_area")
+
+    best_price = fields.Float(
+        "Best offer",
+        compute="_compute_best_price",
+    )
+
+    @api.depends("garden_area", "living_area_sqm")
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.garden_area + record.living_area_sqm
+
+    @api.depends("offers_ids.price")
+    def _compute_best_price(self):
+        for record in self:
+            prices = record.offers_ids.mapped("price")
+            record.best_price = max(prices, default=0.0)
