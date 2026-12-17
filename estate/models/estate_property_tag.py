@@ -3,6 +3,7 @@ from odoo import models, fields
 class EstatePropertyTag(models.Model):
     _name = 'estate.property.tag'
     _description = 'Estate Property Tag'
+    _order = 'name'
 
     _unique_name = models.Constraint(
         'UNIQUE(name)',
@@ -10,3 +11,4 @@ class EstatePropertyTag(models.Model):
     )
 
     name = fields.Char(required=True)
+    color = fields.Integer(string='Color')

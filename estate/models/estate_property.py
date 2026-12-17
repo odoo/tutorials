@@ -5,13 +5,14 @@ from odoo.tools.float_utils import float_compare
 class EstateProperty(models.Model):
     _name = 'estate.property'
     _description = 'Estate Property'
+    _order = 'id desc'
 
     _check_expected_price_positive = models.Constraint(
         'CHECK(expected_price > 0)',
         'The expected price must be strictly positive.'
     )
 
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Title', required=True)
     description = fields.Text(string='Description')
     postcode = fields.Char(string='Postcode')
     date_availability = fields.Date(string='Available From', copy=False, default=date_utils.add(fields.Date.today(), months=3))
@@ -72,15 +73,21 @@ class EstateProperty(models.Model):
     def _check_expected_compared_to_selling(self):
         for record in self: 
             if (
-                len([offer for offer in record.offer_ids if offer.status == 'accepted']) > 0 and 
+                self._has_accepted_offer() and 
                 float_compare(record.selling_price, record.expected_price * 0.9, 2) == -1
             ):
                 raise exceptions.ValidationError('The selling price must be at least 90% of the expected price.')
 
+    @api.ondelete(at_uninstall=False)
+    def _on_delete(self):
+        for record in self:
+            if not record.state in ['new', 'cancelled']:
+                raise exceptions.UserError('It\'s only possible to delete a new or cancelled property.')
+
     def action_set_cancelled_state(self):
         for record in self:
             if record.state == 'sold':
-                raise exceptions.UserError(t'Sold properties cannot be cancelled.\nProperty name: ' + record.name)
+                raise exceptions.UserError('Sold properties cannot be cancelled.\nProperty name: ' + record.name)
             record.state = 'cancelled'
         return True
 
@@ -90,3 +97,7 @@ class EstateProperty(models.Model):
                 raise exceptions.UserError('Cancelled properties cannot be sold.\nProperty name: ' + record.name)
             record.state = 'sold'
         return True
+
+    def _has_accepted_offer(self):
+        self.ensure_one()
+        return len([offer for offer in self.offer_ids if offer.status == 'accepted']) > 0
