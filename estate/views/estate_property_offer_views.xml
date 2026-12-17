@@ -22,8 +22,6 @@
         <field name="arch" type="xml">
             <form string="Offer">
                 <sheet>
-                    <header>
-                    </header>
                     <group>
                         <group>
                             <field name="price"/>
