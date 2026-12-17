@@ -33,3 +33,4 @@ class EstateProperty(models.Model):
         ],
         default="new",
     )
+    property_type_id = fields.Many2one("estate.property.type", string="Property Types")
