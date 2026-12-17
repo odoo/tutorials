@@ -5,6 +5,10 @@
         <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
             <form string="New Offer">
+                <header>
+                    <button name="action_accept_offer" type="object" string="ACCEPT"/>
+                    <button name="action_refuse_offer" type="object" string="REFUSE"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="price"/>

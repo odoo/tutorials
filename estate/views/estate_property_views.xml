@@ -1,5 +1,6 @@
 <?xml version="1.0"?>
 <odoo>
+    <!-- SEARCH -->
     <record id="view_estate_property_search" model="ir.ui.view">
         <field name="name">estate.property.search</field>
         <field name="model">estate.property</field>
@@ -16,12 +17,16 @@
             </search>
         </field>
     </record>
-
+    <!-- FORM -->
     <record id="estate_property_view_form" model="ir.ui.view">
         <field name="name">estate.property.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="Property">
+                <header>
+                    <button name="action_set_sold_state" type="object" string="SOLD"/>
+                    <button name="action_set_cancel_state" type="object" string="CANCEL"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
@@ -32,16 +37,18 @@
                         <field name="property_tag_ids" widget="many2many_tags"/>
                     </group>
                     <group>
+                        <!-- LEFT -->
                         <group>
                             <field name="property_type_id"/>
                             <field name="postcode"/>
                             <field name="date_availability"/>
                         </group>
-                        <!-- monetary values -->
+                        <!-- RIGHT -->
                         <group>
                             <field name="expected_price"/>
                             <field name="selling_price"/>
                             <field name="best_price"/>
+                            <field name="state"/>
                         </group>
                     </group>
 
@@ -79,13 +86,14 @@
             </form>
         </field>
     </record>
-    <!--LIST VIEW-->
+    <!-- LIST -->
     <record id="estate_property_view_tree" model="ir.ui.view">
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <list string="Channel"><!--editable="bottom"-->
                 <field name="name"/>
+                <field name="state"/>
                 <field name="description"/>
                 <field name="postcode"/>
                 <field name="property_type_id"/>

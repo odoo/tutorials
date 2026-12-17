@@ -1,6 +1,7 @@
 import datetime
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 class EstateProperty(models.Model):
 	_name = 'estate.property'
@@ -102,3 +103,19 @@ class EstateProperty(models.Model):
 			#return {'warning': {
             #    'title': _("Warning"),
             #    'message': ('This option is not supported for Authorize.net')}}
+
+# CHAPTER 9 --------------------------------------------------------------------
+
+	def action_set_sold_state(self):
+		for record in self:
+			if record.state == 'cancel':
+				raise UserError(_('Cannot sell a cancelled property!'))
+			record.state = 'sold'
+		return True
+
+	def action_set_cancel_state(self):
+		for record in self:
+			if record.state == 'sold':
+				raise UserError(_('Cannot cancel a sold property!'))
+			record.state = 'cancelled'
+		return True
