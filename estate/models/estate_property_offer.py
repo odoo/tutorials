@@ -1,4 +1,6 @@
-from odoo import fields, models
+from dateutil.relativedelta import relativedelta
+
+from odoo import api, fields, models
 
 
 class EstatePropertyOffer(models.Model):
@@ -11,3 +13,14 @@ class EstatePropertyOffer(models.Model):
         copy=False)
     partner_id = fields.Many2one('res.partner', required=True)
     property_id = fields.Many2one('estate.property', required=True)
+
+    validity = fields.Integer('Validity (days)', default=7, compute='_inverse_deadline', readonly=False)
+    date_deadline = fields.Date('Deadline', compute='_compute_deadline', readonly=False)
+
+    @api.depends('validity')
+    def _compute_deadline(self):
+        self.date_deadline = fields.Date.add(fields.Date.today(), days=+self.validity)
+
+    @api.depends('date_deadline')
+    def _inverse_deadline(self):
+        self.validity = relativedelta(self.date_deadline, fields.Date.today()).days
