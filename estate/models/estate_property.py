@@ -1,7 +1,8 @@
 import datetime
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 class EstateProperty(models.Model):
 	_name = 'estate.property'
@@ -27,7 +28,7 @@ class EstateProperty(models.Model):
 		copy=False, 
 		string='Available From')
 	
-	expected_price = fields.Char(required=True, string='Expected Price')
+	expected_price = fields.Float(required=True, string='Expected Price')
 	selling_price = fields.Float(readonly=True, copy=False, string='Selling Price')
 	bedrooms = fields.Integer(default=2, string='Number of Bedrooms')
 	living_area = fields.Integer(string='Living area (sqm)')
@@ -119,3 +120,21 @@ class EstateProperty(models.Model):
 				raise UserError(_('Cannot cancel a sold property!'))
 			record.state = 'cancelled'
 		return True
+
+# CHAPTER 10 -------------------------------------------------------------------
+
+	_check_expected_price = models.Constraint(
+		'CHECK(expected_price > 0.0)',
+		'The Expected Price must be higher than zero!',
+	)
+
+	_check_selling_price = models.Constraint(
+		'CHECK(selling_price >= 0.0)',
+		'The Selling Price must be higher than zero!',
+	)
+
+	@api.constrains('selling_price')
+	def _check_selling_price(self):
+		for record in self:
+			if not float_is_zero(record.selling_price, precision_digits=2) and float_compare(record.selling_price, record.expected_price * 0.9, precision_rounding=2) <= 0:
+				return ValidationError('Selling Price must be higher than 90% of Selling price')

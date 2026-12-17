@@ -11,7 +11,7 @@
                 </header>
                 <sheet>
                     <group>
-                        <field name="price"/>
+                        <field name="price" readonly="status == 'accepted'"/>
                         <field name="partner_id"/>
                         <field name="status"/>
                     </group>
