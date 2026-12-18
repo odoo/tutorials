@@ -8,5 +8,5 @@ class ResUsers(models.Model):
         "estate.property",
         "salesperson_id",
         domain=[("state", "in", ["new", "offer_received"])],
-        string="Properties",
+        string="Real Estate Properties",
     )

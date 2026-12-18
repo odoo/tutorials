@@ -3,6 +3,7 @@
     "version": "0.11",
     "depends": ["base"],
     "author": "totra",
+    "license": "LGPL-3",
     "data": [
         "security/ir.access.csv",
         "views/estate_property_offer_views.xml",
