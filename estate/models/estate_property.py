@@ -16,6 +16,7 @@ class EstateProperty(models.Model):
     date_availability = fields.Date(copy=False, default=lambda self: fields.Date.today() + relativedelta(months=3))
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
+    best_price = fields.Float(compute='_compute_best_price')
     bedrooms = fields.Integer(default=2)
     living_area = fields.Integer()
     facades = fields.Integer()
@@ -45,17 +46,15 @@ class EstateProperty(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_new_or_canceled(self):
-        for record in self:
-            if record.state not in ['new', 'canceled']:
-                msg = "You can only delete properties that are new or canceled."
-                raise UserError(msg)
+        if any(state not in ("new", "canceled") for state in self.mapped("state")):
+            raise UserError(
+                self.env._("You can only delete properties that are new or canceled."),
+            )
 
     @api.depends('living_area', 'garden_area')
     def _compute_total_area(self):
         for record in self:
             record.total_area = record.living_area + record.garden_area
-
-    best_price = fields.Float(compute='_compute_best_price')
 
     @api.depends('offer_ids.price')
     def _compute_best_price(self):
@@ -72,19 +71,15 @@ class EstateProperty(models.Model):
             self.garden_orientation = False
 
     def action_set_canceled(self):
-        for record in self:
-            if record.state == "sold":
-                msg = "You cannot cancel a sold property."
-                raise UserError(msg)
-            record.state = "canceled"
+        if "sold" in self.mapped("state"):
+            raise UserError(self.env._("You cannot cancel a sold property."))
+        self.state = "canceled"
         return True
 
     def action_set_sold(self):
-        for record in self:
-            if record.state == "canceled":
-                msg = "You cannot sell a canceled property."
-                raise UserError(msg)
-            record.state = "sold"
+        if "canceled" in self.mapped("state"):
+            raise UserError(self.env._("You cannot sell a canceled property."))
+        self.state = "sold"
         return True
 
     _check_strictly_positive_expected_price = models.Constraint(
@@ -92,9 +87,9 @@ class EstateProperty(models.Model):
     'The expected price of a property should be a strictly positive value.',
     )
 
-    _check_strictly_positive_selling_price = models.Constraint(
+    _check_positive_selling_price = models.Constraint(
     'CHECK(selling_price >= 0)',
-    'The selling price of a property should be a strictly positive value.',
+    'The selling price of a property should be a positive value.',
     )
 
     @api.constrains('selling_price', 'expected_price')
@@ -103,5 +98,5 @@ class EstateProperty(models.Model):
             if float_is_zero(record.selling_price, precision_digits=2):
                 continue
             if float_compare(record.selling_price, record.expected_price * 0.9, precision_digits=2) == -1:
-                msg = "The selling price cannot be lower than 90% of the expected price"
-                raise ValidationError(msg)
+                raise ValidationError(self.env._(
+                        "The selling price cannot be lower than 90% of the expected price."))
