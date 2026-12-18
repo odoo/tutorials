@@ -144,6 +144,10 @@ class EstateProperty(models.Model):
 
     def sold_property_action(self):
         self.ensure_one()
-        if self.state == "cancelled":
-            raise UserError(_("Cancelled property cannot be sold"))
+        if self.state != "offer_accepted":
+            raise UserError(
+                _(
+                    "Property cannot be sold. An offer must be accepted and it cannot be cancelled",
+                ),
+            )
         self.state = "sold"
