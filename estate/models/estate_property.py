@@ -9,6 +9,7 @@ from odoo.tools.translate import _
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
+    _order = "id desc"
 
     # Fields
     name = fields.Char(string="Title", required=True)
@@ -26,7 +27,7 @@ class EstateProperty(models.Model):
     facades = fields.Integer(string="Facades")
     garage = fields.Boolean(string="Garage")
     garden = fields.Boolean(string="Garden")
-    garden_area = fields.Integer(string="Garden Area (sqm)")
+    garden_area = fields.Integer(string="Garden Area (sqm)", invisible="garden")
     garden_orientation = fields.Selection(
         string="Orientation",
         selection=[
@@ -36,6 +37,7 @@ class EstateProperty(models.Model):
             ("west", "West"),
         ],
         help="Select the orientation of the garden",
+        invisible="garden",
     )
     active = (fields.Boolean(default=True),)
     state = fields.Selection(
@@ -59,7 +61,11 @@ class EstateProperty(models.Model):
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
 
     tag_ids = fields.Many2many("estate.property.tag", string="Estate Tags")
-    offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
+    offer_ids = fields.One2many(
+        "estate.property.offer",
+        "property_id",
+        string="Offers",
+    )
 
     # Constraints
     _expected_price_strict_pos = models.Constraint(
@@ -88,6 +94,12 @@ class EstateProperty(models.Model):
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
         self.total_area = self.living_area + self.garden_area
+
+    @api.depends("offer_ids")
+    def _compute_state(self):
+        self.ensure_one()
+        if self.state == "new":
+            self.state = "offer_received"
 
     @api.depends("offer_ids.price")
     def _compute_best_offer(self):

@@ -1,17 +1,16 @@
 <?xml version="1.0"?>
 <odoo>
-    
     <record id="property_offer_view_list" model="ir.ui.view">
         <field name="name">estate.property.offer.list</field>
         <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
-            <list string="Property Offers">
+            <list string="Property Offers" editable="bottom" decoration-success="status=='accepted'" decoration-danger="status=='refused'">
                 <field name="price"/>
                 <field name="partner_id"/>
                 <field name="validity"/>
                 <field name="deadline"/>
-                <button name="accept_offer_action" type="object" icon="check"/>
-                <button name="refuse_offer_action" type="object" icon="close"/>
+                <button name="accept_offer_action" type="object" icon="check" invisible="status"/>
+                <button name="refuse_offer_action" type="object" icon="close" invisible="status"/>
                 <field name="status"/>
             </list>
         </field>
@@ -34,5 +33,10 @@
                 </sheet>
             </form>
         </field>
-    </record>
+        </record>
+        <record id="property_offers_action" model="ir.actions.act_window">
+            <field name="name">Property Offers</field>
+            <field name="res_model">estate.property.offer</field>
+            <field name="view_mode">list,form</field>
+        </record>
 </odoo>
