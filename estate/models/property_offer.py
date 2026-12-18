@@ -1,5 +1,3 @@
-from datetime import date
-
 from dateutil import relativedelta
 from odoo import api, exceptions, fields, models
 

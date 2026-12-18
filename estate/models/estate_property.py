@@ -1,8 +1,5 @@
-from datetime import date
-
 from dateutil import relativedelta
 from odoo import api, exceptions, fields, models
-from odoo.tools.date_utils import subtract
 
 
 class EstateProperty(models.Model):
@@ -67,7 +64,7 @@ class EstateProperty(models.Model):
 
     @api.onchange("garden")
     def _onchange_garden(self):
-        if self.garden:
+        if not self.garden:
             self.garden_area = 10
             self.garden_orientation = "n"
         else:
@@ -89,14 +86,14 @@ class EstateProperty(models.Model):
 
     def action_estate_property_accept(self):
         for rec in self:
-            if not rec.state == "canceled":
+            if rec.state != "canceled":
                 rec.state = "sold"
             else:
                 raise exceptions.UserError("Canceled properties cannot be sold")
 
     def action_estate_property_cancel(self):
         for rec in self:
-            if not rec.state == "sold":
+            if rec.state != "sold":
                 rec.state = "canceled"
             else:
                 raise exceptions.UserError("Sold properties cannot be canceled")
@@ -105,7 +102,7 @@ class EstateProperty(models.Model):
     def _check_selling_price(self):
         for rec in self:
             if (
-                rec.selling_price != 0.0
+                rec.selling_price != 0
                 and rec.selling_price < rec.expected_price * 0.9
             ):
                 raise exceptions.ValidationError(

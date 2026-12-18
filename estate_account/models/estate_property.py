@@ -5,7 +5,7 @@ class EstatePropertyInherited(models.Model):
     _inherit = "estate.property"
 
     def action_estate_property_accept(self):
-        res = super(EstatePropertyInherited, self).action_estate_property_accept()
+        super().action_estate_property_accept()
 
         for rec in self:
             self.env["account.move"].create(
