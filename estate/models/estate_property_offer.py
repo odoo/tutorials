@@ -64,7 +64,6 @@ class EstatePropertyOffer(models.Model):
         self.property_id.buyer_id = self.partner_id
         self.property_id.selling_price = self.price
         self.property_id.state = 'offer_accepted'
-        return True
 
     def action_refuse(self):
         self.ensure_one()
@@ -73,4 +72,3 @@ class EstatePropertyOffer(models.Model):
             self.property_id.selling_price = False
             self.property_id.state = 'offer_received'
         self.status = 'refused'
-        return True
