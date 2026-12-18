@@ -20,6 +20,21 @@ class EstatePropertyOffer(models.Model):
     property_type_id = fields.Many2one('estate.property.type', related='property_id.property_type_id', string='Property Type', store=True)
     date_deadline = fields.Date(compute='_compute_date_deadline', store=True, inverse='_inverse_date_deadline')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if (vals.get('property_id')):
+                property = self.env['estate.property'].browse(vals['property_id'])
+                if (property.state == "new"):
+                    property.state = "offer_received"
+                if property.offer_ids:
+                    max_offer = max(property.offer_ids.mapped("price"))
+                    if vals.get("price", 0) < max_offer:
+                        raise UserError(
+                            f"The offer must be higher than {max_offer:.2f}.",
+                        )
+        return super().create(vals_list)
+
     @api.depends("create_date", "validity")
     def _compute_date_deadline(self):
         for record in self:
