@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 class EstatePropertyOffers(models.Model):
     _name = "estate.property.offer"
     _description = "Property offers"
+    _order = "price desc"
 
     price = fields.Float("Price", required=True)
     status = fields.Selection(
@@ -42,6 +43,11 @@ class EstatePropertyOffers(models.Model):
         string="Created date",
         readonly=True,
         default=fields.Date.today(),
+    )
+
+    property_type_id = fields.Many2one(
+        related="property_id.property_type",
+        store=True,
     )
 
     _price_check = models.Constraint(
