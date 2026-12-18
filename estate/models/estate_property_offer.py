@@ -36,9 +36,6 @@ class EstatePropertyOffer(models.Model):
     @api.ondelete(at_uninstall=False)
     def _on_delete(self):
         for record in self:
-            if len(record.property_id.offer_ids) <= 1:
-                record.property_id.state = 'new'
-
             if record.status == 'accepted':
                 msg = 'It\'s not possible to delete an accepted offer'
                 raise exceptions.UserError(msg)

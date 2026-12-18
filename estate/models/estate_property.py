@@ -70,6 +70,11 @@ class EstateProperty(models.Model):
         self.garden_area = 10 if self.garden else 0
         self.garden_orientation = 'north' if self.garden else False
 
+    @api.onchange('offer_ids')
+    def _onchange_check_offer_amount(self):
+        if not any(self.offer_ids) and self.state == 'offer_received':
+            self.state = 'new'
+
     @api.constrains('expected_price')
     def _check_expected_compared_to_selling(self):
         for record in self:
