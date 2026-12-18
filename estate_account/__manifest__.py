@@ -1,1 +1,6 @@
-{"name": "Real Estate Account", "depends": ["base", "estate", "account"]}
+{
+    "name": "Real Estate Account",
+    "author": "flwau",
+    "license": "LGPL-3",
+    "depends": ["base", "estate", "account"],
+}
