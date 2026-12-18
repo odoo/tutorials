@@ -43,6 +43,13 @@ class EstateProperty(models.Model):
     offer_ids = fields.One2many('estate.property.offer', 'property_id', string='Offers')
     total_area = fields.Integer(compute='_compute_total_area')
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new_or_canceled(self):
+        for record in self:
+            if record.state not in ['new', 'canceled']:
+                msg = "You can only delete properties that are new or canceled."
+                raise UserError(msg)
+
     @api.depends('living_area', 'garden_area')
     def _compute_total_area(self):
         for record in self:
