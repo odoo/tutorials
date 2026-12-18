@@ -31,8 +31,9 @@ class EstatePropertyOffer(models.Model):
 
     def action_accept(self):
         for record in self:
-            if record.property_id.buyer_id:
-                raise UserError(_("There is already an accepted offer for this property."))
+            for offer in record.property_id.offer_ids:
+                if offer.status == "accepted" and offer != record:
+                    raise UserError(_("There is already an accepted offer for this property."))
             record.status = "accepted"
         return True
 
