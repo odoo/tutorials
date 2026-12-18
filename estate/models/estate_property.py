@@ -33,6 +33,7 @@ class EstateProperty(models.Model):
         "CHECK(selling_price >=0)",
         "The price cannot be below 0 !",
     )
+    _order = "id desc"
 
     name = fields.Char("Estate Name", required=True)
     description = fields.Text()
@@ -60,6 +61,7 @@ class EstateProperty(models.Model):
     buyer_id = fields.Many2one("res.partner", copy=False)
 
     tag_ids = fields.Many2many("estate.property.tag", string="Tags")
+
     offer_ids = fields.One2many("estate.property.offer", "property_id")
 
     active = fields.Boolean("Active", default=True)
@@ -101,7 +103,7 @@ class EstateProperty(models.Model):
         for record in self:
             if record.state == "cancelled":
                 raise UserError(self.env._("A cancelled property cannot be sold !"))
-            offer = self.get_accepted_offer()
+            offer = record.get_accepted_offer()
             if offer:
                 record.state = "sold"
                 record.selling_price = offer.price

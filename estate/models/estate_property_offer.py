@@ -19,6 +19,7 @@ class EstatePropertyOffer(models.Model):
         "CHECK(price >=0)",
         "The price cannot be below 0 !",
     )
+    _order = "price desc"
 
     price = fields.Float()
     status = fields.Selection(STATUSES, copy=False, default="pending")
@@ -31,6 +32,7 @@ class EstatePropertyOffer(models.Model):
 
     partner_id = fields.Many2one("res.partner", required=True)
     property_id = fields.Many2one("estate.property", required=True)
+    property_type_id = fields.Many2one(related="property_id.property_type_id", stored=True)
 
     @api.depends("validity", "create_date")
     def _compute_deadline(self):
@@ -56,6 +58,9 @@ class EstatePropertyOffer(models.Model):
         for record in self:
             if record.property_id.get_accepted_offer():
                 raise UserError(self.env._("A property can only have one accepted offer !"))
+            if record.property_id.state in ('accepted', 'sold', 'cancelled'):
+                raise UserError(self.env_("This property cannot accept any offer due to its state !"))
+            record.property_id.state = "accepted"
             record.status = "accepted"
 
     def reject_offer(self):
