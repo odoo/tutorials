@@ -3,7 +3,7 @@ from odoo import fields, models
 
 class EstateRefuseLowOfferWizard(models.TransientModel):
     _name = "estate.refuse.low.offer"
-    _description = "Refuse Low Offers"
+    _description = "Real Estate Refuse Low Offers"
     _transient_max_hours = 0.0833  # 5 minutes
 
     property_id = fields.Many2one(

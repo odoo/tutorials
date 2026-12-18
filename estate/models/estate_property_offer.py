@@ -148,7 +148,6 @@ class EstatePropertyOffer(models.Model):
     def _cron_expire_offers(self, batch_size=100):
         """ Refuse pending offers whose deadline has passed
         """
-
         domain = [
             ("status", "=", False),
             ("date_deadline", "<", fields.Date.today())
