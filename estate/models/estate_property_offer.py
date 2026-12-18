@@ -78,3 +78,20 @@ class EstatePropertyOffer(models.Model):
         related="property_id.property_type_id",
         store=True,
     )
+
+    # CHAPTER 12 ---------------------------------------------------------------
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("property_id") and vals.get("price"):
+                property = self.env["estate.property"].browse(vals["property_id"])
+
+                if len(property.offer_ids) > 0:
+                    max_offer = min(property.offer_ids.mapped("price"))
+                    if max_offer > vals["price"]:
+                        raise UserError(
+                            _("Offer must be higher than %.2f") % max_offer,
+                        )
+                property.state = "offer received"
+        return super().create(vals_list)

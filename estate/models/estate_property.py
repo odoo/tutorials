@@ -162,3 +162,11 @@ class EstateProperty(models.Model):
                     "Selling Price must be higher than 90% of Selling price",
                 )
         return True
+
+    # CHAPTER 12 ---------------------------------------------------------------
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_active_state(self):
+        for record in self:
+            if record.state not in ("new", "cancelled"):
+                raise UserError(_("Cannot delete an active Property!"))
