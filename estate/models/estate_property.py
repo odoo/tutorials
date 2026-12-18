@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import float_utils
 from datetime import timedelta
 
 
@@ -61,6 +62,12 @@ class EstateProperty(models.Model):
     def _compute_best_price(self):
         for record in self:
             record.best_price = max(record.offer_ids.mapped("price")) if record.offer_ids else 0
+
+    @api.constrains("expected_price")
+    def _check_offer_expected_price_constraint(self):
+        for record in self:
+            if record.selling_price > 0 and float_utils.float_compare(record.selling_price, 0.9 * record.expected_price, precision_digits=2) < 0:
+                raise UserError(_("The selling price must be at least 90% of the expected price."))
 
     @api.onchange("garden")
     def _onchange_garden(self):

@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import float_utils
 from datetime import timedelta
 
 
@@ -28,6 +29,12 @@ class EstatePropertyOffer(models.Model):
     def _inverse_date_deadline(self):
         for record in self:
             record.validity = (record.date_deadline - record.create_date.date()).days
+
+    @api.constrains("price", "status")
+    def _check_price_constraint(self):
+        for record in self:
+            if record.status == "accepted" and float_utils.float_compare(record.price, 0.9 * record.property_id.expected_price, precision_digits=2) < 0:
+                raise UserError(_("The selling price must be at least 90% of the expected price."))
 
     def action_accept(self):
         for record in self:
