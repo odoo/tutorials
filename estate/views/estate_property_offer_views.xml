@@ -5,10 +5,6 @@
         <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
             <form string="New Offer">
-                <header>
-                    <button name="action_accept_offer" type="object" string="ACCEPT"/>
-                    <button name="action_refuse_offer" type="object" string="REFUSE"/>
-                </header>
                 <sheet>
                     <group>
                         <field name="price" readonly="status == 'accepted'"/>
@@ -20,15 +16,24 @@
         </field>
     </record>
 
-    <record id="estate_property_tag_view_tree" model="ir.ui.view">
+    <record id="estate_property_tagoffer_view_tree" model="ir.ui.view">
         <field name="name">estate.property.offer.list</field>
         <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
-            <list string="Channel"><!--editable="bottom"-->
+            <list string="Offers" editable="bottom" decoration-success="status == 'accepted'" decoration-danger="status == 'refused'">
                 <field name="price"/>
                 <field name="partner_id"/>
-                <field name="status"/>
+                <field name="status" invisible="status"/>
+                <button name="action_accept_offer" type="object" icon="check" title="Accept" invisible="status"/>
+                <button name="action_refuse_offer" type="object" icon="close" title="Refuse" invisible="status"/>
             </list>
         </field>
+    </record>
+
+    <record id="estate_property_offer_action" model="ir.actions.act_window">
+        <field name="name">Property Offers</field>
+        <field name="res_model">estate.property.offer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('property_type_id', '=', active_id)]</field>
     </record>
 </odoo>
