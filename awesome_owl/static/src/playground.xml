@@ -30,6 +30,9 @@
                 <span t-esc="this.sum.value" class="text-info" />
             </span>
         </div>
+        <div class="m-2">
+            <TodoList />
+        </div>
     </t>
 
 </templates>
