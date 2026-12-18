@@ -25,10 +25,10 @@ class PropertyType(models.Model):
         for rec in self:
             rec.offer_count = len(rec.offer_ids)
 
-    def action_property_type_offer(self):
-        return {
-            "name": "Offers",
-            "type": "ir.actions.act_window",
-            "view_mode": "list,form",
-            "target": "current",
-        }
+    # def action_property_type_offer(self):
+    #     return {
+    #         "name": "Offers",
+    #         "type": "ir.actions.act_window",
+    #         "view_mode": "list,form",
+    #         "target": "current",
+    #     }
