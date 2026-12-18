@@ -77,7 +77,7 @@
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="New property" class="o_lead_opportunity_form">
-                <header>
+            <header>
                     <button
                         type="object"
                         name="action_sold"
@@ -128,7 +128,7 @@
                     </div>
                     <group>
                         <group>
-                            <!-- <field name="status" /> -->
+                            <field name="status" />
                             <field
                                 name="property_type"
                                 widget="many2one"
