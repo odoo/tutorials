@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 from datetime import timedelta
 
 
@@ -25,3 +26,15 @@ class EstatePropertyOffer(models.Model):
     def _inverse_date_deadline(self):
         for record in self:
             record.validity = (record.date_deadline - record.create_date.date()).days
+
+    def action_accept(self):
+        for record in self:
+            if record.property_id.buyer_id:
+                raise UserError(_("There is already an accepted offer for this property."))
+            record.status = "accepted"
+        return True
+
+    def action_refuse(self):
+        for record in self:
+            record.status = "refused"
+        return True

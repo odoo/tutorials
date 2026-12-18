@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 from datetime import timedelta
 
 
@@ -10,10 +11,10 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date(
-        default=fields.Date.today() + timedelta(days=90), copy=False, string="Available From"
+        default=fields.Date.today() + timedelta(days=90), copy=False, string="Available From",
     )
     expected_price = fields.Float(required=True)
-    selling_price = fields.Float(readonly=True, copy=False)
+    selling_price = fields.Float(readonly=True, copy=False, compute="_compute_selling_price")
     bedrooms = fields.Integer(default=2)
     living_area = fields.Integer(string="Living Area (sqm)")
     facades = fields.Integer()
@@ -34,12 +35,19 @@ class EstateProperty(models.Model):
         default="new",
     )
     property_type_id = fields.Many2one("estate.property.type", string="Property Types")
-    buyer_id = fields.Many2one("res.partner", string="Buyer", copy=False)
+    buyer_id = fields.Many2one("res.partner", string="Buyer", copy=False, compute="_compute_selling_price")
     salesperson_id = fields.Many2one("res.users", string="Salesperson", default=lambda self: self.env.user)
     property_tag_ids = fields.Many2many("estate.property.tag", string="Property Tags")
     offer_ids = fields.One2many("estate.property.offer", "property_id")
     total_area = fields.Integer(compute="_compute_total_area", string="Total Area (sqm)")
     best_price = fields.Float(compute="_compute_best_price", string="Best Offer")
+
+    @api.depends("offer_ids.status")
+    def _compute_selling_price(self):
+        for record in self:
+            accepted_offers = record.offer_ids.filtered(lambda o: o.status == "accepted")
+            record.selling_price = accepted_offers.mapped("price")[0] if accepted_offers else 0
+            record.buyer_id = accepted_offers.mapped("partner_id")[0] if accepted_offers else None
 
     @api.depends("living_area", "garden_area")
     def _compute_total_area(self):
