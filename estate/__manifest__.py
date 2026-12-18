@@ -1,5 +1,6 @@
 {
     'name': 'estate',
+    'author': "Odoo",
     'depends': [
         'base',
     ],
@@ -9,4 +10,5 @@
         'views/estate_menus.xml',
         'security/ir.access.csv',
     ],
+    'license': 'AGPL-3',
 }
