@@ -45,9 +45,8 @@ class EstatePropertyOffer(models.Model):
 
         for val in vals_list:
             property = self.env['estate.property'].browse(val['property_id'])
-
             property.state = 'offer_received'
-            if len([offer for offer in property.offer_ids if offer.price > val['price']]) > 0:
+            if any(filter(lambda offer: offer.price > val['price'], property.offer_ids)):
                 raise exceptions.ValidationError('It\'s not possible to create an offer with a price lower than other existing offer.')
             
 
