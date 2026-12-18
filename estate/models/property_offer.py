@@ -80,3 +80,15 @@ class PropertyOffer(models.Model):
                     "You can't refuse an offer already accepted or refused."
                 )
             rec.status = "ref"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for val in vals_list:
+            prop = self.env["estate.property"].browse(val["property_id"])
+            if self.price < prop.best_price:
+                raise exceptions.UserError(
+                    "You can't create an offer with a lower best price than already existing"
+                )
+            if prop.state == "new":
+                prop.state = "offer"
+        return super().create(vals_list)

@@ -111,3 +111,11 @@ class EstateProperty(models.Model):
                 raise exceptions.ValidationError(
                     "The selling price must be higher than 90% of the expected price"
                 )
+
+    @api.ondelete(at_uninstall=False)
+    def _delete_except_not_canceled_or_new(self):
+        for rec in self:
+            if rec.state not in ["new", "canceled"]:
+                raise exceptions.UserError(
+                    "One of the record is not in new or cancelled state"
+                )
