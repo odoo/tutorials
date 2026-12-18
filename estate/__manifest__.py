@@ -12,5 +12,6 @@
         "views/property_tag_views.xml",
         "views/property_tag_menu_views.xml",
         "views/property_offer_views.xml",
+        "views/res_users_views.xml",
     ],
 }
