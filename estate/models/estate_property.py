@@ -42,6 +42,9 @@ class EstateProperty(models.Model):
     total_area = fields.Integer(compute="_compute_total_area", string="Total Area (sqm)")
     best_price = fields.Float(compute="_compute_best_price", string="Best Offer")
 
+    _check_expected_price = models.Constraint("CHECK (expected_price > 0)", "A property expected price must be strictly positive.")
+    _check_selling_price = models.Constraint("CHECK (selling_price >= 0)", "A property selling price must be positive.")
+
     @api.depends("offer_ids.status")
     def _compute_selling_price(self):
         for record in self:
