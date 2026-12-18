@@ -14,12 +14,15 @@
         <field name="name">estate.property.tag.form</field>
         <field name="model">estate.property.tag</field>
         <field name="arch" type="xml">
-            <form string="Property Type">
+            <form string="Property Tag">
                 <sheet>
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="ex. Apartment"/>
                         </h1>
+                        <group>
+                            <field name="color" widget="color_picker"/>
+                        </group>
                     </div>
                 </sheet>
             </form>
@@ -30,8 +33,9 @@
         <field name="name">estate.property.tag.list</field>
         <field name="model">estate.property.tag</field>
         <field name="arch" type="xml">
-            <list string="Channel"><!--editable="bottom"-->
+            <list string="Property Tags" editable="bottom">
                 <field name="name"/>
+                <field name="color" widget="color_picker"/>
             </list>
         </field>
     </record>
