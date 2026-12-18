@@ -7,6 +7,8 @@
         <field name="arch" type="xml"> 
             <list string="Estate Properties">
                 <field name="name" string="Title"/>
+                <field name="property_type_id"/>
+                <field name="tag_ids" widget="many2many_tags"/>
                 <field name="postcode"/>
                 <field name="bedrooms"/>
                 <field name="living_area"/>

@@ -11,33 +11,6 @@
                             <field name="name" placeholder="Property Name"/>
                         </h1>
                     </div>
-                    <!-- <notebook>
-                        <page string="Description">
-                            <group>
-                                <group string="Property">
-                                    <field name="postcode"/>
-                                    <field name="date_availability"/>
-                                </group>
-                                <group string="Price">
-                                    <field name="expected_price"/>
-                                    <field name="selling_price"/>
-                                </group>
-                            </group>
-                            <group>
-                                <group string="Details">
-                                    <field name="bedrooms"/>
-                                    <field name="living_area"/>
-                                    <field name="facades"/>
-                                    <field name="garage"/>
-                                </group>
-                                <group string="Garden">
-                                    <field name="garden"/>
-                                    <field name="garden_area"/>
-                                    <field name="garden_orientation"/>
-                                </group>
-                            </group>
-                        </page>
-                    </notebook> -->
                 </sheet>
             </form>
         </field>

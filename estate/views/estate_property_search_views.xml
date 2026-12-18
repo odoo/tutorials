@@ -6,13 +6,15 @@
         <field name="arch" type="xml">
             <search string="Search Properties">
                 <field name="name"/>
+                <field name="property_type_id"/>
                 <field name="postcode"/>
                 <field name="bedrooms"/>
                 <field name="living_area"/>
+                <field name="expected_price"/>
                 <filter
                     string="Available"
                     name="available"
-                    domain="[('date_availability', '&lt;=', context_today().strftime('%Y-%m-%d'))]"
+                    domain="[('state', 'in', ['new', 'offer_received'])]"
                 />
                 <group>
                     <filter
