@@ -142,7 +142,22 @@
                                     <field name="price" />
                                     <field name="partner_id" />
                                     <field name="validity" />
-                                    <button name="action_accept" type="object" icon="fa-check" title="accept" /> 
+                                    <field name="date_deadline" />
+                                    <button 
+                                        name="action_accept" 
+                                        type="object" 
+                                        icon="fa-check" 
+                                        title="Accept" 
+                                    />
+                                    <button 
+                                        name="action_refuse" 
+                                        type="object" 
+                                        icon="fa-times" 
+                                        title="Refuse" 
+                                        confirm="Are you sure you want to refuse the offer?"
+                                        />
+                                        <!-- invisible="status == 'refused" -->
+                                     
                                     <field name="status" />
 
                                 </list>

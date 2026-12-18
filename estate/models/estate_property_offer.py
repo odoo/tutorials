@@ -1,6 +1,7 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffers(models.Model):
@@ -28,7 +29,7 @@ class EstatePropertyOffers(models.Model):
     )
 
     validity = fields.Integer(
-        string="Validity",
+        string="Validity (days)",
         inverse="_inverse_validity",
         compute="_compute_validity",
     )
@@ -67,6 +68,34 @@ class EstatePropertyOffers(models.Model):
 
     def action_accept(self):
         for record in self:
-            l = 1
+            offers_status = record.property_id.offers_ids.mapped("status")
+            any_accepted = any(
+                offer_status == "accepted" for offer_status in offers_status
+            )
+            if any_accepted:
+                raise UserError("You already have accepted an offer for this property!")
+
+            record.status = "accepted"
+            record.property_id.write(
+                {
+                    "status": "offer_accepted",
+                    "selling_price": record.price,
+                    "buyer": record.partner_id.id,
+                },
+            )
+            return {
+                "effect": {
+                    "fadeout": "slow",
+                    "message": "The property offer got accepted !",
+                    "img_url": "/web/static/src/img/smile.svg",
+                    "type": "rainbow_man",
+                },
+            }
+
         # if "accepted" in record.property_id.offer_ids
+        return True
+
+    def action_refuse(self):
+        for record in self:
+            record.status = "refused"
         return True

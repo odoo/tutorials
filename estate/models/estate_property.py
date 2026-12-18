@@ -37,7 +37,6 @@ class EstateProperty(models.Model):
     active = fields.Boolean("Is active", default=True)
     status = fields.Selection(
         string="Status",
-        readonly=True,
         selection=[
             ("new", "New"),
             ("offer_received", "Offer Received"),
@@ -45,6 +44,7 @@ class EstateProperty(models.Model):
             ("sold", "Sold"),
             ("cancelled", "Cancelled"),
         ],
+        # readonly=True,
         required=True,
         copy=False,
         default="new",
@@ -117,7 +117,15 @@ class EstateProperty(models.Model):
             if record.status == "cancelled":
                 raise UserError("Cancelled properties cannot be sold!")
             record.status = "sold"
-        return True
+
+        return {
+            "effect": {
+                "fadeout": "slow",
+                "message": "The property got sold! Congrats !",
+                "img_url": "/web/static/src/img/smile.svg",
+                "type": "rainbow_man",
+            },
+        }
 
     def action_cancel(self):
         for record in self:
