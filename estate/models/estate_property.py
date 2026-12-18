@@ -10,6 +10,7 @@ class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
 
+    # Fields
     name = fields.Char(string="Title", required=True)
     description = fields.Text(string="Description")
     postcode = fields.Char(string="Postal Code")
@@ -50,17 +51,17 @@ class EstateProperty(models.Model):
         copy=False,
         default="new",
     )
-
-    salesman_id = fields.Many2one("res.partner", string="Salesman")
-    buyer_id = fields.Many2one("res.partner", string="Buyer")
-
-    property_type_id = fields.Many2one("estate.property.type", string="Property Type")
-    tag_ids = fields.Many2many("estate.property.tag", string="Estate Tags")
-    offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
-
     total_area = fields.Integer(compute="_compute_total_area")
     best_offer = fields.Float(compute="_compute_best_offer")
 
+    salesman_id = fields.Many2one("res.partner", string="Salesman")
+    buyer_id = fields.Many2one("res.partner", string="Buyer")
+    property_type_id = fields.Many2one("estate.property.type", string="Property Type")
+
+    tag_ids = fields.Many2many("estate.property.tag", string="Estate Tags")
+    offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
+
+    # Constraints
     _expected_price_strict_pos = models.Constraint(
         "CHECK(expected_price > 0)",
         "A property expected price must be strictly positive",
@@ -69,40 +70,6 @@ class EstateProperty(models.Model):
         "CHECK(selling_price >= 0)",
         "A property selling price must be positive",
     )
-
-    @api.depends("living_area", "garden_area")
-    def _compute_total_area(self):
-        self.total_area = self.living_area + self.garden_area
-
-    @api.depends("offer_ids.price")
-    def _compute_best_offer(self):
-        if self.offer_ids:
-            self.best_offer = max(self.offer_ids.mapped("price"))
-        else:
-            self.best_offer = None
-
-    @api.onchange("garden")
-    def _onchange_garden(self):
-        self.ensure_one()
-        if self.garden:
-            self.garden_area = 10
-            self.garden_orientation = "north"
-        else:
-            self.garden_area = None
-            self.garden_orientation = None
-
-    def cancel_property_action(self):
-        self.ensure_one()
-        if self.state == "sold":
-            raise UserError(_("Sold property cannot be cancelled"))
-
-        self.state = "cancelled"
-
-    def sold_property_action(self):
-        self.ensure_one()
-        if self.state == "cancelled":
-            raise UserError(_("Cancelled property cannot be sold"))
-        self.state = "sold"
 
     @api.constrains("selling_price", "expected_price")
     def _selling_price_above_90_per_expected(self):
@@ -116,3 +83,39 @@ class EstateProperty(models.Model):
                     "The selling price cannot be lower than 90% of the expected price",
                 ),
             )
+
+    # Computed Fields
+    @api.depends("living_area", "garden_area")
+    def _compute_total_area(self):
+        self.total_area = self.living_area + self.garden_area
+
+    @api.depends("offer_ids.price")
+    def _compute_best_offer(self):
+        if self.offer_ids:
+            self.best_offer = max(self.offer_ids.mapped("price"))
+        else:
+            self.best_offer = None
+
+    # On Change
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        self.ensure_one()
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = "north"
+        else:
+            self.garden_area = None
+            self.garden_orientation = None
+
+    # Public Functions
+    def cancel_property_action(self):
+        self.ensure_one()
+        if self.state == "sold":
+            raise UserError(_("Sold property cannot be cancelled"))
+        self.state = "cancelled"
+
+    def sold_property_action(self):
+        self.ensure_one()
+        if self.state == "cancelled":
+            raise UserError(_("Cancelled property cannot be sold"))
+        self.state = "sold"

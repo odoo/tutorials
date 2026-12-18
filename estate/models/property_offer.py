@@ -9,6 +9,7 @@ class PropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "An offer for a Estate Property"
 
+    # Fields
     price = fields.Float(string="Price")
     status = fields.Selection(
         string="Status",
@@ -17,7 +18,6 @@ class PropertyOffer(models.Model):
     )
     partner_id = fields.Many2one("res.partner", string="Partner", required=True)
     property_id = fields.Many2one("estate.property", string="Property", required=True)
-
     validity = fields.Integer(
         string="Validity (days)",
         default=7,
@@ -28,6 +28,13 @@ class PropertyOffer(models.Model):
         inverse="_inverse_deadline",
     )
 
+    # Constraints
+    _price_strict_pos = models.Constraint(
+        "CHECK(price >= 0)",
+        "An offer price must be strictly positive",
+    )
+
+    # Computed fields
     @api.depends("validity")
     def _compute_deadline(self):
         for record in self:
@@ -36,6 +43,7 @@ class PropertyOffer(models.Model):
                 create_date = date.today()
             record.deadline = create_date - timedelta(record.validity)
 
+    # Public Functions
     def _inverse_deadline(self):
         self.ensure_one()
         create_date = self.create_date
@@ -65,8 +73,3 @@ class PropertyOffer(models.Model):
         if self.status:
             raise UserError(_("Offer already accepted/rejected"))
         self.status = "refused"
-
-    _price_strict_pos = models.Constraint(
-        "CHECK(price >= 0)",
-        "An offer price must be strictly positive",
-    )
