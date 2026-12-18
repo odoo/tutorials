@@ -4,6 +4,7 @@ from odoo import api, fields, models
 class PropertyType(models.Model):
     _name = "estate.property.type"
     _order = "name"
+    _description = "This models the type of properties modeled by estate.property model"
 
     name = fields.Char(required=True)
 

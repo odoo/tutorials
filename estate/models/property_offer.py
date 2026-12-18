@@ -7,6 +7,7 @@ from odoo import api, exceptions, fields, models
 class PropertyOffer(models.Model):
     _name = "estate.property.offer"
     _order = "price desc"
+    _description = "This model represent un offer over an estate.property model"
 
     price = fields.Float()
     status = fields.Selection(
