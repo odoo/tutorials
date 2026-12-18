@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+estate_property_main,Real Estate permissions,estate.property,base.group_user,crud,
+estate_property_type,Real Estate type permissions,estate.property_type,base.group_user,crud,
+estate_property_tags,Real Estate tags permissions,estate.property_tags,base.group_user,crud,
+estate_property_offer,Real Estate offers permissions,estate.property.offer,base.group_user,crud,
