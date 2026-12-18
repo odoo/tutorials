@@ -36,6 +36,7 @@
             <field name="validity"/>
             <field name="date_deadline"/>
             <field name="property_type_id"/>
+            <!-- Used by row decorations and button visibility -->
             <field name="status" column_invisible="True"/>
         </list>
     </field>
