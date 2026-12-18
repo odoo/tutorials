@@ -56,8 +56,16 @@ class EstateProperty(models.Model):
     total_area = fields.Integer(compute="_compute_total_area")
     best_offer = fields.Float(compute="_compute_best_offer")
 
-    salesman_id = fields.Many2one("res.partner", string="Salesman")
-    buyer_id = fields.Many2one("res.partner", string="Buyer")
+    salesman_id = fields.Many2one(
+        "res.users",
+        default=lambda self: self.env.uid,
+        string="Salesperson",
+    )
+    buyer_id = fields.Many2one(
+        "res.partner",
+        string="Buyer",
+        copy=False,
+    )
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
 
     tag_ids = fields.Many2many("estate.property.tag", string="Estate Tags")
@@ -66,6 +74,14 @@ class EstateProperty(models.Model):
         "property_id",
         string="Offers",
     )
+
+    @api.ondelete(at_uninstall=False)
+    def ondelete(self):
+        for record in self:
+            if record.state != "new" and record.state != "cancelled":
+                raise UserError(
+                    _("Cannot delete property unless property is cancelled first"),
+                )
 
     # Constraints
     _expected_price_strict_pos = models.Constraint(

@@ -9,8 +9,8 @@
                 <field name="partner_id"/>
                 <field name="validity"/>
                 <field name="deadline"/>
-                <button name="accept_offer_action" type="object" icon="check" invisible="status"/>
-                <button name="refuse_offer_action" type="object" icon="close" invisible="status"/>
+                <button name="accept_offer_action" title="Accept" type="object" icon="check" invisible="status"/>
+                <button name="refuse_offer_action" title="Refuse" type="object" icon="close" invisible="status"/>
                 <field name="status"/>
             </list>
         </field>

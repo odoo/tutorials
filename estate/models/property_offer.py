@@ -39,12 +39,21 @@ class PropertyOffer(models.Model):
         "An offer price must be strictly positive",
     )
 
-    @api.model
-    def create(self, vals):
-        res = super().create(vals)
-        if res.property_id.state == "new":
-            res.property_id.state = "offer_received"
-        return res
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            property_id = self.env["estate.property"].browse(vals["property_id"])
+            if property_id.state == "new":
+                property_id.state = "offer_received"
+
+            for record in property_id.offer_ids:
+                if vals["price"] < record.price:
+                    raise UserError(
+                        _(
+                            "Cannot create an offer with a lower price than an existing offer",
+                        ),
+                    )
+        return super().create(vals)
 
     # Computed fields
     @api.depends("validity")
