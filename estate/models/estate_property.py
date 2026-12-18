@@ -2,6 +2,7 @@ from odoo import fields, models, api, exceptions
 from odoo.tools import date_utils
 from odoo.tools.float_utils import float_compare
 
+
 class EstateProperty(models.Model):
     _name = 'estate.property'
     _description = 'Estate Property'
@@ -26,7 +27,7 @@ class EstateProperty(models.Model):
     garden_area = fields.Integer(string='Garden Area (sqm)')
     garden_orientation = fields.Selection(
         string='Garden Orientation',
-        selection=[('north', 'North'), ('south', 'South'), ('east', 'East'), ('west', 'West')],
+        selection=[('north','North'), ('south','South'), ('east','East'), ('west','West')],
         help='Garden orientation is used to define the garden orientation in reference to the property',
     )
 
@@ -47,7 +48,7 @@ class EstateProperty(models.Model):
 
     property_type_id = fields.Many2one('estate.property.type', string='Property Type', required=True)
     buyer_id = fields.Many2one('res.partner', string='Buyer', copy=False, readonly=True)
-    salesperson_id = fields.Many2one('res.users',  string='Salesperson', default=lambda self: self.env.user)
+    salesperson_id = fields.Many2one('res.users', string='Salesperson', default=lambda self: self.env.user)
     tag_ids = fields.Many2many('estate.property.tag', string='Tags')
     offer_ids = fields.One2many('estate.property.offer', 'property_id', string='Offers')
 
@@ -71,7 +72,7 @@ class EstateProperty(models.Model):
 
     @api.constrains('expected_price')
     def _check_expected_compared_to_selling(self):
-        for record in self: 
+        for record in self:
             if (
                 any(filter(lambda offer: offer.status == 'accepted', record.offer_ids)) and 
                 float_compare(record.selling_price, record.expected_price * 0.9, 2) == -1

@@ -1,6 +1,7 @@
 from odoo import models, fields, api, exceptions
 from odoo.tools.float_utils import float_compare
 
+
 class EstatePropertyOffer(models.Model):
     _name = 'estate.property.offer'
     _description = 'Estate Property Offer'
@@ -9,7 +10,7 @@ class EstatePropertyOffer(models.Model):
     price = fields.Float(string='Price')
     status = fields.Selection(
         string='Status',
-        selection=[('accepted', 'Accepted'), ('refused', 'Refused')], 
+        selection=[('accepted','Accepted'),('refused','Refused')], 
         copy=False
     )
     validity = fields.Integer(string='Validity (days)', default=7)
@@ -42,20 +43,17 @@ class EstatePropertyOffer(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
-
         for val in vals_list:
             property = self.env['estate.property'].browse(val['property_id'])
             property.state = 'offer_received'
             if any(filter(lambda offer: offer.price > val['price'], property.offer_ids)):
                 raise exceptions.ValidationError('It\'s not possible to create an offer with a price lower than other existing offer.')
             
-
         return super().create(vals_list)
-
 
     def _inverse_date_deadline(self):
         for record in self:
-                record.validity = (record.date_deadline - record.create_date.date()).days
+            record.validity = (record.date_deadline - record.create_date.date()).days
 
     def action_accept(self):
         self.ensure_one()
