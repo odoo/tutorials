@@ -10,7 +10,6 @@ class EstateProperty(models.Model):
                 'name': 'INV ' + self.name,
                 'partner_id': self.buyer_id,
                 'move_type': 'out_invoice',
-                'journal_id': 1,
                 'line_ids': [
                     Command.create({
                         'name': 'Property',
