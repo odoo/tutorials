@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="awesome_owl.card">
+        <div class="card d-inline-block m-2 align-self-start" style="min-width: 18rem;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between" t-on-click="toggleMinimize" style="cursor:pointer;">
+                    <h5 class="card-title">
+                        <t t-esc="this.props.title" />
+                    </h5>
+                    <span class="fs-3" t-att-class="{'fa fa-angle-down':!this.state.iscollapsed, 'fa fa-angle-left':this.state.iscollapsed}" />
+                </div>
+
+                <div t-if="!this.state.iscollapsed" class="card-body">
+                    <p class="card-text mb-0">
+                        <t t-slot="default">Nothing to show</t>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>
