@@ -40,6 +40,7 @@ class EstatePropertyOffer(models.Model):
         self.property_id.selling_price = self.price
         self.status = 'yes'
         self.property_id.buyer_id = self.partner_id
+        self.property_id.status = 'offer_accepted'
 
     def action_refuse_offer(self):
         self.status = 'no'

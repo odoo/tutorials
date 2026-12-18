@@ -50,8 +50,10 @@
         <field name="arch" type="xml">
             <form string="Property">
                 <header>
-                    <button name="action_set_sold" type="object" string="Sell"/>
-                    <button name="action_set_cancelled" type="object" string="Cancel"/>
+                    <div invisible="state == 'cancelled' or state == 'sold'">
+                        <button name="action_set_sold" type="object" string="Sell"/>
+                        <button name="action_set_cancelled" type="object" string="Cancel"/>
+                    </div>
                     <field name="state" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold"/>
                 </header>
                 <sheet>
@@ -61,9 +63,10 @@
                         <h1><field name="name"/></h1>
                     </div>
                     <group>
-                        <field name="property_tag_ids" widget="many2many_tags"/>
+                        <field name="property_tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"/>
                         <group>
-                            <field name="property_type_id"/>
+                            <field name="property_type_id" 
+                                   options="{'no_create': true, 'can_write': false}"/>
                             <field name="postcode"/>
                             <field name="date_availability"/>
                         </group>
@@ -82,13 +85,13 @@
                                 <field name="facades"/>
                                 <field name="garage"/>
                                 <field name="garden"/>
-                                <field name="garden_area"/>
-                                <field name="garden_orientation"/>
+                                <field name="garden_area" invisible="not garden"/>
+                                <field name="garden_orientation" invisible="not garden"/>
                                 <field name="total_area"/>
                             </group>
                         </page>
                         <page string="Offers">
-                            <field name="property_offer_ids"/>
+                            <field name="property_offer_ids" readonly="state in ['offer_received', 'sold', 'cancelled']"/>
                         </page>
                         <page string="Other Info">
                             <group>

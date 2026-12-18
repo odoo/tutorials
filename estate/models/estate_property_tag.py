@@ -7,6 +7,7 @@ class EstatePropertyTag(models.Model):
     _order = 'name asc'
 
     name = fields.Char(required=True)
+    color = fields.Integer()
 
     _check_unique_tag_name = models.Constraint(
         'UNIQUE(name)',
