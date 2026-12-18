@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 class EstateProperty(models.Model):
     _name = "estate.property"
@@ -83,3 +84,17 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = False
+
+    def action_sold(self):
+        for property_record in self:
+            if property_record.state == "cancelled":
+                raise UserError(_("A cancelled property cannot be sold."))
+            property_record.state = "sold"
+        return True
+
+    def action_cancel(self):
+        for property_record in self:
+            if property_record.state == "sold":
+                raise UserError(_("A sold property cannot be cancelled."))
+            property_record.state = "cancelled"
+        return True

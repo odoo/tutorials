@@ -19,6 +19,21 @@
         <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
             <form string="Estate Property Offer">
+                <header>
+                    <button
+                        name="action_accept"
+                        type="object"
+                        string="Accept"
+                        class="btn-primary"
+                        invisible="status"
+                    />
+                    <button
+                        name="action_refuse"
+                        type="object"
+                        string="Refuse"
+                        invisible="status"
+                    />
+                </header>
                 <sheet>
                     <group>
                         <field name="price"/>

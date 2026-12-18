@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffer(models.Model):
@@ -12,6 +13,7 @@ class EstatePropertyOffer(models.Model):
             ("refused", "Refused"),
         ],
         copy=False,
+        readonly=True,
     )
     partner_id = fields.Many2one("res.partner", required=True)
     property_id = fields.Many2one("estate.property", required=True)
@@ -39,3 +41,28 @@ class EstatePropertyOffer(models.Model):
                     fields.Date.to_date(offer.create_date) or fields.Date.today()
                 )
                 offer.validity = (offer.date_deadline - reference_date).days
+
+    def action_accept(self):
+        for offer in self:
+            if offer.status == "refused":
+                raise UserError(_("A refused offer cannot be accepted."))
+            accepted_offers = offer.property_id.offer_ids.filtered(
+                lambda other_offer: (
+                    other_offer != offer and other_offer.status == "accepted"
+                )
+            )
+            if accepted_offers:
+                raise UserError(
+                    _("Only one offer can be accepted for a property.")
+                )
+            offer.status = "accepted"
+            offer.property_id.selling_price = offer.price
+            offer.property_id.buyer_id = offer.partner_id
+        return True
+
+    def action_refuse(self):
+        for offer in self:
+            if offer.status == "accepted":
+                raise UserError(_("An accepted offer cannot be refused."))
+            offer.status = "refused"
+        return True
