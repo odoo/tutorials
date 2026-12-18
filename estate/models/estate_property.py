@@ -8,6 +8,7 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
+    _order = "id desc"
 
     name = fields.Char(required=True)
     description = fields.Text()
@@ -68,7 +69,7 @@ class EstateProperty(models.Model):
             if record.state == "sold":
                 msg = "You cannot cancel a sold property."
                 raise UserError(msg)
-                record.state = "canceled"
+            record.state = "canceled"
         return True
 
     def action_set_sold(self):

@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Estate Property Offer"
+    _order = "price desc"
 
     price = fields.Float()
     status = fields.Selection([
@@ -16,6 +17,7 @@ class EstatePropertyOffer(models.Model):
     partner_id = fields.Many2one('res.partner', string='Partner', required=True)
     property_id = fields.Many2one('estate.property', string='Property', required=True)
     validity = fields.Integer(default=7)
+    property_type_id = fields.Many2one('estate.property.type', related='property_id.property_type_id', string='Property Type', store=True)
     date_deadline = fields.Date(compute='_compute_date_deadline', store=True, inverse='_inverse_date_deadline')
 
     @api.depends("create_date", "validity")
@@ -52,14 +54,7 @@ class EstatePropertyOffer(models.Model):
 
     def action_refuse(self):
         for record in self:
-            was_accepted = record.status == "accepted"
             record.status = "refused"
-
-            if was_accepted:
-                record.property_id.selling_price = 0.0
-                record.property_id.buyer_id = False
-                other_offers = record.property_id.offer_ids.filtered(lambda o: o.status != "refused")
-                record.property_id.state = "offer_received" if other_offers else "new"
         return True
 
     _check_strictly_positive_price = models.Constraint(
