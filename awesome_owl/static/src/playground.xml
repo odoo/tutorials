@@ -6,18 +6,25 @@
             <Counter />
         </div>
         <div class="d-flex">
-            <Card title="'Card 1'" content="'Card 1 content'"/>
-            <Card title="'Card 2 Title'" content="'Card 2 content'"/>
-            <div class="card d-inline-block m-2" style="width: 18rem;">
-                <div class="card-body">
-                    <h5 class="card-title">
+            <Card title="'Card 1 Title'">
+                Card 1 content
+            </Card>
+            <Card title="'Card 2 Title'"/>
+            <Card title="'Counter'">
+                <Counter />
+                <Counter />
+                <Counter />
+            </Card>
+        </div>
+        <div class="card d-inline-block m-2" style="width: 18rem;">
+            <div class="card-body">
+                <h5 class="card-title">
                         Card 3
-                    </h5>
-                    <p class="card-text">
-                        <t t-out="this.plain"/>
-                        <t t-out="this.html"/>
-                    </p>
-                </div>
+                </h5>
+                <p class="card-text">
+                    <t t-out="this.plain"/>
+                    <t t-out="this.html"/>
+                </p>
             </div>
         </div>
         <div class="border d-inline-block m-2">
