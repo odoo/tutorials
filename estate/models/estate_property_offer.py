@@ -44,6 +44,11 @@ class EstatePropertyOffers(models.Model):
         default=fields.Date.today(),
     )
 
+    _price_check = models.Constraint(
+        "CHECK(price > 0)",
+        "Offer price should be positive!",
+    )
+
     @api.depends("created_date", "date_deadline")
     def _compute_validity(self):
         for record in self:

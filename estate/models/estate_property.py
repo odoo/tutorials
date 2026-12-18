@@ -1,7 +1,8 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 
 class EstateProperty(models.Model):
@@ -83,6 +84,34 @@ class EstateProperty(models.Model):
         "Best offer",
         compute="_compute_best_price",
     )
+
+    _check_expected_price = models.Constraint(
+        "CHECK(expected_price > 0)",
+        "Expected price should be positive!",
+    )
+    _check_selling_price = models.Constraint(
+        "CHECK(selling_price >= 0)",
+        "Selling price should be positive!",
+    )
+
+    @api.constrains("expected_price", "selling_price")
+    def _check_price(self):
+        for record in self:
+            selling_price = record.selling_price
+            expected_price = record.expected_price
+            if float_is_zero(selling_price, precision_rounding=0.01):
+                return True
+            if (
+                float_compare(
+                    selling_price,
+                    expected_price * 0.9,
+                    precision_rounding=0.01,
+                )
+                < 0
+            ):
+                error = "The offer price should be at least 90%  of the expected price!"
+                raise ValidationError(error)
+        return True
 
     @api.depends("garden_area", "living_area_sqm")
     def _compute_total_area(self):
