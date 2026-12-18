@@ -3,6 +3,8 @@
 {
     "name": "Real Estate",
     "depends": ["base"],
+    "author": "flwau",
+    "license": "LGPL-3",
     "data": [
         "security/ir.access.csv",
         "views/estate_property_views.xml",

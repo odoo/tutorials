@@ -7,7 +7,7 @@ from odoo.tools.date_utils import subtract
 
 class EstateProperty(models.Model):
     _name = "estate.property"
-    _description = "This is an estate property"
+    _description = "This model represent an estate property"
     _log_access = True
     _order = "id desc"
 
