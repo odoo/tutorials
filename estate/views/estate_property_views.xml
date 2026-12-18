@@ -1,30 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <record id="estate_property_action" model="ir.actions.act_window">
+    <record id="estate_property_view_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
         <field name="view_mode">list,form</field>
     </record>
 
-    <record id="estate_property_list" model="ir.ui.view">
+    <record id="estate_property_view_list" model="ir.ui.view">
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <list string="Properties">
                 <field name="name"/>
-                <field name="property_type_id" string="Estate Type"/>
+                <field name="property_type_id"/>
                 <field name="postcode"/>
                 <field name="bedrooms"/>
                 <field name="living_area"/>
                 <field name="expected_price"/>
                 <field name="selling_price"/>
+                <field name="tag_ids"/>
+                <field name="best_price"/>
+                <field name="total_area"/>
             </list>
         </field>
     </record>
 
 
 
-    <record id="estate_property_search" model="ir.ui.view">
+    <record id="estate_property_view_search" model="ir.ui.view">
         <field name="name">estate.property.search</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
@@ -38,7 +41,7 @@
 
                 <filter name="garage" string="Has Garage" domain="[('garage', '=', True)]"/>
                 <filter name="garden" string="Has Garden" domain="[('garden', '=', True)]"/>
-                <filter name="available" string="Available" domain="[('date_availability', '&lt;=', context_today())]"/>
+                <filter name="available" string="Available" domain="[('state', '=', 'new')]"/>
 
                 <separator/>
 
@@ -56,22 +59,32 @@
     </record>
 
 
-    <record id="estate_property_form" model="ir.ui.view">
+    <record id="estate_property_view_form" model="ir.ui.view">
         <field name="name">estate.property.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="Property">
                 <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                    </div>
+                    <field name="tag_ids" widget="many2many_tags" placeholder="Tags"/>
                     <group>
                         <group>
-                            <field name="name"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
                             <field name="property_type_id"/>
                             <field name="postcode"/>
+                            <field name="total_area"/>
                             <field name="date_availability"/>
+
                         </group>
                         <group>
                             <field name="expected_price"/>
                             <field name="selling_price"/>
+
+                            <field name="best_price"/>
                         </group>
                     </group>
 
@@ -106,11 +119,30 @@
                                 </group>
                             </group>
                         </page>
+
+                        <page string="Offers">
+                            <field name="offer_ids">
+                                <list>
+                                    <field name="price"/>
+                                    <field name="partner_id"/>
+                                    <field name="deadline"/>
+                                    <field name="status"/>
+                                </list>
+                                <form string="Property Offer">
+                                    <sheet>
+                                        <group>
+                                            <field name="price"/>
+                                            <field name="partner_id"/>
+                                            <field name="deadline"/>
+                                            <field name="status"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
         </field>
     </record>
-
-
 </odoo>
