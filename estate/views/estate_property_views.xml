@@ -98,12 +98,13 @@
                         invisible="status == 'sold'"
                     />
 
-                    <button
+                    <!-- <button
                         type="object"
                         name="action_offer_received"
                         string="Offer received"
                         invisible="status != 'new'"
-                    />
+                    /> -->
+                    
                     <field
                         name="status"
                         widget="statusbar"

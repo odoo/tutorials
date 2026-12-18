@@ -9,6 +9,7 @@
     """,
     "data": [
         "security/ir.access.csv",
+        "views/res_user_views.xml",
         "views/estate_property_offer.xml",
         "views/estate_property_views.xml",
         "views/estate_property_confs.xml",
