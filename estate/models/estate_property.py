@@ -142,6 +142,11 @@ class EstateProperty(models.Model):
         self.garden_orientation = None
         return None
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new_cancelled(self):
+        if any(prop.status not in ["new", "cancelled"] for prop in self):
+            raise UserError("Only new or cancelled properties can be deleted!")
+
     def action_sold(self):
         for record in self:
             if record.status == "cancelled":
