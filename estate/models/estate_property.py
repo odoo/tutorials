@@ -8,8 +8,9 @@ from odoo.tools.float_utils import float_compare, float_is_zero
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Estate Property"
+    _order = "id desc"
 
-    name = fields.Char("Name", required=True)
+    name = fields.Char("Title", required=True)
     description = fields.Text("Description")
     postcode = fields.Char("Postcode")
     full_address = fields.Char("Address")
@@ -162,3 +163,8 @@ class EstateProperty(models.Model):
                 raise UserError("Sold properties cannot be cancelled !")
         record.status = "cancelled"
         return True
+
+    def action_offer_received(self):
+        for record in self:
+            if record.status == "new":
+                record.status = "offer_received"
