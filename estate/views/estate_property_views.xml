@@ -46,6 +46,7 @@
                 <field name="property_type_id"/>
                 <field name="postcode"/>
                 <field name="date_availability" string="Available From"/>
+                <field name="salesperson_id"/>
               </group>
               <group string="Prices">
                 <field name="expected_price"/>
