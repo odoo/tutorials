@@ -9,6 +9,8 @@ __pycache__/
 # ALL HIDDEN
 .*
 
+ruff.toml
+
 # Distribution / packaging
 .Python
 build/

@@ -1,4 +1,4 @@
-from odoo import fields, models, api, exceptions
+from odoo import api, exceptions, fields, models
 from odoo.tools import date_utils
 from odoo.tools.float_utils import float_compare
 
@@ -10,7 +10,7 @@ class EstateProperty(models.Model):
 
     _check_expected_price_positive = models.Constraint(
         'CHECK(expected_price > 0)',
-        'The expected price must be strictly positive.'
+        'The expected price must be strictly positive.',
     )
 
     name = fields.Char(string='Title', required=True)
@@ -27,18 +27,18 @@ class EstateProperty(models.Model):
     garden_area = fields.Integer(string='Garden Area (sqm)')
     garden_orientation = fields.Selection(
         string='Garden Orientation',
-        selection=[('north','North'), ('south','South'), ('east','East'), ('west','West')],
+        selection=[('north', 'North'), ('south', 'South'), ('east', 'East'), ('west', 'West')],
         help='Garden orientation is used to define the garden orientation in reference to the property',
     )
 
     active = fields.Boolean(default=True)
     state = fields.Selection(
         selection=[
-            ('new', 'New'), 
-            ('offer_received', 'Offer Received'), 
-            ('offer_accepted', 'Offer Accepted'), 
-            ('sold', 'Sold'), 
-            ('cancelled', 'Cancelled')
+            ('new', 'New'),
+            ('offer_received', 'Offer Received'),
+            ('offer_accepted', 'Offer Accepted'),
+            ('sold', 'Sold'),
+            ('cancelled', 'Cancelled'),
         ],
         default='new',
         string="Status",
@@ -74,16 +74,18 @@ class EstateProperty(models.Model):
     def _check_expected_compared_to_selling(self):
         for record in self:
             if (
-                any(filter(lambda offer: offer.status == 'accepted', record.offer_ids)) and 
+                any(filter(lambda offer: offer.status == 'accepted', record.offer_ids)) and
                 float_compare(record.selling_price, record.expected_price * 0.9, 2) == -1
             ):
-                raise exceptions.ValidationError('The selling price must be at least 90% of the expected price.')
+                msg = 'The selling price must be at least 90% of the expected price.'
+                raise exceptions.ValidationError(msg)
 
     @api.ondelete(at_uninstall=False)
     def _on_delete(self):
         for record in self:
             if not record.state in ['new', 'cancelled']:
-                raise exceptions.UserError('It\'s only possible to delete a new or cancelled property.')
+                msg = 'It\'s only possible to delete a new or cancelled property.'
+                raise exceptions.UserError(msg)
 
     def action_set_cancelled_state(self):
         for record in self:

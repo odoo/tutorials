@@ -1,4 +1,4 @@
-from odoo import models, fields, api
+from odoo import api, fields, models
 
 
 class EstatePropertyType(models.Model):
@@ -8,7 +8,7 @@ class EstatePropertyType(models.Model):
 
     _unique_name = models.Constraint(
         'UNIQUE(name)',
-        'The name must be unique.'
+        'The name must be unique.',
     )
 
     name = fields.Char(required=True)

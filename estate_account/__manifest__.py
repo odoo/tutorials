@@ -5,5 +5,5 @@
     'author': 'Pibal',
     'description': 'Link Module',
     'data': [],
-    'license': 'LGPL-3'
+    'license': 'LGPL-3',
 }

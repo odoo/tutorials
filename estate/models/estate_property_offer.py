@@ -1,4 +1,4 @@
-from odoo import models, fields, api, exceptions
+from odoo import api, exceptions, fields, models
 from odoo.tools.float_utils import float_compare
 
 
@@ -10,8 +10,8 @@ class EstatePropertyOffer(models.Model):
     price = fields.Float(string='Price')
     status = fields.Selection(
         string='Status',
-        selection=[('accepted','Accepted'),('refused','Refused')], 
-        copy=False
+        selection=[('accepted', 'Accepted'), ('refused', 'Refused')],
+        copy=False,
     )
     validity = fields.Integer(string='Validity (days)', default=7)
     date_deadline = fields.Date(string='Deadline', compute='_compute_date_deadline', inverse='_inverse_date_deadline')
@@ -30,7 +30,8 @@ class EstatePropertyOffer(models.Model):
     def _check_price_compared_to_expected(self):
         for record in self:
             if record.status == 'accepted' and float_compare(record.price, record.property_id.expected_price * 0.9, 2) == -1:
-                raise exceptions.ValidationError('The selling price must be at least 90% of the expected price.')
+                msg = 'The selling price must be at least 90% of the expected price.'
+                raise exceptions.ValidationError(msg)
 
     @api.ondelete(at_uninstall=False)
     def _on_delete(self):
@@ -39,7 +40,8 @@ class EstatePropertyOffer(models.Model):
                 record.property_id.state = 'new'
 
             if record.status == 'accepted':
-                raise exceptions.UserError('It\'s not possible to delete an accepted offer')
+                msg = 'It\'s not possible to delete an accepted offer'
+                raise exceptions.UserError(msg)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -47,8 +49,9 @@ class EstatePropertyOffer(models.Model):
             property = self.env['estate.property'].browse(val['property_id'])
             property.state = 'offer_received'
             if any(filter(lambda offer: offer.price > val['price'], property.offer_ids)):
-                raise exceptions.ValidationError('It\'s not possible to create an offer with a price lower than other existing offer.')
-            
+                msg = 'It\'s not possible to create an offer with a price lower than other existing offer.'
+                raise exceptions.ValidationError(msg)
+
         return super().create(vals_list)
 
     def _inverse_date_deadline(self):
@@ -58,7 +61,8 @@ class EstatePropertyOffer(models.Model):
     def action_accept(self):
         self.ensure_one()
         if self.property_id.buyer_id:
-             raise exceptions.UserError('It\'s not possible to accept more than 1 offer')
+            msg = 'It\'s not possible to accept more than 1 offer'
+            raise exceptions.UserError(msg)
         self.status = 'accepted'
         self.property_id.buyer_id = self.partner_id
         self.property_id.selling_price = self.price
