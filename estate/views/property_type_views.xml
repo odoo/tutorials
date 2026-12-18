@@ -6,6 +6,12 @@
         <field name="view_mode">list,form</field>
     </record>
 
+    <record id="action_property_type_offer" model="ir.actions.act_window">
+      <field name="name">Offers</field>
+      <field name="res_model">estate.property.offer</field>
+      <field name="view_mode">list,form</field>
+    </record>
+
     <record id="estate_property_type_list_view" model="ir.ui.view">
       <field name="name">estate.property.type.list</field>
       <field name="model">estate.property.type</field>
@@ -25,8 +31,8 @@
           <h1>
             <field name="name"/>
           </h1>
-          <div class="oe_button_box">
-            <button type="action" class="oe_stat_button" name="%(estate.action_property_type_offer)d"/>
+          <div class="oe_button_box" name="button_box">
+            <button type="action" class="oe_stat_button" name="%(action_property_type_offer)d" icon="payments">Offers</button>
           </div>
           <notebook>
             <page name="Properties">
