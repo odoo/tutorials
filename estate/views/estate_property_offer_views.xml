@@ -3,15 +3,15 @@
 
     <record id="estate_property_offer_list" model="ir.ui.view">
         <field name="name">estate_property_offer_list</field>
-        <field name="model">estate_property_offer</field>
+        <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
             <list>
                 <field name="price" />
                 <field name="partner_id" />
                 <field name="validity" />
                 <field name="date_deadline" />
-                <button name="accept_offer" type="object" icon="facheck" title="Accept"/>
-                <button name="reject_offer" type="object" icon="faclose" title="Reject"/>
+                <button name="accept_offer" type="object" icon="check" title="Accept"/>
+                <button name="reject_offer" type="object" icon="close" title="Reject"/>
                 <field name="status" />
             </list>
         </field>
@@ -19,7 +19,7 @@
 
     <record id="estate_property_offer_form" model="ir.ui.view">
         <field name="name">estate_property_offer_form</field>
-        <field name="model">estate_property_offer</field>
+        <field name="model">estate.property.offer</field>
         <field name="arch" type="xml">
             <form>
                 <sheet>

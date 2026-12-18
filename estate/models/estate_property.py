@@ -2,6 +2,7 @@ from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 # Selection lists
 
@@ -20,18 +21,9 @@ STATE = [
     ("cancelled", "Cancelled"),
 ]
 
-# Error messages
-
-CANCELLING_ERROR_MSG = "A sold property cannot be cancelled !"
-SELLING_STATE_ERROR_MSG = "A cancelled property cannot be sold !"
-SELLING_OFFER_ERROR_MSG = "This property has no accepted offer !"
-SELLING_PRICE_ERROR_MSG = (
-    r"The selling price cannot be under 90% of the expected price."
-)
-
 
 class EstateProperty(models.Model):
-    _name = "estate_property"
+    _name = "estate.property"
     _description = "An estate property"
     _check_expected_price = models.Constraint(
         "CHECK(expected_price >=0)",
@@ -48,7 +40,7 @@ class EstateProperty(models.Model):
     date_availability = fields.Date(
         "Available From",
         copy=False,
-        default=fields.Date.today() + relativedelta(months=3),
+        default=lambda self: fields.Date.today() + relativedelta(months=3),
     )
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
@@ -63,17 +55,17 @@ class EstateProperty(models.Model):
     total_area = fields.Integer(compute="_compute_total_area")
     best_offer = fields.Float(compute="_compute_best_offer")
 
-    property_type_id = fields.Many2one("estate_property_type", string="Property Type")
+    property_type_id = fields.Many2one("estate.property.type", string="Property Type")
     salesperson_id = fields.Many2one("res.users", default=lambda self: self.env.uid)
     buyer_id = fields.Many2one("res.partner", copy=False)
 
-    tag_ids = fields.Many2many("estate_property_tag", string="Tags")
-    offer_ids = fields.One2many("estate_property_offer", "property_id")
+    tag_ids = fields.Many2many("estate.property.tag", string="Tags")
+    offer_ids = fields.One2many("estate.property.offer", "property_id")
 
     active = fields.Boolean("Active", default=True)
-    state = fields.Selection(STATE, required=True, copy=False, default=STATE[0][0])
+    state = fields.Selection(STATE, required=True, copy=False, default="new")
 
-    @api.depends("living_area", "garden_area")
+    @api.depends("living_area", "garden", "garden_area")
     def _compute_total_area(self):
         for record in self:
             if record.garden:
@@ -102,36 +94,36 @@ class EstateProperty(models.Model):
     def cancel_sale(self):
         for record in self:
             if record.state == "sold":
-                raise UserError(CANCELLING_ERROR_MSG)
+                raise UserError(self.env._("A sold property cannot be cancelled !"))
             record.state = "cancelled"
 
     def sell_property(self):
         for record in self:
             if record.state == "cancelled":
-                raise UserError(SELLING_STATE_ERROR_MSG)
-            offer = self.get_accepted_offer(record)
+                raise UserError(self.env._("A cancelled property cannot be sold !"))
+            offer = self.get_accepted_offer()
             if offer:
                 record.state = "sold"
                 record.selling_price = offer.price
                 record.buyer_id = offer.partner_id
             else:
-                raise UserError(SELLING_OFFER_ERROR_MSG)
+                raise UserError(self.env._("This property has no accepted offer !"))
 
-    @api.constrains("selling_price")
-    @api.onchange("selling_price", "expected_price")
+    @api.constrains("selling_price", "expected_price")
     def _check_selling_price_above_90(self):
         for record in self:
-            offer = self.get_accepted_offer(record)
+            offer = record.get_accepted_offer()
             if offer and record.state == "sold":
-                price_treshold = record.expected_price * 0.9
-                if record.selling_price < price_treshold:
-                    raise ValidationError(
-                        SELLING_PRICE_ERROR_MSG,
-                    )
+                if not float_is_zero(record.selling_price, precision_digits=2):
+                    if float_compare(record.selling_price, record.expected_price * 0.9, precision_digits=2) < 0:
+                        raise ValidationError(
+                            self.env._("The selling price cannot be under 90 percent of the expected price."),
+                        )
 
-    def get_accepted_offer(self, record):
-        if record.offer_ids:
-            offers = record.offer_ids
+    def get_accepted_offer(self):
+        self.ensure_one()
+        if self.offer_ids:
+            offers = self.offer_ids
             for offer in offers:
                 if offer.status == "accepted":
                     return offer
