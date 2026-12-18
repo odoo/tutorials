@@ -40,3 +40,13 @@ class EstatePropertyOffer(models.Model):
                 continue
             create_date = fields.Date.to_date(record.create_date) or fields.Date.today()
             record.validity = (record.date_deadline - create_date).days
+
+    def action_accept(self):
+        for record in self:
+            record.status = "accepted"
+            record.property_id.buyer_id = record.partner_id
+            record.property_id.selling_price = record.price
+
+    def action_refuse(self):
+        for record in self:
+            record.status = "refused"
