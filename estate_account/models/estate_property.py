@@ -2,7 +2,7 @@ from odoo import Command, models
 
 
 class EstateProperty(models.Model):
-    _inherit = ['estate.property']
+    _inherit = 'estate.property'
 
     def action_set_sold_state(self):
         self.env['account.move'].create(
