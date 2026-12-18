@@ -89,11 +89,9 @@ class EstateProperty(models.Model):
             err = 'Sold properties cannot be cancelled.'
             raise UserError(err)
         self.state = 'cancelled'
-        return True
 
     def action_set_sold(self):
         if self.state == 'cancelled':
             err = 'Cancelled properties cannot be sold.'
             raise UserError(err)
         self.state = 'sold'
-        return True
