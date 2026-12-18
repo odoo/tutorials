@@ -107,6 +107,9 @@ class EstateProperty(models.Model):
         for record in self:
             if record.state == 'canceled':
                 raise UserError("Canceled properties cannot be sold.")
+            elif record.state not in ['offer_accepted']:
+                raise UserError(
+                    "A property cannot be sold unless an offer has been accepted.")
             record.state = 'sold'
 
     def action_cancel(self):
