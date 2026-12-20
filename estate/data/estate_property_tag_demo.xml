@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="tag_luxury" model="estate.property.tag">
+            <field name="name">Luxury</field>
+            <field name="color">1</field>
+        </record>
+
+        <record id="tag_modern" model="estate.property.tag">
+            <field name="name">Modern</field>
+            <field name="color">2</field>
+        </record>
+
+        <record id="tag_family" model="estate.property.tag">
+            <field name="name">Family Friendly</field>
+            <field name="color">3</field>
+        </record>
+
+        <record id="tag_investment" model="estate.property.tag">
+            <field name="name">Investment</field>
+            <field name="color">4</field>
+        </record>
+
+        <record id="tag_commercial" model="estate.property.tag">
+            <field name="name">Commercial</field>
+            <field name="color">5</field>
+        </record>
+    </data>
+</odoo>
