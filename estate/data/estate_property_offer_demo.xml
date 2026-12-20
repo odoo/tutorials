@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="offer_apartment_1" model="estate.property.offer">
+            <field name="price">23</field>
+            <field name="validity">10</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_modern_apartment" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_apartment_2" model="estate.property.offer">
+            <field name="price">24</field>
+            <field name="validity">7</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_modern_apartment" />
+        </record>
+
+        <record id="offer_apartment_3" model="estate.property.offer">
+            <field name="price">26</field>
+            <field name="validity">15</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_modern_apartment" />
+        </record>
+
+        <record id="offer_apartment_4" model="estate.property.offer">
+            <field name="price">27</field>
+            <field name="validity">14</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_modern_apartment" />
+        </record>
+
+        <record id="offer_family_1" model="estate.property.offer">
+            <field name="price">42</field>
+            <field name="validity">10</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_family_house" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_family_2" model="estate.property.offer">
+            <field name="price">44</field>
+            <field name="validity">12</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_family_house" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_family_3" model="estate.property.offer">
+            <field name="price">45</field>
+            <field name="validity">15</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_family_house" />
+            <field name="status">accepted</field>
+        </record>
+
+        <record id="offer_family_4" model="estate.property.offer">
+            <field name="price">47</field>
+            <field name="validity">7</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_family_house" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_penthouse_1" model="estate.property.offer">
+            <field name="price">58</field>
+            <field name="validity">10</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_premium_penthouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_penthouse_2" model="estate.property.offer">
+            <field name="price">59</field>
+            <field name="validity">14</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_premium_penthouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_penthouse_3" model="estate.property.offer">
+            <field name="price">60</field>
+            <field name="validity">15</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_premium_penthouse" />
+            <field name="status">accepted</field>
+        </record>
+
+        <record id="offer_penthouse_4" model="estate.property.offer">
+            <field name="price">61</field>
+            <field name="validity">7</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_premium_penthouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_farmhouse_1" model="estate.property.offer">
+            <field name="price">32.5</field>
+            <field name="validity">10</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_country_farmhouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_farmhouse_2" model="estate.property.offer">
+            <field name="price">33</field>
+            <field name="validity">12</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_country_farmhouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_farmhouse_3" model="estate.property.offer">
+            <field name="price">34</field>
+            <field name="validity">15</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_country_farmhouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_farmhouse_4" model="estate.property.offer">
+            <field name="price">37</field>
+            <field name="validity">7</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_country_farmhouse" />
+            <field name="status">refused</field>
+        </record>
+
+        <record id="offer_commercial_1" model="estate.property.offer">
+            <field name="price">90</field>
+            <field name="validity">10</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_commercial_building" />
+        </record>
+
+        <record id="offer_commercial_2" model="estate.property.offer">
+            <field name="price">92</field>
+            <field name="validity">12</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_commercial_building" />
+        </record>
+
+        <record id="offer_commercial_3" model="estate.property.offer">
+            <field name="price">95</field>
+            <field name="validity">15</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_commercial_building" />
+        </record>
+
+        <record id="offer_commercial_4" model="estate.property.offer">
+            <field name="price">96</field>
+            <field name="validity">7</field>
+            <field name="partner_id" ref="base.partner_admin" />
+            <field name="property_id" ref="property_commercial_building" />
+        </record>
+    </data>
+</odoo>
