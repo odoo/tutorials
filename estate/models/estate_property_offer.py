@@ -1,8 +1,8 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 
-class EstatePorpertyOffer(models.Model):
+class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Property Offer"
     _order = "price desc"
@@ -26,7 +26,7 @@ class EstatePorpertyOffer(models.Model):
 
     _check_offer_price = models.Constraint(
         'CHECK(price > 0)',
-        'The offer price must be positive !'
+        'The offer price must be positive.'
     )
 
     # Compute Methods
@@ -46,21 +46,25 @@ class EstatePorpertyOffer(models.Model):
     # Action Methods
     def action_set_offer_status_accept(self):
         self.ensure_one()
+        property = self.property_id
+        already_has_accepted_offer = property.offer_ids.filtered(
+            lambda o: o.status == 'accepted')
+        if already_has_accepted_offer:
+            raise UserError(
+                self.env._("An offer has already been accepted for this property."))
+
         self.status = 'accepted'
-        self.property_id.buyer_id = self.partner_id
-        self.property_id.selling_price = self.price
-        self._make_excluded_offers_refused()
+        property.write({
+            'state': 'offer_accepted',
+            'selling_price': self.price,
+            'buyer_id': self.partner_id.id
+        })
         return True
 
     def action_set_offer_status_refuse(self):
         self.ensure_one()
         self.status = 'refused'
         return True
-
-    # Helper Method : Refuse all offers except the current one
-    def _make_excluded_offers_refused(self):
-        for offer in self.property_id.offer_ids.filtered(lambda o: o.id != self.id):
-            offer.status = 'refused'
 
     # CRUD Methods
     @api.model_create_multi
@@ -72,7 +76,7 @@ class EstatePorpertyOffer(models.Model):
                 property.offer_ids.mapped('price'), default=0.0)
             if val.get('price') < existing_max_offer_price:
                 raise ValidationError(
-                    f"offer price {val['price']} must be greate then existing offer price : {existing_max_offer_price}")
+                    self.env._("The offer price (%(price)s) must be at least %(minimum)s.", price=val['price'], minimum=existing_max_offer_price))
             if property.state == 'new':
                 property.state = 'offer_received'
         return super().create(val_list)

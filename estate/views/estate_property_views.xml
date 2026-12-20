@@ -10,7 +10,7 @@
 
     <!-- Form View -->
     <record id="estate_property_view_form" model='ir.ui.view'>
-        <field name="name">estate.property.form</field>
+        <field name="name">estate.property.view.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="Property">
@@ -32,7 +32,7 @@
                     <separator />
                     <group>
                         <group>
-                            <field name="property_type_id" options="{'no_create_edit':true}" />
+                            <field name="property_type_id" options="{'no_create_edit': True}" />
                             <field name="postal_code" />
                             <field name="date_availability" />
                         </group>
@@ -88,9 +88,8 @@
     </record>
 
     <!-- List View -->
-    <record
-        id="estate_property_list_view" model='ir.ui.view'>
-        <field name="name">estate.property.list</field>
+    <record id="estate_property_view_list" model='ir.ui.view'>
+        <field name="name">estate.property.view.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <list string="Property Records"
@@ -112,7 +111,7 @@
 
     <!-- Search View -->
     <record id="estate_property_view_search" model="ir.ui.view">
-        <field name="name">estate.property.search</field>
+        <field name="name">estate.property.view.search</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <search>
@@ -135,7 +134,7 @@
 
     <!-- Kanban View -->
     <record id="estate_property_view_kanban" model="ir.ui.view">
-        <field name="name">estate.property.kanban</field>
+        <field name="name">estate.property.view.kanban</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <kanban default_group_by="property_type_id" groups_draggable="False"
