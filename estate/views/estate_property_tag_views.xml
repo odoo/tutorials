@@ -9,7 +9,7 @@
 
     <!-- List View -->
     <record id="estate_property_tag_view_list" model="ir.ui.view">
-        <field name="name">estate.property.tag.list</field>
+        <field name="name">estate.property.tag.view.list</field>
         <field name="model">estate.property.tag</field>
         <field name="arch" type="xml">
             <list editable="bottom">
