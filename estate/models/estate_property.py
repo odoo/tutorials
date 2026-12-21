@@ -67,6 +67,12 @@ class EstateProperty(models.Model):
     active = fields.Boolean("Active", default=True)
     state = fields.Selection(STATE, required=True, copy=False, default="new")
 
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_state_new_or_cancelled(self):
+        for record in self:
+            if not record.state in ("new", "cancelled"):
+                raise UserError(record.env._("Can't delete a property that isn't New or Cancelled"))
+
     @api.depends("living_area", "garden", "garden_area")
     def _compute_total_area(self):
         for record in self:
@@ -96,20 +102,20 @@ class EstateProperty(models.Model):
     def cancel_sale(self):
         for record in self:
             if record.state == "sold":
-                raise UserError(self.env._("A sold property cannot be cancelled !"))
+                raise UserError(record.env._("A sold property cannot be cancelled !"))
             record.state = "cancelled"
 
     def sell_property(self):
         for record in self:
             if record.state == "cancelled":
-                raise UserError(self.env._("A cancelled property cannot be sold !"))
+                raise UserError(record.env._("A cancelled property cannot be sold !"))
             offer = record.get_accepted_offer()
             if offer:
                 record.state = "sold"
                 record.selling_price = offer.price
                 record.buyer_id = offer.partner_id
             else:
-                raise UserError(self.env._("This property has no accepted offer !"))
+                raise UserError(record.env._("This property has no accepted offer !"))
 
     @api.constrains("selling_price", "expected_price")
     def _check_selling_price_above_90(self):
@@ -119,7 +125,7 @@ class EstateProperty(models.Model):
                 if not float_is_zero(record.selling_price, precision_digits=2):
                     if float_compare(record.selling_price, record.expected_price * 0.9, precision_digits=2) < 0:
                         raise ValidationError(
-                            self.env._("The selling price cannot be under 90 percent of the expected price."),
+                            record.env._("The selling price cannot be under 90 percent of the expected price."),
                         )
 
     def get_accepted_offer(self):

@@ -8,6 +8,7 @@
         "views/estate_property_offer_views.xml",
         "views/estate_property_types_views.xml",
         "views/estate_property_tag_views.xml",
+        "views/res_user_view.xml",
         "views/estate_menus.xml",
     ],
     "installable": True,
