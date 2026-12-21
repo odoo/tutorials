@@ -12,7 +12,7 @@
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <list
-                string="EEEEstates"
+                string="Property estates list"
                 decoration-success="status=='offer_received' or status == 'offer_accepted'"
                 decoration-bf="status == 'offer_accepted'"
                 decoration-muted="status == 'sold'"

@@ -95,40 +95,35 @@ class EstatePropertyOffer(models.Model):
 
     def action_accept(self):
         self.ensure_one()
-        for record in self:
-            # self.env['estate.property.offer'].search([
-            #     ['property_id', '=', record.property_id],
-            #     ['status', '=', 'accepted'],
-            # ])
-            offers_status = record.property_id.offer_ids.mapped("status")
-            any_accepted = any(
-                offer_status == "accepted" for offer_status in offers_status
-            )
-            if any_accepted:
-                raise UserError("You already have accepted an offer for this property!")
+        # for record in self:
+        # self.env['estate.property.offer'].search([
+        #     ['property_id', '=', self.property_id],
+        #     ['status', '=', 'accepted'],
+        # ])
+        offers_status = self.property_id.offer_ids.mapped("status")
+        any_accepted = any(
+            offer_status == "accepted" for offer_status in offers_status
+        )
+        if any_accepted:
+            raise UserError("You already have accepted an offer for this property!")
 
-            record.status = "accepted"
-            record.property_id.write(
-                {
-                    "status": "offer_accepted",
-                    "selling_price": record.price,
-                    "buyer_id": record.partner_id.id,
-                },
-            )
-            return {
-                "effect": {
-                    "fadeout": "slow",
-                    "message": "The property offer got accepted !",
-                    "img_url": "/web/static/src/img/smile.svg",
-                    "type": "rainbow_man",
-                },
-            }
-
-        # if "accepted" in record.property_id.offer_ids
-        return True
+        self.status = "accepted"
+        self.property_id.write(
+            {
+                "status": "offer_accepted",
+                "selling_price": self.price,
+                "buyer_id": self.partner_id.id,
+            },
+        )
+        return {
+            "effect": {
+                "fadeout": "slow",
+                "message": "The property offer got accepted !",
+                "img_url": "/web/static/src/img/smile.svg",
+                "type": "rainbow_man",
+            },
+        }
 
     def action_refuse(self):
         self.ensure_one()
-        for record in self:
-            record.status = "refused"
-        return True
+        self.status = "refused"
