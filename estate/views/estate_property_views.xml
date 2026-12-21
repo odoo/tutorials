@@ -3,7 +3,7 @@
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
-            <list string="Properties">
+            <list string="Properties" decoration-success="state in ['offer_received', 'offer_accepted']" decoration-bf="state == 'offer_accepted'" decoration-muted="state == 'sold'">
                 <field name="name"/>
                 <field name="property_type_id"/>
                 <field name="postcode"/>
@@ -11,7 +11,7 @@
                 <field name="living_area"/>
                 <field name="expected_price"/>
                 <field name="selling_price"/>
-                <field name="date_availability"/>
+                <field name="date_availability" optional="hide"/>
                 <field name="property_tag_ids"/>
             </list>
         </field>
@@ -25,6 +25,16 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="property_ids"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="estate_property_tag_view_list" model="ir.ui.view">
+        <field name="name">estate.property.tag.list</field>
+        <field name="model">estate.property.tag</field>
+        <field name="arch" type="xml">
+            <list string="Property Tags" editable="bottom">
+                <field name="name"/>
             </list>
         </field>
     </record>
@@ -115,14 +125,13 @@
                         </page>
                         <page string="Offers">
                             <field name="offer_ids" readonly="state in ['offer_accepted', 'sold', 'canceled']">
-                                <list>
+                                <list editable="bottom" decoration-success="status == 'accepted'" decoration-danger="status == 'refused'">
                                     <field name="price"/>
                                     <field name="partner_id"/>
                                     <field name="validity"/>
                                     <field name="date_deadline"/>
                                     <button name="action_accept" title="Accept" type="object" icon="check" invisible="status"/>
                                     <button name="action_refuse" title="Refuse" type="object" icon="close" invisible="status"/>
-                                    <field name="status"/>
                                 </list>
                             </field>
                         </page>
