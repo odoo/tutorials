@@ -44,7 +44,6 @@
                 <field name="expected_price"/>
                 <field name="selling_price"/>
                 <field name="date_availability" optional="hidden"/>
-                <field name="state" column_invisible="1"/>
             </list>
         </field>
     </record>

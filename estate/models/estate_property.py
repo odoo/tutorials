@@ -47,30 +47,6 @@ class EstateProperty(models.Model):
     property_tag_ids = fields.Many2many('estate.property.tag', string='Tags')
     property_offer_ids = fields.One2many('estate.property.offer', 'property_id')
 
-    _check_expected_price = models.Constraint(
-        'CHECK(expected_price > 0)',
-        'The expected price must be strictly positive',
-    )
-
-    _check_selling_price = models.Constraint(
-        'CHECK(selling_price >= 0)',
-        'The selling price must be positive',
-    )
-
-    @api.ondelete(at_uninstall=False)
-    def _on_delete(self):
-        for record in self:
-            if record.state not in ['new, cancelled']:
-                err = 'Can only delete new or cancelled properties'
-                raise UserError(err)
-
-    @api.constrains('selling_price')
-    def _check_sell_price_percentage(self):
-        for record in self:
-            if not float_is_zero(record.selling_price, precision_digits=2) and float_compare(record.selling_price, (record.expected_price * 0.90), precision_digits=2) == -1:
-                err = 'The selling price must be at least 90% of the expected price! You must reduce the expected price if you want to accept this offer'
-                raise ValidationError(err)
-
     @api.depends('living_area', 'garden_area')
     def _compute_total_area(self):
         for record in self:
@@ -82,6 +58,23 @@ class EstateProperty(models.Model):
         if self.property_offer_ids:
             self.best_price = max(self.property_offer_ids.mapped('price'))
 
+    _check_expected_price = models.Constraint(
+        'CHECK(expected_price > 0)',
+        'The expected price must be strictly positive',
+    )
+
+    _check_selling_price = models.Constraint(
+        'CHECK(selling_price >= 0)',
+        'The selling price must be positive',
+    )
+
+    @api.constrains('selling_price')
+    def _check_sell_price_percentage(self):
+        for record in self:
+            if not float_is_zero(record.selling_price, precision_digits=2) and float_compare(record.selling_price, (record.expected_price * 0.90), precision_digits=2) == -1:
+                err = 'The selling price must be at least 90% of the expected price! You must reduce the expected price if you want to accept this offer'
+                raise ValidationError(err)
+
     @api.onchange('garden')
     def _onchange_garden(self):
         if self.garden:
@@ -90,6 +83,13 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = None
+
+    @api.ondelete(at_uninstall=False)
+    def _on_delete(self):
+        for record in self:
+            if record.state not in ['new, cancelled']:
+                err = 'Can only delete new or cancelled properties'
+                raise UserError(err)
 
     def action_set_cancelled(self):
         if self.state == 'sold':
