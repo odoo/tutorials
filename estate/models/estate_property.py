@@ -13,13 +13,11 @@ class EstateProperty(models.Model):
     name = fields.Char(required=True)
     description = fields.Text()
     postcode = fields.Char()
-
     date_availability = fields.Date(
         default=lambda self: fields.Date.add(fields.Date.today(), months=MONTHS_TO_ADD),
         copy=False,
         string="Available From",
     )
-
     expected_price = fields.Float(required=True, string="Expected Price")
     selling_price = fields.Float(readonly=True, copy=False, string="Selling Price")
     bedrooms = fields.Integer(default=2, string="Number of Bedrooms")
@@ -38,7 +36,6 @@ class EstateProperty(models.Model):
         ],
         help="Orientation of the garden",
     )
-
     active = fields.Boolean(default=True, string="Is Active")
     state = fields.Selection(
         required=True,
@@ -54,7 +51,6 @@ class EstateProperty(models.Model):
         readonly=True,
         default="new",
     )
-
     property_type_id = fields.Many2one(
         "estate.property.type",
         string="Property Type",
@@ -65,51 +61,13 @@ class EstateProperty(models.Model):
         default=lambda self: self.env.user,
     )
     buyer_id = fields.Many2one("res.partner", string="Buyer")
-
     tag_ids = fields.Many2many("estate.property.tag")
     offer_ids = fields.One2many("estate.property.offer", "property_id")
-
     total_area = fields.Integer(
         compute="_compute_total_area",
         string="Total Area (sqm)",
     )
-
-    @api.depends("living_area", "garden_area")
-    def _compute_total_area(self):
-        for record in self:
-            record.total_area = record.living_area + record.garden_area
-
     best_price = fields.Float(compute="_compute_best_price", string="Best Offer")
-
-    @api.depends("offer_ids")
-    def _compute_best_price(self):
-        for record in self:
-            record.best_price = (
-                max(record.offer_ids.mapped("price")) if record.offer_ids else 0
-            )
-
-    @api.onchange("garden")
-    def _onchange_garden(self):
-        if self.garden:
-            self.garden_area = 10
-            self.garden_orientation = "north"
-        else:
-            self.garden_area = 0
-            self.garden_orientation = False
-
-    def action_set_sold_state(self):
-        for record in self:
-            if record.state == "cancel":
-                raise UserError(_("Cannot sell a cancelled property!"))
-            record.state = "sold"
-        return True
-
-    def action_set_cancel_state(self):
-        for record in self:
-            if record.state == "sold":
-                raise UserError(_("Cannot cancel a sold property!"))
-            record.state = "cancelled"
-        return True
 
     _check_expected_price = models.Constraint(
         "CHECK(expected_price > 0.0)",
@@ -120,6 +78,18 @@ class EstateProperty(models.Model):
         "CHECK(selling_price >= 0.0)",
         "The Selling Price must be higher than zero!",
     )
+
+    @api.depends("living_area", "garden_area")
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.living_area + record.garden_area
+
+    @api.depends("offer_ids")
+    def _compute_best_price(self):
+        for record in self:
+            record.best_price = (
+                max(record.offer_ids.mapped("price")) if record.offer_ids else 0
+            )
 
     @api.constrains("selling_price")
     def _check_selling_price(self):
@@ -138,8 +108,31 @@ class EstateProperty(models.Model):
                 )
         return True
 
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = "north"
+        else:
+            self.garden_area = 0
+            self.garden_orientation = False
+
     @api.ondelete(at_uninstall=False)
     def _unlink_except_active_state(self):
         for record in self:
             if record.state not in ("new", "cancelled"):
                 raise UserError(_("Cannot delete an active Property!"))
+
+    def action_set_sold_state(self):
+        for record in self:
+            if record.state == "cancel":
+                raise UserError(_("Cannot sell a cancelled property!"))
+            record.state = "sold"
+        return True
+
+    def action_set_cancel_state(self):
+        for record in self:
+            if record.state == "sold":
+                raise UserError(_("Cannot cancel a sold property!"))
+            record.state = "cancelled"
+        return True

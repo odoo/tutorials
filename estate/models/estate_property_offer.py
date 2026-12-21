@@ -16,14 +16,21 @@ class EstatePropertyOffer(models.Model):
         help="The state of the offer",
         copy=False,
     )
-
     partner_id = fields.Many2one("res.partner", required=True)
     property_id = fields.Many2one("estate.property", required=True)
-
     validity = fields.Integer(default=7)
     date_deadline = fields.Date(
         compute="_compute_deadline",
         inverse="_inverse_deadline",
+    )
+    property_type_id = fields.Many2one(
+        related="property_id.property_type_id",
+        store=True,
+    )
+
+    _check_price = models.Constraint(
+        "CHECK(price > 0.0)",
+        "The Offer Price must be higher than zero!",
     )
 
     @api.depends("validity", "create_date")
@@ -40,6 +47,21 @@ class EstatePropertyOffer(models.Model):
                 record.create_date.date() if record.create_date else fields.Date.today()
             )
             record.validity = (record.date_deadline - start_date).days
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("property_id") and vals.get("price"):
+                property = self.env["estate.property"].browse(vals["property_id"])
+
+                if len(property.offer_ids) > 0:
+                    max_offer = min(property.offer_ids.mapped("price"))
+                    if max_offer > vals["price"]:
+                        raise UserError(
+                            _("Offer must be higher than %.2f") % max_offer,
+                        )
+                property.state = "offer_received"
+        return super().create(vals_list)
 
     def action_accept_offer(self):
         for record in self:
@@ -61,28 +83,3 @@ class EstatePropertyOffer(models.Model):
         for record in self:
             record.status = "refused"
         return True
-
-    _check_price = models.Constraint(
-        "CHECK(price > 0.0)",
-        "The Offer Price must be higher than zero!",
-    )
-
-    property_type_id = fields.Many2one(
-        related="property_id.property_type_id",
-        store=True,
-    )
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        for vals in vals_list:
-            if vals.get("property_id") and vals.get("price"):
-                property = self.env["estate.property"].browse(vals["property_id"])
-
-                if len(property.offer_ids) > 0:
-                    max_offer = min(property.offer_ids.mapped("price"))
-                    if max_offer > vals["price"]:
-                        raise UserError(
-                            _("Offer must be higher than %.2f") % max_offer,
-                        )
-                property.state = "offer received"
-        return super().create(vals_list)

@@ -1,6 +1,6 @@
 {
     "name": "Real Estate",
-    "version": "0.11",
+    "version": "0.14.1",
     "depends": ["base"],
     "author": "totra",
     "license": "LGPL-3",
