@@ -9,13 +9,14 @@ class EstateProperty(models.Model):
     _inherit = "estate.property"
 
     def action_sold(self):
+        account_move_vals = []
         for prop in self:
             _logger.info(
-                "estate_account: creating invoice for property %s (partner_id=%s)",
+                "estate_account: preparing invoice for property %s (partner_id=%s)",
                 prop.id,
                 prop.partner_id.id,
             )
-            self.env["account.move"].create({
+            account_move_vals.append({
                 "partner_id": prop.partner_id.id,
                 "move_type": "out_invoice",
                 "invoice_line_ids": [
@@ -31,4 +32,5 @@ class EstateProperty(models.Model):
                     }),
                 ],
             })
+        self.env["account.move"].create(account_move_vals)
         return super().action_sold()

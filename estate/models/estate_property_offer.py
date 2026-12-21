@@ -1,6 +1,5 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools.float_utils import float_compare, float_is_zero
 
 
 class EstatePropertyOffer(models.Model):
@@ -50,7 +49,7 @@ class EstatePropertyOffer(models.Model):
     @api.onchange("price", "partner_id")
     def _onchange_price(self):
         if not self.partner_id:
-            return  
+            return
         if self.price <= 0:
             raise ValidationError("The offer price must be strictly positive.")
         expected = self.property_id.expected_price
@@ -63,16 +62,23 @@ class EstatePropertyOffer(models.Model):
         offers.mapped("property_id")._sync_offer_state()
         return offers
 
-    def unlink(self):
-        properties = self.mapped("property_id")
-        accepted_offers = self.filtered(lambda o: o.status == "accepted")
-        res = super().unlink()
-        for prop in accepted_offers.mapped("property_id"):
-            if not prop.offer_ids.filtered(lambda o: o.status == "accepted"):
-                prop.selling_price = 0.0
-                prop.partner_id = False
-        properties._sync_offer_state()
-        return res
+    @api.ondelete(at_uninstall=False)
+    def _ondelete_update_property(self):
+        for prop in self.property_id:
+            # The offers still exist at this point, so exclude them
+            remaining = prop.offer_ids - self
+            deleted = prop.offer_ids & self
+            still_accepted = "accepted" in remaining.mapped("status")
+            values = {}
+            if "accepted" in deleted.mapped("status") and not still_accepted:
+                values.update(selling_price=0.0, partner_id=False)
+            if prop.state not in ("sold", "cancelled"):
+                if not remaining:
+                    values["state"] = "new"
+                elif not still_accepted:
+                    values["state"] = "offer_received"
+            if values:
+                prop.write(values)
 
     def action_accept(self):
         for record in self:

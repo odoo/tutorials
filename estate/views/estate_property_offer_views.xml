@@ -21,7 +21,6 @@
                 <field name="property_type_id"/>
                 <button name="action_accept" type="object" icon="fa-check" title="Accept" invisible="status in ('accepted', 'refused')"/>
                 <button name="action_refuse" type="object" icon="fa-times" title="Refuse" invisible="status in ('accepted', 'refused')"/>
-                <field name="status" column_invisible="True"/>
             </list>
         </field>
     </record>
