@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <odoo>
-    <!-- SEARCH -->
-    <record id="view_estate_property_search" model="ir.ui.view">
+    
+    <record id="estate_property_view_search" model="ir.ui.view">
         <field name="name">estate.property.search</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
@@ -12,21 +12,21 @@
                 <field name="living_area" filter_domain="[('living_area', '>=', self)]"/>
                 <separator/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
-                <filter name="availability" string="Available" domain="[('state', 'not in', ('sold', 'cancelled', 'offer accepted'))]" help="Show only available properties"/>    
+                <filter name="availability" string="Available" domain="[('state', 'in', '['new', 'offer_received']')]" help="Show only available properties"/>    
                 <filter string="Postcode" name="postcode" context="{'group_by': 'postcode'}"/>
             </search>
         </field>
     </record>
-    <!-- FORM -->
+    
     <record id="estate_property_view_form" model="ir.ui.view">
         <field name="name">estate.property.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="Property">
                 <header>
-                    <button name="action_set_sold_state" type="object" string="Sold" invisible="state == 'sold' or state == 'cancelled'"/>
-                    <button name="action_set_cancel_state" type="object" string="Cancel" invisible="state == 'sold' or state == 'cancelled'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="new,offer received,offer accepted,sold" readonly="state == 'offer accepted' or state == 'sold' or state == 'cancelled'"/>
+                    <button name="action_set_sold_state" type="object" string="Sold" invisible="state in ['sold', 'cancelled']"/>
+                    <button name="action_set_cancel_state" type="object" string="Cancel" invisible="state in ['sold', 'cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,offer_received,offer_accepted,sold" readonly="state in ['offer_accepted', 'sold', 'cancelled']"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -36,13 +36,11 @@
                     </div>
                     <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color',  'on_tag_click': 'edit_color'}"/>
                     <group>
-                        <!-- LEFT -->
                         <group>
                             <field name="property_type_id" options="{'no_create': True, 'no_open': True}"/>
                             <field name="postcode"/>
                             <field name="date_availability" optional="hide"/>
-                        </group>
-                        <!-- RIGHT -->
+                        </group>         
                         <group>
                             <field name="expected_price"/>
                             <field name="selling_price"/>
@@ -85,8 +83,8 @@
             </form>
         </field>
     </record>
-    <!-- LIST -->
-    <record id="estate_property_view_tree" model="ir.ui.view">
+    
+    <record id="estate_property_view_list" model="ir.ui.view">
         <field name="name">estate.property.list</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
@@ -101,10 +99,11 @@
                 <field name="property_type_id"/>    
                 <field name="salesperson_id"/>
                 <field name="buyer_id"/>
-                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>            </list>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>            
+            </list>
         </field>
     </record>
-    <!-- KANBAN -->
+    
     <record id="estate_property_view_kanban" model="ir.ui.view">
         <field name="name">estate.property.kanban</field>
         <field name="model">estate.property</field>
