@@ -82,7 +82,7 @@ class EstateProperty(models.Model):
         for rec in self:
             rec.total_area = rec.garden_area + rec.living_area
 
-    @api.depends("offer_ids, offer_ids.price")
+    @api.depends("offer_ids", "offer_ids.price")
     def _compute_best_price(self):
         for rec in self:
             if not rec.offer_ids:

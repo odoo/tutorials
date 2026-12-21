@@ -58,11 +58,11 @@ class EstatePropertyOffer(models.Model):
         for rec in self:
             if rec.property_id.state == "accepted":
                 raise exceptions.UserError(
-                    "Another offer has already been accepted before."
+                    self.env._("Another offer has already been accepted before.")
                 )
             if rec.status:
                 raise exceptions.UserError(
-                    "You can't accept an offer already accepted or refused."
+                    self.env._("You can't accept an offer already accepted or refused.")
                 )
 
             rec.status = "acc"
@@ -77,7 +77,7 @@ class EstatePropertyOffer(models.Model):
         for rec in self:
             if rec.status:
                 raise exceptions.UserError(
-                    "You can't refuse an offer already accepted or refused."
+                    self.env._("You can't refuse an offer already accepted or refused.")
                 )
             rec.status = "ref"
 
@@ -87,7 +87,9 @@ class EstatePropertyOffer(models.Model):
             prop = self.env["estate.property"].browse(val["property_id"])
             if val.get("price", 0) < prop.best_price:
                 raise exceptions.UserError(
-                    "You can't create an offer with a lower best price than already existing"
+                    self.env._(
+                        "You can't create an offer with a lower best price than already existing"
+                    )
                 )
             if prop.state == "new":
                 prop.state = "offer"
