@@ -16,7 +16,7 @@
             <menuitem
                 id="property_tag_menu_action"
                 name="Property tags"
-                action="property_tags_action"
+                action="estate_property_tag_action"
             />
         </menuitem>
     </menuitem>

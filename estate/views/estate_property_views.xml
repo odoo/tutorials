@@ -21,7 +21,7 @@
                 <field name="description" optional="hidden" />
                 <field name="status" />
                 <field name="full_address" />
-                <field name="property_type" />
+                <field name="property_type_id" />
                 <field name="postcode" />
                 <field name="bedrooms" />
                 <field name="living_area_sqm" />
@@ -76,7 +76,7 @@
         <field name="name">estate.property.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
-            <form string="New property" class="o_lead_opportunity_form">
+            <form string="New property">
             <header>
                     <button
                         type="object"
@@ -120,7 +120,7 @@
                         </h1>
                         <group>
                             <field
-                                name="tags"
+                                name="tag_ids"
                                 widget="many2many_tags"
                                 options="{'color_field': 'color', 'on_tag_click': 'edit_color'}"
                             />
@@ -130,7 +130,7 @@
                         <group>
                             <field name="status" />
                             <field
-                                name="property_type"
+                                name="property_type_id"
                                 widget="many2one"
                                 options="{
                                     'no_create': true,
@@ -177,7 +177,7 @@
                         </page>
                         <page string="Offers">
                             <field
-                                name="offers_ids"
+                                name="offer_ids"
                                 readonly="status in ['offer_accepted', 'sold', 'cancelled']"
                             >
                                 <list 
@@ -226,8 +226,8 @@
                         </page>
                         <page string="Other info">
                             <group>
-                                <field name="salesperson" />
-                                <field name="buyer" widget="many2one" copy="False" />
+                                <field name="salesperson_id" />
+                                <field name="buyer_id" widget="many2one"  />
                             </group>
                         </page>
                     </notebook>

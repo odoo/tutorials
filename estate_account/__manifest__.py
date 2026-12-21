@@ -4,7 +4,5 @@
     "depends": ["base", "estate", "account"],
     "author": "ansad",
     "application": True,
-    "description": """
-        Connecting estate module with accounting to do invoices
-        """,
+    "license": "LGPL-3",
 }

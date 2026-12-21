@@ -1,19 +1,13 @@
 <odoo>
     <record id="property_types_action" model="ir.actions.act_window">
         <field name="name">Property types</field>
-        <field name="res_model">estate.property_type</field>
-        <field name="view_mode">list,form</field>
-    </record>
-
-    <record id="property_tags_action" model="ir.actions.act_window">
-        <field name="name">Property tags</field>
-        <field name="res_model">estate.property_tags</field>
+        <field name="res_model">estate.property.type</field>
         <field name="view_mode">list,form</field>
     </record>
 
     <record id="estate_property_type_form" model="ir.ui.view">
         <field name="name">estate.property_type.form</field>
-        <field name="model">estate.property_type</field>
+        <field name="model">estate.property.type</field>
         <field name="arch" type="xml">
             <form string="New property type">
                 <div name="button_box" class="oe_button_box">
@@ -49,7 +43,7 @@
     </record>
     <record id="estate_property_type_list" model="ir.ui.view">
         <field name="name">estate.property_type.list</field>
-        <field name="model">estate.property_type</field>
+        <field name="model">estate.property.type</field>
         <field name="arch" type="xml">
             <list string="Property types">
                 <field name="name" />

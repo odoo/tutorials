@@ -4,7 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 
-class EstatePropertyOffers(models.Model):
+class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Property offers"
     _order = "price desc"
@@ -27,6 +27,7 @@ class EstatePropertyOffers(models.Model):
     property_id = fields.Many2one(
         string="Property",
         comodel_name="estate.property",
+        required=True,
     )
 
     validity = fields.Integer(
@@ -42,11 +43,11 @@ class EstatePropertyOffers(models.Model):
     created_date = fields.Date(
         string="Created date",
         readonly=True,
-        default=fields.Date.today(),
+        default=lambda self: fields.Date.today(),
     )
 
     property_type_id = fields.Many2one(
-        related="property_id.property_type",
+        related="property_id.property_type_id",
         store=True,
     )
 
@@ -55,20 +56,6 @@ class EstatePropertyOffers(models.Model):
         "Offer price should be positive!",
     )
 
-    @api.model_create_multi
-    def create(self, vals_list):
-
-        for row in vals_list:
-            prop = self.env["estate.property"].browse(row["property_id"])
-            prop.status = "offer_received"
-
-            for offer in prop.offers_ids:
-                if row["price"] < offer["price"]:
-                    raise UserError(
-                        f"Offer price cannot be less than: {offer['price']}"
-                    )
-
-        return super().create(vals_list)
 
     @api.depends("created_date", "date_deadline")
     def _compute_validity(self):
@@ -92,13 +79,31 @@ class EstatePropertyOffers(models.Model):
                     days=+record.validity,
                 )
 
+
+
+    @api.model_create_multi
+    def create(self, vals_list):
+
+        for row in vals_list:
+            prop = self.env["estate.property"].browse(row["property_id"])
+            prop.status = "offer_received"
+
+            for offer in prop.offer_ids:
+                if row["price"] < offer["price"]:
+                    raise UserError(
+                        f"Offer price cannot be less than: {offer['price']}",
+                    )
+
+        return super().create(vals_list)
+
     def action_accept(self):
+        self.ensure_one()
         for record in self:
             # self.env['estate.property.offer'].search([
             #     ['property_id', '=', record.property_id],
             #     ['status', '=', 'accepted'],
             # ])
-            offers_status = record.property_id.offers_ids.mapped("status")
+            offers_status = record.property_id.offer_ids.mapped("status")
             any_accepted = any(
                 offer_status == "accepted" for offer_status in offers_status
             )
@@ -110,7 +115,7 @@ class EstatePropertyOffers(models.Model):
                 {
                     "status": "offer_accepted",
                     "selling_price": record.price,
-                    "buyer": record.partner_id.id,
+                    "buyer_id": record.partner_id.id,
                 },
             )
             return {
@@ -126,6 +131,7 @@ class EstatePropertyOffers(models.Model):
         return True
 
     def action_refuse(self):
+        self.ensure_one()
         for record in self:
             record.status = "refused"
         return True

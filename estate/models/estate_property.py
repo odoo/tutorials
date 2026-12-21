@@ -1,5 +1,3 @@
-from dateutil.relativedelta import relativedelta
-
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
@@ -17,7 +15,8 @@ class EstateProperty(models.Model):
     date_availability = fields.Date(
         "Available from",
         copy=False,
-        default=(fields.Date.today() + relativedelta(months=+3)),
+        default=lambda self: fields.Date.add(fields.Date.today(), months=3),
+        # default=(fields.Date.today() + relativedelta(months=+3)),
     )
     expected_price = fields.Float("Expected price", required=True)
     selling_price = fields.Float("Selling price", readonly=True, copy=False)
@@ -52,38 +51,39 @@ class EstateProperty(models.Model):
         default="new",
     )
 
-    property_type = fields.Many2one(
-        string="Property type",
-        comodel_name="estate.property_type",
-    )
-
-    salesperson = fields.Many2one(
-        string="Sales person",
-        comodel_name="res.users",
-        default=lambda self: self.env.user,
-    )
-
-    buyer = fields.Many2one(
-        string="Buyer",
-        comodel_name="res.partner",
-    )
-
-    tags = fields.Many2many(
-        string="Tags",
-        comodel_name="estate.property_tags",
-    )
-
-    offers_ids = fields.One2many(
-        string="Offers",
-        comodel_name="estate.property.offer",
-        inverse_name="property_id",
-    )
-
     total_area = fields.Float(compute="_compute_total_area")
 
     best_price = fields.Float(
         "Best offer",
         compute="_compute_best_price",
+    )
+
+    property_type_id = fields.Many2one(
+        string="Property type",
+        comodel_name="estate.property.type",
+    )
+
+    salesperson_id = fields.Many2one(
+        string="Sales person",
+        comodel_name="res.users",
+        default=lambda self: self.env.user,
+    )
+
+    buyer_id = fields.Many2one(
+        string="Buyer",
+        comodel_name="res.partner",
+        copy="False",
+    )
+
+    tag_ids = fields.Many2many(
+        string="Tags",
+        comodel_name="estate.property.tag",
+    )
+
+    offer_ids = fields.One2many(
+        string="Offers",
+        comodel_name="estate.property.offer",
+        inverse_name="property_id",
     )
 
     _check_expected_price = models.Constraint(
@@ -95,13 +95,27 @@ class EstateProperty(models.Model):
         "Selling price should be positive!",
     )
 
+
+    @api.depends("garden_area", "living_area_sqm")
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.garden_area + record.living_area_sqm
+
+    @api.depends("offer_ids.price")
+    def _compute_best_price(self):
+        for record in self:
+            prices = record.offer_ids.mapped("price")
+            record.best_price = max(prices, default=0.0)
+
+
+
     @api.constrains("expected_price", "selling_price")
     def _check_price(self):
         for record in self:
             selling_price = record.selling_price
             expected_price = record.expected_price
             if float_is_zero(selling_price, precision_rounding=0.01):
-                return True
+                continue
             if (
                 float_compare(
                     selling_price,
@@ -113,17 +127,6 @@ class EstateProperty(models.Model):
                 error = "The offer price should be at least 90%  of the expected price!"
                 raise ValidationError(error)
         return True
-
-    @api.depends("garden_area", "living_area_sqm")
-    def _compute_total_area(self):
-        for record in self:
-            record.total_area = record.garden_area + record.living_area_sqm
-
-    @api.depends("offers_ids.price")
-    def _compute_best_price(self):
-        for record in self:
-            prices = record.offers_ids.mapped("price")
-            record.best_price = max(prices, default=0.0)
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -148,6 +151,7 @@ class EstateProperty(models.Model):
             raise UserError("Only new or cancelled properties can be deleted!")
 
     def action_sold(self):
+        self.ensure_one()
         for record in self:
             if record.status == "cancelled":
                 raise UserError("Cancelled properties cannot be sold!")
@@ -163,13 +167,15 @@ class EstateProperty(models.Model):
         }
 
     def action_cancel(self):
+        self.ensure_one()
         for record in self:
             if record.status == "sold":
                 raise UserError("Sold properties cannot be cancelled !")
-        record.status = "cancelled"
+            record.status = "cancelled"
         return True
 
     def action_offer_received(self):
+        self.ensure_one()
         for record in self:
             if record.status == "new":
                 record.status = "offer_received"

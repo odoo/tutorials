@@ -4,15 +4,14 @@
     "depends": ["base"],
     "author": "ansad",
     "application": True,
-    "description": """
-        This is a new module invented by ansad for tutorial purposes. I am excited to make my first odoo module
-    """,
+    "license": "LGPL-3",
     "data": [
         "security/ir.access.csv",
-        "views/res_user_views.xml",
-        "views/estate_property_offer.xml",
+        "views/res_users_views.xml",
+        "views/estate_property_offer_views.xml",
         "views/estate_property_views.xml",
-        "views/estate_property_confs.xml",
-        "views/estate_menus.xml",
+        "views/estate_property_type_views.xml",
+        "views/estate_property_tag_views.xml",
+        "views/estate_property_menus.xml",
     ],
 }
