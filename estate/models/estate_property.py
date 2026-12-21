@@ -27,7 +27,7 @@ class EstateProperty(models.Model):
     facades = fields.Integer(string="Facades")
     garage = fields.Boolean(string="Garage")
     garden = fields.Boolean(string="Garden")
-    garden_area = fields.Integer(string="Garden Area (sqm)", invisible="garden")
+    garden_area = fields.Integer(string="Garden Area (sqm)")
     garden_orientation = fields.Selection(
         string="Orientation",
         selection=[
@@ -37,7 +37,6 @@ class EstateProperty(models.Model):
             ("west", "West"),
         ],
         help="Select the orientation of the garden",
-        invisible="garden",
     )
     active = (fields.Boolean(default=True),)
     state = fields.Selection(

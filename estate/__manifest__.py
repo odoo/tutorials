@@ -2,6 +2,7 @@
     "name": "Real Estate",
     "version": "0.1",
     "author": "Terry Luan",
+    "license": "LGPL-3",
     "application": True,
     "data": [
         "security/ir.access.csv",

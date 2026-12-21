@@ -57,8 +57,8 @@
                                     <field name="facades"/>
                                     <field name="garage"/>
                                     <field name="garden"/>
-                                    <field name="garden_area"/>
-                                    <field name="garden_orientation"/>
+                                    <field name="garden_area" invisible="garden"/>
+                                    <field name="garden_orientation" invisible="garden"/>
                                     <field name="total_area"/>
                                 </group>
                             </group>
