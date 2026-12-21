@@ -95,6 +95,21 @@ class EstateProperty(models.Model):
         "Selling price should be positive!",
     )
 
+    @api.depends("name", "postcode", "property_type_id")
+    def _compute_display_name(self):
+        for record in self:
+            parts = [
+                str(t)
+                for t in [
+                    record.name,
+                    record.postcode,
+                    record.property_type_id.name,
+                    # record.expected_price,
+                ]
+                if t
+            ]
+
+            record.display_name = " - ".join(parts)
 
     @api.depends("garden_area", "living_area_sqm")
     def _compute_total_area(self):
@@ -106,8 +121,6 @@ class EstateProperty(models.Model):
         for record in self:
             prices = record.offer_ids.mapped("price")
             record.best_price = max(prices, default=0.0)
-
-
 
     @api.constrains("expected_price", "selling_price")
     def _check_price(self):

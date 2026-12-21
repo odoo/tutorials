@@ -3,7 +3,7 @@ from odoo.exceptions import UserError
 
 
 class EstateProperty(models.Model):
-    _inherit = ["estate.property"]
+    _inherit = "estate.property"
 
     def action_sold(self):
         res = super().action_sold()

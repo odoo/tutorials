@@ -2,10 +2,10 @@
     <record id="estate_property_action" model="ir.actions.act_window">
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,form,kanban</field>
         <field name="context">{'search_default_available': 1}</field>
-    </record>    
-    
+    </record>
+
 
     <record id="estate_property_list" model="ir.ui.view">
         <field name="name">Estates List</field>
@@ -52,7 +52,7 @@
                 <field name="full_address" string="Address/postcode/name"
                     filter_domain="['|', '|', ('name', 'ilike', self), ('full_address', 'ilike', self), ('postcode', 'ilike', self)]" />
                 <separator />
-                <field 
+                <field
                     name="living_area_sqm"
                     string="At least living area (sqm) "
                     filter_domain="[('living_area_sqm', '>=', self)]"
@@ -70,14 +70,14 @@
         </field>
 
     </record>
-    
-    
+
+
     <record id="estate_property_form" model="ir.ui.view">
         <field name="name">estate.property.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="New property">
-            <header>
+                <header>
                     <button
                         type="object"
                         name="action_sold"
@@ -104,7 +104,7 @@
                         string="Offer received"
                         invisible="status != 'new'"
                     /> -->
-                    
+
                     <field
                         name="status"
                         widget="statusbar"
@@ -180,11 +180,11 @@
                                 name="offer_ids"
                                 readonly="status in ['offer_accepted', 'sold', 'cancelled']"
                             >
-                                <list 
-                                    create="True" 
+                                <list
+                                    create="True"
                                     editable="bottom"
-                                    decoration-danger="status == 'refused'"    
-                                    decoration-success="status == 'accepted'"    
+                                    decoration-danger="status == 'refused'"
+                                    decoration-success="status == 'accepted'"
                                 >
                                     <field name="price" />
                                     <field name="partner_id" />
@@ -227,7 +227,7 @@
                         <page string="Other info">
                             <group>
                                 <field name="salesperson_id" />
-                                <field name="buyer_id" widget="many2one"  />
+                                <field name="buyer_id" widget="many2one" />
                             </group>
                         </page>
                     </notebook>
@@ -235,4 +235,64 @@
             </form>
         </field>
     </record>
+
+    <record id="estate_property_kanban" model="ir.ui.view">
+        <field name="name">estate.property.kanban</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <kanban
+                default_group_by="property_type_id"
+                records_draggable="False"
+            >
+                <field name="status" />
+                <progressbar
+                    field="status"
+                    colors='{
+                        "new": "muted",
+                        "offer_received": "warning",
+                        "offer_accepted": "info",
+                        "sold": "success",
+                        "cancelled": "danger"
+                    }'
+                />
+                <templates>
+                    <t t-name="card">
+                        <div>
+                            <field class="fw-bold fs-5" name="name" />
+                        </div>
+
+                        <div>
+                            <label class="o_form_label" for="expected_price"> Expected price: </label>
+                            <field name="expected_price" />
+                        </div>
+
+                        <div t-if="record.status.raw_value == 'offer_accepted'"> 
+                            <label class="o_form_label" for="selling_price"> Selling price:  </label>
+                            <field 
+                                class="text-success" name="selling_price" />
+                        </div>
+                        <div t-if="record.status.raw_value == 'offer_received'">
+                            <label class="o_form_label" for="best_price"> Best price:  </label>
+                            <field 
+                            name="best_price" />
+                        </div>
+                        <div>
+                            <field name="tag_ids" widget="many2many_tags" />
+                        </div>
+                        <div t-if="record.status.raw_value == 'new'">
+                            This is new !
+                        </div>
+                        <!-- <field name="currency_id" invisible="1"/>
+                            <div><field name="date"/> - <field name="name"/></div>
+                            <div><field name="journal_id"/> - <field name="company_id"/></div>
+                            <div class="text-end mt-3">Starting <field name="balance_start"/> - Ending <field
+                        name="balance_end_real"/></div>
+                     -->
+
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
 </odoo>

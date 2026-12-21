@@ -56,7 +56,6 @@ class EstatePropertyOffer(models.Model):
         "Offer price should be positive!",
     )
 
-
     @api.depends("created_date", "date_deadline")
     def _compute_validity(self):
         for record in self:
@@ -78,8 +77,6 @@ class EstatePropertyOffer(models.Model):
                 record.date_deadline = fields.Date.today() + relativedelta(
                     days=+record.validity,
                 )
-
-
 
     @api.model_create_multi
     def create(self, vals_list):
