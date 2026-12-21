@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffer(models.Model):
@@ -63,3 +64,14 @@ class EstatePropertyOffer(models.Model):
     def action_refuse(self):
         for record in self:
             record.status = "refused"
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            property = self.env["estate.property"].browse(vals["property_id"])
+            if vals["price"] < min(property.offer_ids.mapped("price"), default=0.0):
+                raise UserError(
+                    _("Offer price can not be less than existing offer price."),
+                )
+            property.state = "offer_received"
+        return super().create(vals_list)

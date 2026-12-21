@@ -122,3 +122,9 @@ class EstateProperty(models.Model):
             if record.state == "sold":
                 raise UserError(_("Sold properties cannot be canceled."))
             record.state = "canceled"
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new(self):
+        for record in self:
+            if record.state not in ("new", "canceled"):
+                raise UserError(_("Only new or canceled properties can be deleted."))
