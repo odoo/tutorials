@@ -1,7 +1,7 @@
 from odoo import api, fields, models
 
 
-class PropertyType(models.Model):
+class EstatePropertyType(models.Model):
     _name = "estate.property.type"
     _order = "name"
     _description = "This models the type of properties modeled by estate.property model"
@@ -25,11 +25,3 @@ class PropertyType(models.Model):
     def _compute_count(self):
         for rec in self:
             rec.offer_count = len(rec.offer_ids)
-
-    # def action_property_type_offer(self):
-    #     return {
-    #         "name": "Offers",
-    #         "type": "ir.actions.act_window",
-    #         "view_mode": "list,form",
-    #         "target": "current",
-    #     }

@@ -1,8 +1,9 @@
 from dateutil import relativedelta
+
 from odoo import api, exceptions, fields, models
 
 
-class PropertyOffer(models.Model):
+class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _order = "price desc"
     _description = "This model represent un offer over an estate.property model"
@@ -84,7 +85,7 @@ class PropertyOffer(models.Model):
     def create(self, vals_list):
         for val in vals_list:
             prop = self.env["estate.property"].browse(val["property_id"])
-            if self.price < prop.best_price:
+            if val.get("price", 0) < prop.best_price:
                 raise exceptions.UserError(
                     "You can't create an offer with a lower best price than already existing"
                 )

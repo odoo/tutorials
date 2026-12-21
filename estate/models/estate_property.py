@@ -1,10 +1,13 @@
 from dateutil import relativedelta
+
 from odoo import api, exceptions, fields, models
+from odoo.tools import float_is_zero
+from odoo.tools.float_utils import float_compare
 
 
 class EstateProperty(models.Model):
     _name = "estate.property"
-    _description = "This model represent an estate property"
+    _description = "Estate Property"
     _log_access = True
     _order = "id desc"
 
@@ -12,7 +15,10 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date(
-        copy=False, default=fields.Date.today() + relativedelta.relativedelta(months=3)
+        copy=False,
+        default=lambda self: (
+            fields.Date.today() + relativedelta.relativedelta(months=3)
+        ),
     )
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(copy=False, readonly=True)
@@ -64,7 +70,7 @@ class EstateProperty(models.Model):
 
     @api.onchange("garden")
     def _onchange_garden(self):
-        if not self.garden:
+        if self.garden:
             self.garden_area = 10
             self.garden_orientation = "n"
         else:
@@ -76,7 +82,7 @@ class EstateProperty(models.Model):
         for rec in self:
             rec.total_area = rec.garden_area + rec.living_area
 
-    @api.depends("offer_ids")
+    @api.depends("offer_ids, offer_ids.price")
     def _compute_best_price(self):
         for rec in self:
             if not rec.offer_ids:
@@ -89,24 +95,30 @@ class EstateProperty(models.Model):
             if rec.state != "canceled":
                 rec.state = "sold"
             else:
-                raise exceptions.UserError("Canceled properties cannot be sold")
+                raise exceptions.UserError(
+                    self.env._("Canceled properties cannot be sold")
+                )
 
     def action_estate_property_cancel(self):
         for rec in self:
             if rec.state != "sold":
                 rec.state = "canceled"
             else:
-                raise exceptions.UserError("Sold properties cannot be canceled")
+                raise exceptions.UserError(
+                    self.env._("Sold properties cannot be canceled")
+                )
 
     @api.constrains("selling_price", "expected_price")
     def _check_selling_price(self):
         for rec in self:
             if (
-                rec.selling_price != 0
-                and rec.selling_price < rec.expected_price * 0.9
+                float_is_zero(rec.selling_price, 5)
+                and float_compare(rec.selling_price, rec.expected_price * 0.9, 5) == -1
             ):
                 raise exceptions.ValidationError(
-                    "The selling price must be higher than 90% of the expected price"
+                    self.env._(
+                        "The selling price must be higher than 90% of the expected price"
+                    )
                 )
 
     @api.ondelete(at_uninstall=False)
@@ -114,5 +126,5 @@ class EstateProperty(models.Model):
         for rec in self:
             if rec.state not in ["new", "canceled"]:
                 raise exceptions.UserError(
-                    "One of the record is not in new or cancelled state"
+                    self.env._("One of the record is not in new or cancelled state")
                 )

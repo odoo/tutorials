@@ -1,11 +1,11 @@
 from odoo import Command, models
 
 
-class EstatePropertyInherited(models.Model):
+class EstateProperty(models.Model):
     _inherit = "estate.property"
 
     def action_estate_property_accept(self):
-        super().action_estate_property_accept()
+        res = super().action_estate_property_accept()
 
         for rec in self:
             self.env["account.move"].create(
@@ -30,3 +30,4 @@ class EstatePropertyInherited(models.Model):
                     ],
                 }
             )
+        return res

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <record id="property_offer_action" model="ir.actions.act_window">
-        <field name="name">Property Tags</field>
+        <field name="name">Property Offers</field>
         <field name="res_model">estate.property.offer</field>
         <field name="view_mode">list,form</field>
     </record>
@@ -10,7 +10,7 @@
       <field name="name">estate.property.offer.list</field>
       <field name="model">estate.property.offer</field>
       <field name="arch" type="xml">
-        <list string="Properties" decoration-success="status == 'acc'" decoration-danger="status == 'ref'">
+        <list string="Property" decoration-success="status == 'acc'" decoration-danger="status == 'ref'">
           <field name="price"/>
           <field name="partner_id" string="Partner"/>
           <field name="validity"/>
