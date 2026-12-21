@@ -15,32 +15,23 @@ STATUSES = [
 class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "An offer made on a property"
-    _check_price = models.Constraint(
-        "CHECK(price >=0)",
-        "The price cannot be below 0 !",
-    )
     _order = "price desc"
 
     price = fields.Float()
     status = fields.Selection(STATUSES, copy=False, default="pending")
-
     validity = fields.Integer(default=7)
     date_deadline = fields.Date(
         compute="_compute_deadline",
         inverse="_inverse_deadline",
     )
-
     partner_id = fields.Many2one("res.partner", required=True)
     property_id = fields.Many2one("estate.property", required=True)
     property_type_id = fields.Many2one(related="property_id.property_type_id", store=True)
 
-    @api.model_create_multi
-    def create(self, vals_list):
-        for vals in vals_list:
-            estate_property = self.env['estate.property'].browse(vals['property_id'])
-            if estate_property.state == 'new':
-                estate_property.state = 'received'
-        return super().create(vals_list)
+    _check_price = models.Constraint(
+        "CHECK(price >=0)",
+        "The price cannot be below 0 !",
+    )
 
     @api.depends("validity", "create_date")
     def _compute_deadline(self):
@@ -61,6 +52,14 @@ class EstatePropertyOffer(models.Model):
                 record.validity = max(delta.days, 0)
             else:
                 record.validity = 0
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            estate_property = self.env['estate.property'].browse(vals['property_id'])
+            if estate_property.state == 'new':
+                estate_property.state = 'received'
+        return super().create(vals_list)
 
     def accept_offer(self):
         for record in self:

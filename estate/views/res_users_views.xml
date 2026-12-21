@@ -7,7 +7,7 @@
     <field name="arch" type="xml">
             <xpath expr="//page[@name='page_security']" position="before">
                 <page name="page_estate_property" string="Real Estate Properties">
-                    <field name="property_ids" readonly="true"/>
+                    <field name="property_ids" readonly="True"/>
                 </page>
             </xpath>
     </field>
