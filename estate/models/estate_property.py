@@ -1,9 +1,13 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Real Estate Property"
+    _order="id desc"
+
 
     name = fields.Char(required=True)
     description = fields.Text()
@@ -11,7 +15,7 @@ class EstateProperty(models.Model):
     date_availability = fields.Date(
         string="Available From",
         copy=False,
-        default=fields.Date.add(fields.Date.today(),month=+3)
+        default=lambda self: fields.Date.add(fields.Date.today(), months=3),
     )
 
     expected_price = fields.Float(required=True)
@@ -21,56 +25,49 @@ class EstateProperty(models.Model):
     living_area = fields.Integer()
     facades = fields.Integer()
 
-    active=fields.Boolean(default=True)
+    active = fields.Boolean(default=True)
     state = fields.Selection(
-    [
-        ("new", "New"),
-        ("offer_received", "Offer Received"),
-        ("offer_accepted", "Offer Accepted"),
-        ("sold", "Sold"),
-        ("cancelled", "Cancelled"),
-    ],
-    string="State",
-    required=True,
-    copy=False,
-    default="new",
-)
+        [
+            ("new", "New"),
+            ("offer_received", "Offer Received"),
+            ("offer_accepted", "Offer Accepted"),
+            ("sold", "Sold"),
+            ("cancelled", "Cancelled"),
+        ],
+        string="State",
+        required=True,
+        copy=False,
+        default="new",
+    )
 
     garage = fields.Boolean()
     garden = fields.Boolean()
     garden_area = fields.Integer()
 
-    garden_orientation = fields.Selection([
-        ('north', 'North'),
-        ('south', 'South'),
-        ('east', 'East'),
-        ('west', 'West'),
-    ])
-
-    property_type_id = fields.Many2one(
-        "estate.property.type",
-        string="Property Type"
+    garden_orientation = fields.Selection(
+        [
+            ("north", "North"),
+            ("south", "South"),
+            ("east", "East"),
+            ("west", "West"),
+        ]
     )
 
-    tag_ids = fields.Many2many(
-        "estate.property.tag",
-        string="Property Tags"
-    )
+    property_type_id = fields.Many2one("estate.property.type", string="Property Type")
 
-    offer_ids = fields.One2many(
-        "estate.property.offer",
-        "property_id",
-        string="Offers"
-    )
+    tag_ids = fields.Many2many("estate.property.tag", string="Property Tags")
 
-    total_area = fields.Float(
-        compute="_compute_total_area",
-        string="Total Area"
-    )
+    offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
 
-    best_price = fields.Float(
-        compute="_compute_best_price",
-        string="Best Price"
+    total_area = fields.Float(compute="_compute_total_area", string="Total Area")
+
+    best_price = fields.Float(compute="_compute_best_price", string="Best Price")
+
+    _check_expected_price = models.Constraint(
+        "CHECK(expected_price > 0)", "The expected price must be strictly positive."
+    )
+    _check_selling_price = models.Constraint(
+        "CHECK(selling_price >= 0)", "The selling price cannot be negative."
     )
 
     @api.depends("living_area", "garden_area")
@@ -83,10 +80,18 @@ class EstateProperty(models.Model):
         for record in self:
             record.best_price = max(record.offer_ids.mapped("price"), default=0.0)
 
+    @api.constrains("selling_price", "expected_price")
+    def _check_selling_price_min_ratio(self):
+        for record in self:
+            if float_is_zero(record.selling_price, precision_digits=2):
+                continue
+            if float_compare(record.selling_price, record.expected_price * 0.9, precision_digits=2) < 0:
+                raise ValidationError(
+                    self.env._("The selling price cannot be lower than 90% of the expected price.")
+                )
 
-
-    
-
-
-
-
+    def action_sold_status(self):
+        if any(prop.state == "cancelled" for prop in self):
+            raise UserError(self.env._("A cancelled property cannot be sold."))
+        self.state = "sold"
+        return True
