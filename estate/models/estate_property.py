@@ -57,6 +57,13 @@ class EstateProperty(models.Model):
         'The selling price must be positive',
     )
 
+    @api.ondelete(at_uninstall=False)
+    def _on_delete(self):
+        for record in self:
+            if record.state not in ['new, cancelled']:
+                err = 'Can only delete new or cancelled properties'
+                raise UserError(err)
+
     @api.constrains('selling_price')
     def _check_sell_price_percentage(self):
         for record in self:

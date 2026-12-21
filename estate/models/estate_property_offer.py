@@ -1,6 +1,7 @@
 from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffer(models.Model):
@@ -25,6 +26,17 @@ class EstatePropertyOffer(models.Model):
         'CHECK(price > 0)',
         'The offer price must be strictly positive',
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('property_id'):
+                property = self.env['estate.property'].browse(vals['property_id'])
+                if (property.property_offer_ids and vals.get('price') <= max(offer.price for offer in property.property_offer_ids)):
+                    err = 'Offer amount must be higher than the currently highest offer.'
+                    raise UserError(err)
+                property.state = 'offer_received'
+        return super().create(vals_list)
 
     @api.depends('validity', 'date_deadline')
     def _compute_deadline(self):
