@@ -43,6 +43,7 @@ class EstatePropertyOffer(models.Model):
                 if offer.status == "accepted" and offer != record:
                     raise UserError(_("There is already an accepted offer for this property."))
             record.status = "accepted"
+            record.property_id.state = "offer_accepted"
         return True
 
     def action_refuse(self):
