@@ -12,7 +12,7 @@
                 <field name="living_area" filter_domain="[('living_area', '>=', self)]"/>
                 <separator/>
                 <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
-                <filter name="availability" string="Available" domain="[('state', 'in', '['new', 'offer_received']')]" help="Show only available properties"/>    
+                <filter name="availability" string="Available" domain="[('state', 'in', ['new', 'offer_received'])]" help="Show only available properties"/>    
                 <filter string="Postcode" name="postcode" context="{'group_by': 'postcode'}"/>
             </search>
         </field>
