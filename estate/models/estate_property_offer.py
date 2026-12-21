@@ -58,7 +58,7 @@ class EstatePropertyOffer(models.Model):
                     max_offer = min(property.offer_ids.mapped("price"))
                     if max_offer > vals["price"]:
                         raise UserError(
-                            _("Offer must be higher than %.2f") % max_offer,
+                            _("Offer must be higher than %.2f", max_offer),
                         )
                 property.state = "offer_received"
         return super().create(vals_list)
