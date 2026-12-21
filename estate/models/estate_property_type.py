@@ -3,23 +3,17 @@ from odoo import api, fields, models
 
 class EstatePropertyType(models.Model):
     _name = "estate.property.type"
-    _description = "Additional infos the the Estate Property Model"
+    _description = "Additional infos for the Estate Property"
     _order = "sequence, name"
 
     name = fields.Char(required=True)
-
-    # CHAPTER 10 ---------------------------------------------------------------
 
     _check_name_is_unique = models.Constraint(
         "UNIQUE(name)",
         "The Type must be unique, use another name!",
     )
 
-    # CHAPTER 11 ---------------------------------------------------------------
-
     property_ids = fields.One2many("estate.property", "property_type_id")
-
-    # CHAPTER 11 ---------------------------------------------------------------
 
     sequence = fields.Integer(default=1)
 

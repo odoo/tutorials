@@ -1,8 +1,8 @@
-import datetime as dt
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
+
+MONTHS_TO_ADD = 3
 
 
 class EstateProperty(models.Model):
@@ -14,16 +14,8 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
 
-    # Compute date with more months
-    months_to_add = 3
-    date = dt.date.today()
-
-    total_months = date.month - 1 + months_to_add
-    new_month = total_months % 12 + 1
-    year = date.year + (total_months // 12)
-
     date_availability = fields.Date(
-        default=dt.date(year, new_month, date.day),
+        default=lambda self: fields.Date.add(fields.Date.today(), months=MONTHS_TO_ADD),
         copy=False,
         string="Available From",
     )
@@ -53,8 +45,8 @@ class EstateProperty(models.Model):
         string="Status",
         selection=[
             ("new", "New"),
-            ("offer received", "Offer Received"),
-            ("offer accepted", "Offer Accepted"),
+            ("offer_received", "Offer Received"),
+            ("offer_accepted", "Offer Accepted"),
             ("sold", "Sold"),
             ("cancelled", "Cancelled"),
         ],
@@ -63,14 +55,10 @@ class EstateProperty(models.Model):
         default="new",
     )
 
-    # CHAPTER 7 ----------------------------------------------------------------
-
-    # Many2one
     property_type_id = fields.Many2one(
         "estate.property.type",
         string="Property Type",
-    )  # CHAPTER 11
-    # property_type_name = fields.Char(related='property_type_id.name', readonly=False, string='Property Type')
+    )
     salesperson_id = fields.Many2one(
         "res.users",
         string="Salesperson",
@@ -78,14 +66,8 @@ class EstateProperty(models.Model):
     )
     buyer_id = fields.Many2one("res.partner", string="Buyer")
 
-    # Many2many
     tag_ids = fields.Many2many("estate.property.tag")
-
-    # One2many
-    # Because a One2many is a virtual relationship, there must be a Many2one field defined in the comodel.
     offer_ids = fields.One2many("estate.property.offer", "property_id")
-
-    # CHAPTER 8 ----------------------------------------------------------------
 
     total_area = fields.Integer(
         compute="_compute_total_area",
@@ -97,7 +79,7 @@ class EstateProperty(models.Model):
         for record in self:
             record.total_area = record.living_area + record.garden_area
 
-    best_price = fields.Float(compute="_compute_best_price")
+    best_price = fields.Float(compute="_compute_best_price", string="Best Offer")
 
     @api.depends("offer_ids")
     def _compute_best_price(self):
@@ -114,11 +96,6 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = False
-            # return {'warning': {
-            #    'title': _("Warning"),
-            #    'message': ('This option is not supported for Authorize.net')}}
-
-    # CHAPTER 9 ----------------------------------------------------------------
 
     def action_set_sold_state(self):
         for record in self:
@@ -134,14 +111,12 @@ class EstateProperty(models.Model):
             record.state = "cancelled"
         return True
 
-    # CHAPTER 10 ---------------------------------------------------------------
-
     _check_expected_price = models.Constraint(
         "CHECK(expected_price > 0.0)",
         "The Expected Price must be higher than zero!",
     )
 
-    _check_selling_price = models.Constraint(
+    _check_selling_price_positive = models.Constraint(
         "CHECK(selling_price >= 0.0)",
         "The Selling Price must be higher than zero!",
     )
@@ -158,12 +133,10 @@ class EstateProperty(models.Model):
                 )
                 <= 0
             ):
-                return ValidationError(
-                    "Selling Price must be higher than 90% of Selling price",
+                raise ValidationError(
+                    _("Selling Price must be higher than 90% of Expected price"),
                 )
         return True
-
-    # CHAPTER 12 ---------------------------------------------------------------
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_active_state(self):

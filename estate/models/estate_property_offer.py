@@ -17,10 +17,7 @@ class EstatePropertyOffer(models.Model):
         copy=False,
     )
 
-    # Buyer
     partner_id = fields.Many2one("res.partner", required=True)
-
-    # Needed because of the One2many relation in estate.property
     property_id = fields.Many2one("estate.property", required=True)
 
     validity = fields.Integer(default=7)
@@ -57,7 +54,7 @@ class EstatePropertyOffer(models.Model):
             record.status = "accepted"
             record.property_id.buyer_id = record.partner_id
             record.property_id.selling_price = record.price
-            record.property_id.state = "offer accepted"
+            record.property_id.state = "offer_accepted"
         return True
 
     def action_refuse_offer(self):
@@ -65,21 +62,15 @@ class EstatePropertyOffer(models.Model):
             record.status = "refused"
         return True
 
-    # CHAPTER 10 ---------------------------------------------------------------
-
     _check_price = models.Constraint(
         "CHECK(price > 0.0)",
         "The Offer Price must be higher than zero!",
     )
 
-    # CHAPTER 11 ---------------------------------------------------------------
-
     property_type_id = fields.Many2one(
         related="property_id.property_type_id",
         store=True,
     )
-
-    # CHAPTER 12 ---------------------------------------------------------------
 
     @api.model_create_multi
     def create(self, vals_list):
