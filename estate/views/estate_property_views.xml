@@ -10,8 +10,8 @@
                 <field name="expected_price"/>
                 <field name="bedrooms"/>
                 <field name="facades"/>
-                <filter string="Available" name="available" domain="[('state', 'in', ['new', 'offer_received'])]"/>
                 <field name="living_area" string="Living Area (sqm)" filter_domain="[('living_area', '>=', self)]"/>
+                <filter string="Available" name="available" domain="[('state', 'in', ['new', 'offer_received'])]"/>
                 <group>
                     <filter string="Postcode" name="postcode" context="{'group_by':'postcode'}"/>
                 </group>
@@ -76,14 +76,6 @@
                                     <button name="action_accept" title="Accept" type="object" icon="check" invisible="status"/>
                                     <button name="action_refuse" title="Refuse" type="object" icon="close" invisible="status"/>
                                 </list>
-                                <form string="Property Offer">
-                                    <group>
-                                        <field name="price"/>
-                                        <field name="partner_id"/>
-                                        <field name="validity"/>
-                                        <field name="date_deadline"/>
-                                    </group>
-                                </form>
                             </field>
                         </page>
                         <page string="Other Info">

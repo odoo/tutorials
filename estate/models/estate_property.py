@@ -74,13 +74,11 @@ class EstateProperty(models.Model):
         if "sold" in self.mapped("state"):
             raise UserError(self.env._("You cannot cancel a sold property."))
         self.state = "canceled"
-        return True
 
     def action_set_sold(self):
         if "canceled" in self.mapped("state"):
             raise UserError(self.env._("You cannot sell a canceled property."))
         self.state = "sold"
-        return True
 
     _check_strictly_positive_expected_price = models.Constraint(
     'CHECK(expected_price > 0)',

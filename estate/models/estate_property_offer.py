@@ -72,11 +72,9 @@ class EstatePropertyOffer(models.Model):
             record.property_id.selling_price = record.price
             record.property_id.buyer_id = record.partner_id
             record.property_id.state = "offer_accepted"
-        return True
 
     def action_refuse(self):
         self.status = "refused"
-        return True
 
     _check_strictly_positive_price = models.Constraint(
     'CHECK(price > 0)',
