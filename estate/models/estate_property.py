@@ -87,7 +87,7 @@ class EstateProperty(models.Model):
     @api.ondelete(at_uninstall=False)
     def _on_delete(self):
         for record in self:
-            if record.state not in ['new, cancelled']:
+            if record.state not in {'new', 'cancelled'}:
                 err = 'Can only delete new or cancelled properties'
                 raise UserError(err)
 
