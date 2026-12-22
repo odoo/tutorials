@@ -58,6 +58,7 @@ class EstateProperty(models.Model):
     salesperson_id = fields.Many2one(
         "res.users", string="Salesperson", default=lambda self: self.env.user
     )
+    buyer_id = fields.Many2one("res.partner", string="Buyer", copy=False)
 
     tag_ids = fields.Many2many("estate.property.tag", string="Property Tags")
 
@@ -97,7 +98,15 @@ class EstateProperty(models.Model):
     def action_sold_status(self):
         if any(prop.state == "cancelled" for prop in self):
             raise UserError(self.env._("A cancelled property cannot be sold."))
+        if any(prop.state != "offer_accepted" for prop in self):
+            raise UserError(self.env._("A property cannot be sold without an accepted offer."))
         self.state = "sold"
+        return True
+
+    def action_cancel(self):
+        if any(prop.state == "sold" for prop in self):
+            raise UserError(self.env._("A sold property cannot be cancelled."))
+        self.state = "cancelled"
         return True
 
     @api.ondelete(at_uninstall=False)
