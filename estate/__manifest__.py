@@ -13,4 +13,5 @@
     ],
     "application": True,
     "author": "JADEB",
+    "license": "LGPL-3",
 }

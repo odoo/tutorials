@@ -30,6 +30,7 @@
                                 <field name="best_offer"/>
                                 <field name="selling_price"/>
                             </group>
+                        </group>
                         <notebook>
                             <page string = 'Description'>
                                 <group>
@@ -54,7 +55,6 @@
                                 </group>
                             </page>
                         </notebook>
-                    </group>
                 </sheet>
             </form>
         </field>

@@ -1,5 +1,6 @@
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools.float_utils import float_compare
 
 
 class EstatePropertyOffer(models.Model):
@@ -57,9 +58,14 @@ class EstatePropertyOffer(models.Model):
 
     def action_accept(self):
         for record in self:
+            if record.property_id.state == "offer_accepted":
+                raise UserError(
+                    self.env._("This property already has an accepted offer.")
+                )
             record.status = "accepted"
             record.property_id.buyer_id = record.partner_id
             record.property_id.selling_price = record.price
+            self.property_id.state = "offer_accepted"
 
     def action_refuse(self):
         for record in self:
@@ -69,9 +75,18 @@ class EstatePropertyOffer(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             property = self.env["estate.property"].browse(vals["property_id"])
-            if vals["price"] < min(property.offer_ids.mapped("price"), default=0.0):
+            if (
+                float_compare(
+                    vals.get("price"),
+                    max(property.offer_ids.mapped("price"), default=0.0),
+                    precision_rounding=0.01,
+                )
+                < 0
+            ):
                 raise UserError(
-                    _("Offer price can not be less than existing offer price."),
+                    self.env._(
+                        "Offer price can not be less than existing offer price.",
+                    ),
                 )
             property.state = "offer_received"
         return super().create(vals_list)

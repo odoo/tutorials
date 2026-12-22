@@ -1,5 +1,5 @@
-from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo import api, fields, models
+from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
 
 
@@ -85,8 +85,10 @@ class EstateProperty(models.Model):
                 )
                 < 0
             ):
-                raise UserError(
-                    _("The selling price must be at least 90% of the expected price."),
+                raise ValidationError(
+                    self.env._(
+                        "The selling price must be at least 90% of the expected price."
+                    ),
                 )
 
     @api.depends("living_area", "garden_area")
@@ -97,10 +99,7 @@ class EstateProperty(models.Model):
     @api.depends("offer_ids.price")
     def _compute_best_offer(self):
         for record in self:
-            if record.offer_ids:
-                record.best_offer = max(record.offer_ids.mapped("price"))
-            else:
-                record.best_offer = 0.0
+            record.best_offer = max(record.offer_ids.mapped("price"), default=0.0)
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -114,17 +113,19 @@ class EstateProperty(models.Model):
     def action_sell(self):
         for record in self:
             if record.state == "canceled":
-                raise UserError(_("Canceled properties cannot be sold."))
+                raise UserError(self.env._("Canceled properties cannot be sold."))
             record.state = "sold"
 
     def action_cancel(self):
         for record in self:
             if record.state == "sold":
-                raise UserError(_("Sold properties cannot be canceled."))
+                raise UserError(self.env._("Sold properties cannot be canceled."))
             record.state = "canceled"
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_new(self):
         for record in self:
             if record.state not in ("new", "canceled"):
-                raise UserError(_("Only new or canceled properties can be deleted."))
+                raise UserError(
+                    self.env._("Only new or canceled properties can be deleted.")
+                )

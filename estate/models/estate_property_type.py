@@ -1,10 +1,10 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstatePropertyType(models.Model):
     _name = "estate.property.type"
     _description = "Real Estate Property Type"
-    _order = "name"
+    _order = "sequence, name"
 
     sequence = fields.Integer("Sequence", default=1)
     name = fields.Char(required=True)
@@ -23,6 +23,7 @@ class EstatePropertyType(models.Model):
         compute="_compute_offer_count",
     )
 
+    @api.depends("offer_ids")
     def _compute_offer_count(self):
         for record in self:
             record.offer_count = len(record.offer_ids)
