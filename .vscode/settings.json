@@ -1,0 +1,7 @@
+{
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/../odoo",
+        "${workspaceFolder}/../odoo/addons",
+    ],
+    "Odoo.selectedProfile": "default"
+}
