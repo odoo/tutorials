@@ -1,5 +1,6 @@
-from odoo import fields, models, api
-from odoo.exceptions import ValidationError
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools.float_utils import float_compare
 
 
 
@@ -53,8 +54,19 @@ class EstatePropertyOffer(models.Model):
 
         for estate_property in estate_properties:
             if estate_property.state in ["offer_accepted", "sold", "cancelled"]:
-                raise ValidationError("You cannot create an offer for a property that is already accepted, sold or cancelled.")
-            
+                raise UserError(self.env._(
+                    "You cannot create an offer for a property that is already accepted, sold or cancelled."
+                ))
+
+        best_prices = {prop.id: prop.best_price for prop in estate_properties}
+        for vals in vals_list:
+            best_price = best_prices.get(vals.get("property_id"), 0.0)
+            if float_compare(vals.get("price", 0.0), best_price, precision_digits=2) < 0:
+                raise UserError(self.env._(
+                    "The offer must be higher than the best existing offer (%(best_price)s).",
+                    best_price=best_price,
+                ))
+
         offers = super().create(vals_list)
 
         for offer in offers:

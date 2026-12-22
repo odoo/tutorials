@@ -84,6 +84,7 @@
                             <field name="postcode"/>
                             <field name="total_area"/>
                             <field name="date_availability" optional="hide"/>
+                            <field name="salesperson_id"/>
                         </group>
                         <group>
                             <field name="expected_price"/>

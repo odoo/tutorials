@@ -55,6 +55,10 @@ class EstateProperty(models.Model):
 
     property_type_id = fields.Many2one("estate.property.type", string="Property Type")
 
+    salesperson_id = fields.Many2one(
+        "res.users", string="Salesperson", default=lambda self: self.env.user
+    )
+
     tag_ids = fields.Many2many("estate.property.tag", string="Property Tags")
 
     offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")
@@ -95,3 +99,8 @@ class EstateProperty(models.Model):
             raise UserError(self.env._("A cancelled property cannot be sold."))
         self.state = "sold"
         return True
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new_or_cancelled(self):
+        if any(prop.state not in ("new", "cancelled") for prop in self):
+            raise UserError(self.env._("Only new or cancelled properties can be deleted."))
