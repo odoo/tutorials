@@ -32,12 +32,13 @@ class EstatePropertyOffer(models.Model):
 
     validity = fields.Integer(
         string="Validity (days)",
-        inverse="_inverse_validity",
-        compute="_compute_validity",
+        default=7,
     )
 
     date_deadline = fields.Date(
         string="Deadline",
+        compute="_compute_date_deadline",
+        inverse="_inverse_date_deadline",
     )
 
     created_date = fields.Date(
@@ -56,27 +57,39 @@ class EstatePropertyOffer(models.Model):
         "Offer price should be positive!",
     )
 
-    @api.depends("created_date", "date_deadline")
-    def _compute_validity(self):
+    @api.depends("created_date", "validity")
+    def _compute_date_deadline(self):
         for record in self:
-            if record.date_deadline:
-                diff = record.date_deadline - (
-                    record.created_date or fields.Date.today()
-                )
-                record.validity = int(diff.days)
-            else:
-                record.validity = 0
+            # if not record.date_deadline:
+            #     record.validity = 7
+            #     continue
 
-    def _inverse_validity(self):
+            if record.created_date:
+                # Convert it to datetime
+                start_date = fields.Date.to_date(record.created_date)
+            else:
+                # default to today
+                start_date = fields.Date.today()
+
+            record.date_deadline = start_date + relativedelta(days=+record.validity)
+
+    def _inverse_date_deadline(self):
         for record in self:
             if record.created_date:
-                record.date_deadline = record.created_date + relativedelta(
-                    days=+record.validity,
-                )
+                start_date = fields.Date.to_date(record.created_date)
             else:
-                record.date_deadline = fields.Date.today() + relativedelta(
-                    days=+record.validity,
-                )
+                start_date = fields.Date.today()
+
+            record.validity = (record.date_deadline - start_date).days
+
+            # if record.created_date:
+            #     record.date_deadline = record.created_date + relativedelta(
+            #         days=+record.validity,
+            #     )
+            # else:
+            #     record.date_deadline = fields.Date.today() + relativedelta(
+            #         days=+record.validity,
+            #     )
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -101,9 +114,7 @@ class EstatePropertyOffer(models.Model):
         #     ['status', '=', 'accepted'],
         # ])
         offers_status = self.property_id.offer_ids.mapped("status")
-        any_accepted = any(
-            offer_status == "accepted" for offer_status in offers_status
-        )
+        any_accepted = any(offer_status == "accepted" for offer_status in offers_status)
         if any_accepted:
             raise UserError("You already have accepted an offer for this property!")
 
