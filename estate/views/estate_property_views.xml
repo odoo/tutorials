@@ -127,6 +127,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter />
             </form>
         </field>
     </record>
@@ -146,6 +147,16 @@
                 <filter name="filter_available"
                     string="Available"
                     domain="[('state', 'in', ('new', 'offer_received'))]" />
+                <separator />
+                <filter 
+                    name="filter_my_overdue"
+                    string="My Overdue Activity"
+                    domain="[('my_activity_date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]" />
+                <separator />
+                <filter 
+                    name="filter_all_overdue"
+                    string="All Overdue Activity"
+                    domain="[('activity_state', '=', 'overdue')]" />
                 <separator />
                 <filter name="filter_best_price_gt_1000" 
                     string="Best Offer Greater Than 1000"

@@ -1,9 +1,11 @@
 import logging
 from operator import eq, ge, gt, le, lt, ne
 
+from markupsafe import Markup
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_is_zero, float_compare
+from odoo.tools import float_compare, float_is_zero
 
 
 _logger = logging.getLogger(__name__)
@@ -13,6 +15,7 @@ class EstateProperty(models.Model):
     _name = 'estate.property'
     _description = 'Real Estate Property'
     _order = "id desc"
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     name = fields.Char(required=True, string="Title")
     description = fields.Text()
@@ -22,8 +25,8 @@ class EstateProperty(models.Model):
         default=fields.Date.today,
         string="Available From"
     )
-    expected_price = fields.Float(required=True)
-    selling_price = fields.Float(readonly=True, copy=False)
+    expected_price = fields.Float(required=True, tracking=True)
+    selling_price = fields.Float(readonly=True, copy=False, tracking=True)
     bedrooms = fields.Integer(default=2)
     living_area = fields.Integer(string="Living Area (sqm)")
     facades = fields.Integer()
@@ -49,6 +52,7 @@ class EstateProperty(models.Model):
             ('sold', "Sold"),
             ('cancelled', "Cancelled")
         ],
+        tracking=True,
         string="Status"
     )
     property_type_id = fields.Many2one(
@@ -63,7 +67,8 @@ class EstateProperty(models.Model):
         copy=False,
         comodel_name="res.users",
         default=lambda self: self.env.user,
-        string="Salesperson"
+        string="Salesperson",
+        tracking=True
     )
     tag_ids = fields.Many2many(
         comodel_name="estate.property.tag",
@@ -163,6 +168,18 @@ class EstateProperty(models.Model):
                     )
                 )
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        records = super().create(vals_list)
+        records._subscribe_salesperson()
+        return records
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "salesperson_id" in vals:
+            self._subscribe_salesperson()
+        return res
+
     def action_sold(self):
         self.ensure_one()
         if self.state == "cancelled":
@@ -174,6 +191,13 @@ class EstateProperty(models.Model):
                 self.env._("This property is already sold.")
             )
         self.state = "sold"
+        buyers = self.offer_ids.partner_id | self.buyer_id
+        self.with_context(mail_notify_author=True).message_post(
+            body=Markup("<strong>%s</strong>") % self.env._("Property sold"),
+            body_is_html=True,
+            subtype_xmlid="mail.mt_comment",
+            partner_ids=buyers.ids
+        )
         return {
             "effect": {
                 "type": "rainbow_man",
@@ -192,6 +216,9 @@ class EstateProperty(models.Model):
                 self.env._("This property is already cancelled")
             )
         self.state = "cancelled"
+        self.message_post(
+            body=self.env._("Property Cancelled")
+        )
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_offer_received_accepted_or_sold(self):
@@ -220,3 +247,9 @@ class EstateProperty(models.Model):
             "Autovacuum deleted %d cancelled properties %s (user: %s)",
             len(ids), ids, self.env.user.login
         )
+
+    def _subscribe_salesperson(self):
+        for record in self.filtered("salesperson_id"):
+            record.message_subscribe(
+                partner_ids=record.salesperson_id.partner_id.ids
+            )
