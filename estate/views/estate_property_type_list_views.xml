@@ -6,6 +6,7 @@
         
         <field name="arch" type="xml"> 
             <list string="Property Types">
+                <field name="sequence" widget="handle"/>
                 <field name="name" string="Type"/>
             </list>
         </field>

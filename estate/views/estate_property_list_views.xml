@@ -5,7 +5,12 @@
         <field name="model">estate.property</field>
         
         <field name="arch" type="xml"> 
-            <list string="Estate Properties">
+            <list
+                string="Estate Properties"
+                decoration-success="state in ['offer_received', 'offer_accepted']"
+                decoration-bf="state == 'offer_accepted'"
+                decoration-muted="state == 'sold'"
+            >
                 <field name="name" string="Title"/>
                 <field name="property_type_id"/>
                 <field name="tag_ids" widget="many2many_tags"/>
@@ -14,7 +19,12 @@
                 <field name="living_area"/>
                 <field name="expected_price"/>
                 <field name="selling_price"/>
-                <field name="date_availability" string="Availability From"/>
+                <field
+                    name="date_availability"
+                    string="Availability From"
+                    optional="hide"
+                />
+                <field name="state" invisible="1"/>
             </list>
         </field>
     </record>
