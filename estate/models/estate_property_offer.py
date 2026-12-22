@@ -54,6 +54,10 @@ class EstatePropertyOffer(models.Model):
             offer.validity = relativedelta(offer.date_deadline, date).days
 
     def action_accept_offer(self):
+        if self.property_id.state in {'sold', 'cancelled'}:
+            err = 'Cannot accept offer when property listing is sold or cancelled.'
+            raise UserError(err)
+
         self.property_id.selling_price = self.price
         self.status = 'yes'
         self.property_id.buyer_id = self.partner_id
