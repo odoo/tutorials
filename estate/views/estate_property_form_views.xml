@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="estate_property_form_view" model="ir.ui.view">
+    <record id="estate_property_view_form" model="ir.ui.view">
         <field name="name">estate.property.form</field>
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
@@ -44,7 +44,7 @@
                                 options="{'no_create': True, 'no_open': True}"
                             />
                             <field name="postcode"/>
-                            <field name="date_availability" string="Available From"/>
+                            <field name="date_availability"/>
                         </group>
                         <group>
                             <field name="expected_price"/>
@@ -58,20 +58,19 @@
                                 <group>
                                     <field name="description"/>
                                     <field name="bedrooms"/>
-                                    <field name="living_area" string="Living Area (sqm)"/>
+                                    <field name="living_area"/>
                                     <field name="facades"/>
                                     <field name="garage"/>
                                     <field name="garden"/>
                                     <field
                                         name="garden_area"
-                                        string="Garden Area (sqm)"
                                         invisible="not garden"
                                     />
                                     <field
                                         name="garden_orientation"
                                         invisible="not garden"
                                     />
-                                    <field name="total_area" string="Total Area (sqm)"/>
+                                    <field name="total_area"/>
                                 </group>
                             </group>
                         </page>

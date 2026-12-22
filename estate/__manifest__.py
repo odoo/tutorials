@@ -1,22 +1,20 @@
 {
-	'name': 'estate',
-    'depends': [
-        'base',
+    "name": "estate",
+    "depends": [
+        "base",
     ],
-    'data': [
-        'security/ir.access.csv',
-
-        'views/estate_property_views.xml',
-        'views/estate_property_type_views.xml',
-        'views/estate_property_tag_views.xml',
-        'views/estate_property_menu_views.xml',
-        'views/estate_property_list_views.xml',
-        'views/estate_property_type_list_views.xml',
-        'views/estate_property_offer_views.xml',
-        'views/estate_property_form_views.xml',
-        'views/estate_property_type_form_views.xml',
-        'views/estate_property_search_views.xml',
+    "data": [
+        "security/ir.access.csv",
+        "views/estate_property_views.xml",
+        "views/estate_property_type_views.xml",
+        "views/estate_property_tag_views.xml",
+        "views/estate_property_list_views.xml",
+        "views/estate_property_type_list_views.xml",
+        "views/estate_property_offer_views.xml",
+        "views/estate_property_form_views.xml",
+        "views/estate_property_type_form_views.xml",
+        "views/estate_property_search_views.xml",
+        "views/estate_property_menu_views.xml",
     ],
-	'installable': True,
-	'application': True,
+    "application": True,
 }

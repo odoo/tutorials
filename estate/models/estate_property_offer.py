@@ -40,9 +40,7 @@ class EstatePropertyOffer(models.Model):
             reference_date = (
                 fields.Date.to_date(offer.create_date) or fields.Date.today()
             )
-            offer.date_deadline = fields.Date.add(
-                reference_date, days=offer.validity
-            )
+            offer.date_deadline = fields.Date.add(reference_date, days=offer.validity)
 
     def _inverse_date_deadline(self):
         for offer in self:
@@ -62,9 +60,7 @@ class EstatePropertyOffer(models.Model):
                 )
             )
             if accepted_offers:
-                raise UserError(
-                    _("Only one offer can be accepted for a property.")
-                )
+                raise UserError(_("Only one offer can be accepted for a property."))
             offer.status = "accepted"
             offer.property_id.selling_price = offer.price
             offer.property_id.buyer_id = offer.partner_id

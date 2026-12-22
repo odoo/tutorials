@@ -20,7 +20,7 @@
                     </div>
                     <div class="oe_title">
                         <h1>
-                            <field name="name" placeholder="Property Name"/>
+                            <field name="name" placeholder="Property Type"/>
                         </h1>
                     </div>
                     <group>

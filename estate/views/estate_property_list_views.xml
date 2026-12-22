@@ -21,7 +21,6 @@
                 <field name="selling_price"/>
                 <field
                     name="date_availability"
-                    string="Availability From"
                     optional="hide"
                 />
                 <field name="state" invisible="1"/>
