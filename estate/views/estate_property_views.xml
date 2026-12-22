@@ -108,12 +108,12 @@
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <form string="Properties">
+                <header>
+                    <button name="action_sold" type="object" string="Sold" invisible="state in ['sold', 'canceled']"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ['sold', 'canceled']"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
                 <sheet>
-                    <header>
-                        <button name="action_sold" type="object" string="Sold" invisible="state in ['sold', 'canceled']"/>
-                        <button name="action_cancel" type="object" string="Cancel" invisible="state in ['sold', 'canceled']"/>
-                        <field name="state" widget="statusbar"/>
-                    </header>
                     <group>
                         <h1><field name="name"/></h1>
                     </group>

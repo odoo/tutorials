@@ -1,4 +1,4 @@
-from odoo import api, fields, models, _
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_utils
 from datetime import timedelta
@@ -13,10 +13,10 @@ class EstateProperty(models.Model):
     description = fields.Text()
     postcode = fields.Char()
     date_availability = fields.Date(
-        default=fields.Date.today() + timedelta(days=90), copy=False, string="Available From",
+        default=lambda x: fields.Date.today() + timedelta(days=90), copy=False, string="Available From",
     )
     expected_price = fields.Float(required=True)
-    selling_price = fields.Float(readonly=True, copy=False, compute="_compute_selling_price")
+    selling_price = fields.Float(readonly=True, copy=False, compute="_compute_selling_price", store=True)
     bedrooms = fields.Integer(default=2)
     living_area = fields.Integer(string="Living Area (sqm)")
     facades = fields.Integer()
@@ -37,7 +37,7 @@ class EstateProperty(models.Model):
         default="new",
     )
     property_type_id = fields.Many2one("estate.property.type", string="Property Types")
-    buyer_id = fields.Many2one("res.partner", string="Buyer", copy=False, compute="_compute_selling_price")
+    buyer_id = fields.Many2one("res.partner", string="Buyer", copy=False, compute="_compute_buyer_id")
     salesperson_id = fields.Many2one("res.users", string="Salesperson", default=lambda self: self.env.user)
     property_tag_ids = fields.Many2many("estate.property.tag", string="Property Tags")
     offer_ids = fields.One2many("estate.property.offer", "property_id")
@@ -47,11 +47,16 @@ class EstateProperty(models.Model):
     _check_expected_price = models.Constraint("CHECK (expected_price > 0)", "A property expected price must be strictly positive.")
     _check_selling_price = models.Constraint("CHECK (selling_price >= 0)", "A property selling price must be positive.")
 
-    @api.depends("offer_ids.status")
+    @api.depends("offer_ids.status", "offer_ids.price")
     def _compute_selling_price(self):
         for record in self:
             accepted_offers = record.offer_ids.filtered(lambda o: o.status == "accepted")
             record.selling_price = accepted_offers.mapped("price")[0] if accepted_offers else 0
+
+    @api.depends("offer_ids.status", "offer_ids.partner_id")
+    def _compute_buyer_id(self):
+        for record in self:
+            accepted_offers = record.offer_ids.filtered(lambda o: o.status == "accepted")
             record.buyer_id = accepted_offers.mapped("partner_id")[0] if accepted_offers else None
 
     @api.depends("living_area", "garden_area")
@@ -68,7 +73,7 @@ class EstateProperty(models.Model):
     def _check_offer_expected_price_constraint(self):
         for record in self:
             if record.selling_price > 0 and float_utils.float_compare(record.selling_price, 0.9 * record.expected_price, precision_digits=2) < 0:
-                raise UserError(_("The selling price must be at least 90% of the expected price."))
+                raise UserError(self.env._("The selling price must be at least 90% of the expected price."))
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -83,13 +88,13 @@ class EstateProperty(models.Model):
     def action_sold(self):
         for record in self:
             if record.state == "canceled":
-                raise UserError(_("Canceled properties cannot be sold."))
+                raise UserError(self.env._("Canceled properties cannot be sold."))
             record.state = "sold"
         return True
 
     def action_cancel(self):
         for record in self:
             if record.state == "sold":
-                raise UserError(_("Sold properties cannot be canceled."))
+                raise UserError(self.env._("Sold properties cannot be canceled."))
             record.state = "canceled"
         return True

@@ -1,4 +1,4 @@
-from odoo import api, fields, models, _
+from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_utils
 from datetime import timedelta
@@ -23,7 +23,7 @@ class EstatePropertyOffer(models.Model):
 
     _check_price = models.Constraint("CHECK (price > 0)", "An offer price must be strictly positive.")
 
-    @api.depends("validity")
+    @api.depends("validity", "create_date")
     def _compute_date_deadline(self):
         for record in self:
             record.date_deadline = timedelta(days=record.validity) + (record.create_date if record.create_date else fields.Date.today())
@@ -36,7 +36,7 @@ class EstatePropertyOffer(models.Model):
     def _check_price_constraint(self):
         for record in self:
             if record.status == "accepted" and float_utils.float_compare(record.price, 0.9 * record.property_id.expected_price, precision_digits=2) < 0:
-                raise UserError(_("The selling price must be at least 90% of the expected price."))
+                raise UserError(self.env._("The selling price must be at least 90% of the expected price."))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -58,7 +58,7 @@ class EstatePropertyOffer(models.Model):
         for record in self:
             for offer in record.property_id.offer_ids:
                 if offer.status == "accepted" and offer != record:
-                    raise UserError(_("There is already an accepted offer for this property."))
+                    raise UserError(self.env._("There is already an accepted offer for this property."))
             record.status = "accepted"
             record.property_id.state = "offer_accepted"
         return True

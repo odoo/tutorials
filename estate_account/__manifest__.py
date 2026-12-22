@@ -1,5 +1,5 @@
 {
-    'name': 'estate',
+    'name': 'estate account',
     'author': "Odoo",
     'depends': [
         'base',

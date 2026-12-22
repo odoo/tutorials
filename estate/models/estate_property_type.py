@@ -18,9 +18,3 @@ class EstatePropertyType(models.Model):
     def _compute_offer_count(self):
         for record in self:
             record.offer_count = len(record.offer_ids)
-
-    # def action_estate_property_type_offer(self):
-    #     view = 'estate_offer_view_form'
-    #     action = self.env['ir.actions.act_window']._for_xml_id(view)
-    #     action['view_mode'] = 'list,form'
-    #     return action
