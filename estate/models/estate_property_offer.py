@@ -26,7 +26,10 @@ class EstatePropertyOffer(models.Model):
     )
     partner_id = fields.Many2one("res.partner", required=True)
     property_id = fields.Many2one("estate.property", required=True)
-    property_type_id = fields.Many2one(related="property_id.property_type_id", store=True)
+    property_type_id = fields.Many2one(
+        related="property_id.property_type_id",
+        store=True,
+    )
 
     _check_price = models.Constraint(
         "CHECK(price >=0)",
@@ -56,17 +59,29 @@ class EstatePropertyOffer(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            estate_property = self.env['estate.property'].browse(vals['property_id'])
-            if estate_property.state == 'new':
-                estate_property.state = 'received'
+            estate_property = self.env["estate.property"].browse(vals["property_id"])
+            if estate_property.state == "new":
+                estate_property.state = "received"
+            if estate_property.state == "sold":
+                raise UserError(
+                    self.env._(
+                        "This property has already been sold. No more offers can be created.",
+                    ),
+                )
         return super().create(vals_list)
 
     def accept_offer(self):
         for record in self:
             if record.property_id.get_accepted_offer():
-                raise UserError(record.env._("A property can only have one accepted offer !"))
-            if record.property_id.state in ('accepted', 'sold', 'cancelled'):
-                raise UserError(record.env_("This property cannot accept any offer due to its state !"))
+                raise UserError(
+                    record.env._("A property can only have one accepted offer !"),
+                )
+            if record.property_id.state in ("accepted", "sold", "cancelled"):
+                raise UserError(
+                    record.env_(
+                        "This property cannot accept any offer due to its state !",
+                    ),
+                )
             record.property_id.state = "accepted"
             record.status = "accepted"
 

@@ -86,9 +86,18 @@ class EstateProperty(models.Model):
             offer = record.get_accepted_offer()
             if offer and record.state == "sold":
                 if not float_is_zero(record.selling_price, precision_digits=2):
-                    if float_compare(record.selling_price, record.expected_price * 0.9, precision_digits=2) < 0:
+                    if (
+                        float_compare(
+                            record.selling_price,
+                            record.expected_price * 0.9,
+                            precision_digits=2,
+                        )
+                        < 0
+                    ):
                         raise ValidationError(
-                            record.env._("The selling price cannot be under 90 percent of the expected price."),
+                            record.env._(
+                                "The selling price cannot be under 90 percent of the expected price.",
+                            ),
                         )
 
     @api.onchange("garden")
@@ -104,7 +113,9 @@ class EstateProperty(models.Model):
     def _unlink_if_state_new_or_cancelled(self):
         for record in self:
             if not record.state in ("new", "cancelled"):
-                raise UserError(record.env._("Can't delete a property that isn't New or Cancelled"))
+                raise UserError(
+                    record.env._("Can't delete a property that isn't New or Cancelled"),
+                )
 
     def cancel_sale(self):
         for record in self:
