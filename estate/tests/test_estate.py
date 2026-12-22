@@ -5,7 +5,7 @@ from odoo.tests import Form, TransactionCase
 class EstateTestCases(TransactionCase):
     @classmethod
     def setUpClass(cls):
-        super(EstateTestCases, cls).setUpClass()
+        super().setUpClass()
         cls.properties = cls.env["estate.property"].create(
             {"name": "test_property", "expected_price": 1}
         )
