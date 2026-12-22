@@ -8,11 +8,11 @@ class EstateProperty(models.Model):
     def action_sold(self):
         res = super().action_sold()
         for record in self:
-            if not record.buyer.id:
+            if not record.buyer_id.id:
                 raise UserError("You have to accept an offer from a buyer first !")
             self.env["account.move"].create(
                 {
-                    "partner_id": record.buyer.id,
+                    "partner_id": record.buyer_id.id,
                     "move_type": "out_invoice",
                     "invoice_line_ids": [
                         Command.create(

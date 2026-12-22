@@ -266,15 +266,15 @@
                             <field name="expected_price" />
                         </div>
 
-                        <div t-if="record.status.raw_value == 'offer_accepted'"> 
-                            <label class="o_form_label" for="selling_price"> Selling price:  </label>
-                            <field 
+                        <div t-if="record.status.raw_value == 'offer_accepted'">
+                            <label class="o_form_label" for="selling_price"> Selling price: </label>
+                            <field
                                 class="text-success" name="selling_price" />
                         </div>
                         <div t-if="record.status.raw_value == 'offer_received'">
-                            <label class="o_form_label" for="best_price"> Best price:  </label>
-                            <field 
-                            name="best_price" />
+                            <label class="o_form_label" for="best_price"> Best price: </label>
+                            <field
+                                name="best_price" />
                         </div>
                         <div>
                             <field name="tag_ids" widget="many2many_tags" />

@@ -165,10 +165,17 @@ class EstateProperty(models.Model):
 
     def action_sold(self):
         self.ensure_one()
-        for record in self:
-            if record.status == "cancelled":
-                raise UserError("Cancelled properties cannot be sold!")
-            record.status = "sold"
+        if self.status == "cancelled":
+            raise UserError("Cancelled properties cannot be sold!")
+
+        offers_status = self.offer_ids.mapped("status")
+        not_having_accepted = not any(
+            offer_status == "accepted" for offer_status in offers_status
+        )
+        if not_having_accepted:
+            raise UserError("You cannot sell a property not having an accepted offer!")
+
+        self.status = "sold"
 
         return {
             "effect": {

@@ -96,6 +96,8 @@ class EstatePropertyOffer(models.Model):
 
         for row in vals_list:
             prop = self.env["estate.property"].browse(row["property_id"])
+            if prop.status == "sold":
+                raise UserError("Property status is sold ! You cannot add an offer!")
             prop.status = "offer_received"
 
             for offer in prop.offer_ids:
