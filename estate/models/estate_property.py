@@ -88,6 +88,15 @@ class EstateProperty(models.Model):
 
     def action_estate_property_accept(self):
         for rec in self:
+            for offer in rec.offer_ids:
+                if offer.status == "acc":
+                    break
+            else:  # in case this loop is not breaked early, meaning no offer was accepted
+                raise exceptions.UserError(
+                    self.env._(
+                        "This property has no accepted offer and can't be accepted"
+                    )
+                )
             if rec.state != "canceled":
                 rec.state = "sold"
             else:

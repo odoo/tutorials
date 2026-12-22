@@ -6,7 +6,7 @@ from odoo import api, exceptions, fields, models
 class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _order = "price desc"
-    _description = "This model represent un offer over an estate.property model"
+    _description = "Property Offer"
 
     price = fields.Float()
     status = fields.Selection(
@@ -85,6 +85,11 @@ class EstatePropertyOffer(models.Model):
     def create(self, vals_list):
         for val in vals_list:
             prop = self.env["estate.property"].browse(val["property_id"])
+            if prop.state == "sold":
+                raise exceptions.UserError(
+                    self.env._("You can't create an offer for a sold property")
+                )
+
             if val.get("price", 0) < prop.best_price:
                 raise exceptions.UserError(
                     self.env._(
