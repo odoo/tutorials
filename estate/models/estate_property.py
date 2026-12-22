@@ -1,10 +1,9 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
     _name = "estate.property"
     _description = "Real Estate Property"
-    _order = "id asc"
     name = fields.Char(required=True)
     description = fields.Text()
     postcode = fields.Char()
@@ -55,8 +54,40 @@ class EstateProperty(models.Model):
     tag_ids = fields.Many2many(
         comodel_name="estate.property.tag",
         string="Tags",
+        relation="estate_property_tag_rel",
     )
     offer_ids = fields.One2many(
         comodel_name="estate.property.offer",
         inverse_name="property_id",
     )
+    total_area = fields.Integer(
+        compute="_compute_total",
+        store=True,
+    )
+
+    @api.depends("living_area", "garden_area")
+    def _compute_total(self):
+        for area in self:
+            area.total_area = area.living_area + area.garden_area
+
+    best_price = fields.Float(
+        compute="_compute_best_price",
+        string="Best Offer",
+    )
+
+    @api.depends("offer_ids.price")
+    def _compute_best_price(self):
+        for rec in self:
+            if rec.offer_ids:
+                rec.best_price = max(rec.offer_ids.mapped("price"))
+            else:
+                rec.best_price = 0
+
+    @api.onchange("garden")
+    def _onchange_garden(self):
+        if self.garden:
+            self.garden_area = 10
+            self.garden_orientation = "north"
+        else:
+            self.garden_area = 0
+            self.garden_orientation = False
