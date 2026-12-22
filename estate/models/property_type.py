@@ -21,6 +21,10 @@ class EstatePropertyType(models.Model):
         default=0, compute="_compute_count", string="Offer Count"
     )
 
+    _name_check = models.Constraint(
+        "UNIQUE(name)", "Another Property Tag already exist with the same name."
+    )
+
     @api.depends("offer_ids")
     def _compute_count(self):
         for rec in self:

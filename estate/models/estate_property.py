@@ -64,10 +64,6 @@ class EstateProperty(models.Model):
         "CHECK(selling_price >= 0)", "The Selling Price should be positive."
     )
 
-    _name_check = models.Constraint(
-        "UNIQUE(name)", "Another Property already exist with the same name."
-    )
-
     @api.onchange("garden")
     def _onchange_garden(self):
         if self.garden:
@@ -112,7 +108,7 @@ class EstateProperty(models.Model):
     def _check_selling_price(self):
         for rec in self:
             if (
-                float_is_zero(rec.selling_price, 5)
+                not float_is_zero(rec.selling_price, 5)
                 and float_compare(rec.selling_price, rec.expected_price * 0.9, 5) == -1
             ):
                 raise exceptions.ValidationError(
