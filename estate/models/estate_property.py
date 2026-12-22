@@ -76,8 +76,11 @@ class EstateProperty(models.Model):
         self.state = "canceled"
 
     def action_set_sold(self):
-        if "canceled" in self.mapped("state"):
-            raise UserError(self.env._("You cannot sell a canceled property."))
+        for record in self:
+            if record.state == "canceled":
+                raise UserError(self.env._("You cannot sell a canceled property."))
+            if not any(offer.status == "accepted" for offer in record.offer_ids):
+                raise UserError(self.env._("You cannot sell a property with no accepted offers."))
         self.state = "sold"
 
     _check_strictly_positive_expected_price = models.Constraint(

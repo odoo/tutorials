@@ -30,6 +30,12 @@ class EstatePropertyOffer(models.Model):
         for vals in vals_list:
             property = properties.get(vals.get("property_id"))
             if property:
+                if property.state == "sold":
+                    raise UserError(
+                        self.env._(
+                            "You cannot make an offer on a property that is sold.",
+                        ),
+                    )
                 if property.offer_ids:
                     max_offer = max(property.offer_ids.mapped("price"))
                     if vals.get("price", 0) < max_offer:

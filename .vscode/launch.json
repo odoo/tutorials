@@ -1,0 +1,19 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Odoo",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/../odoo/odoo-bin",
+            "args": [
+                "-d", "rd-demo",
+                "--addons-path=addons, ../enterprise/,../tutorials/",
+                "-u", "estate",
+                "--dev=all"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false
+        }
+    ]
+}
