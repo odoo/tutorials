@@ -75,13 +75,10 @@ class EstateProperty(models.Model):
         self.garden_area = 10 if self.garden else 0
         self.garden_orientation = "north" if self.garden else None
 
-    @api.onchange("offer_ids")
-    def _onchange_offer_ids(self):
-        for record in self:
-            if record.state == "new" and record.offer_ids:
-                record.state = "offer_received"
-            elif not record.offer_ids:
-                record.state = "new"
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new_or_canceled(self):
+        if any(property.state not in ["new", "canceled"] for property in self):
+            raise UserError(self.env._("Only new and canceled properties can be deleted."))
 
     def action_sold(self):
         for record in self:
