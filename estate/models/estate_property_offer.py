@@ -32,6 +32,9 @@ class EstatePropertyOffer(models.Model):
         for vals in vals_list:
             if vals.get('property_id'):
                 property = self.env['estate.property'].browse(vals['property_id'])
+                if property.state not in {'new', 'offer_received'}:
+                    err = 'Can\'t create offer on sold property.'
+                    raise UserError(err)
                 if (property.property_offer_ids and vals.get('price') <= max(offer.price for offer in property.property_offer_ids)):
                     err = 'Offer amount must be higher than the currently highest offer.'
                     raise UserError(err)
