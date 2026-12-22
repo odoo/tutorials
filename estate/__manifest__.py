@@ -1,5 +1,6 @@
 {
     "name": "estate",
+    "author": "luosv",
     "depends": [
         "base",
     ],
@@ -16,5 +17,6 @@
         "views/estate_property_search_views.xml",
         "views/estate_property_menu_views.xml",
     ],
+    "license": "AGPL-3",
     "application": True,
 }

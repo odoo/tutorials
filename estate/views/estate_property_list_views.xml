@@ -24,6 +24,7 @@
                     optional="hide"
                 />
                 <field name="state" invisible="1"/>
+                <!-- Required by the state-based row decorations. -->
             </list>
         </field>
     </record>

@@ -24,6 +24,7 @@
                 <field name="validity"/>
                 <field name="date_deadline"/>
                 <field name="status" invisible="1"/>
+                <!-- Required by the status-based row decorations. -->
             </list>
         </field>
     </record>
