@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="estate_property_action" model="ir.actions.act_window">
+        <field name="name">Estate action</field>
+        <field name="res_model">estate.property</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_available': 1}</field>
+    </record>
+
+    <record id="estate_property_list_view" model="ir.ui.view">
+      <field name="name">estate.property.list</field>
+      <field name="model">estate.property</field>
+      <field name="arch" type="xml">
+        <list string="Properties" editable="bottom" decoration-success="state in ['offer', 'accepted']" decoration-bf="state in ['accepted']" decoration-muted="state in ['sold']" open_form_view="1">
+          <field name="name"/>
+          <field name="postcode"/>
+          <field name="property_tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+          <field name="bedrooms"/>
+          <field name="living_area"/>
+          <field name="expected_price"/>
+          <field name="selling_price"/>
+          <field name="date_availability" string="Available From" optional="hide"/>
+        </list>
+      </field>
+    </record>
+
+    <record id="estate_properties_kanban_view" model="ir.ui.view">
+      <field name="name">estate.property.kanban</field>
+      <field name="model">estate.property</field>
+      <field name="arch" type="xml">
+        <kanban default_group_by="property_type_id" records_draggable="False">
+          <field name="state"/>
+          <templates>
+            <t t-name="card">
+              <h3>
+                <field name="name"/>
+              </h3>
+              <div>
+                <div>
+                  <span>
+                    Expected Price : 
+                    <field name="expected_price"/>
+                  </span>
+                </div>
+                <div t-if='record.state.raw_value == "offer"'>
+                  <span>
+                    Best Offer : 
+                    <field name="best_price"/>
+                  </span>
+                </div>
+                <div t-if='record.state.raw_value == "sold"'>
+                  <span>
+                    Sell Price : 
+                    <field name="selling_price"/>
+                  </span>
+                </div>
+                <field name="property_tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+              </div>
+            </t>
+          </templates>
+        </kanban>
+      </field>
+    </record>
+
+    <record id="estate_property_form_view" model="ir.ui.view">
+      <field name="name">estate.property.form</field>
+      <field name="model">estate.property</field>
+      <field name="arch" type="xml">
+        <form string="Property">
+          <header>
+            <button name="action_estate_property_accept" class="oe_highlight" type="object" string="Accept" invisible='state in ["sold", "canceled"]'/>
+            <button name="action_estate_property_cancel" type="object" string="Cancel" invisible='state in ["sold", "canceled"]'/>
+            <field name="state" widget="statusbar" statusbar_visible="new,offer,accepted,sold"/>
+          </header>
+          <sheet>
+            <h1>
+              <field name="name"/>
+            </h1>
+            <h3>
+              <field name="property_tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+            </h3>
+            <group>
+              <group string="General Infos">
+                <field name="property_type_id"/>
+                <field name="postcode"/>
+                <field name="date_availability" string="Available From"/>
+              </group>
+              <group string="Prices">
+                <field name="expected_price"/>
+                <field name="selling_price"/>
+                <field name="best_price" string="Best Offer"/>
+              </group>
+            </group>
+            <notebook>
+              <page string="Description">
+                <group>
+                <field name="description"/>
+                <field name="bedrooms"/>
+                <field name="living_area" string="Living Area (sqm)"/>
+                <field name="facades"/>
+                <field name="garage"/>
+                <field name="garden"/>
+                <field name="garden_area" string="Garden Area (sqm)" invisible="not garden"/>
+                <field name="garden_orientation" invisible="not garden"/>
+                <field name="total_area" string="Total Area (sqm)"/>
+                </group>
+              </page>
+              <page string="Other info">
+                <group>
+                  <field name="salesperson_id"/>
+                  <field name="buyer_id"/>
+                </group>
+              </page>
+              <page string="Offers">
+                <field name="offer_ids" readonly='state in ["accepted","sold","canceled"]'/>
+              </page>
+            </notebook>
+          </sheet>
+        </form>
+      </field>
+    </record>
+
+    <record id="estate_property_search_view" model="ir.ui.view">
+      <field name="name">estate.property.search</field>
+      <field name="model">estate.property</field>
+      <field name="arch" type="xml">
+        <search string="Properties">
+          <field name="name"/>
+          <field name="postcode"/>
+          <field name="expected_price"/>
+          <field name="bedrooms"/>
+          <field name="living_area" string="Living Area (sqm)" filter_domain="[('living_area', '>=', self)]"/>
+          <field name="facades"/>
+
+          <group>
+            <filter name="postcodes" string="Postcodes" context="{'group_by':'postcode'}"/>
+          </group>
+          <group>
+            <filter name="available" string="Available Properties" domain="['|', ('state', '=', 'new'), ('state','=','offer')]"/>
+          </group>
+        </search>
+      </field>
+    </record>
+</odoo>
