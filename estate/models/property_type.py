@@ -22,7 +22,7 @@ class EstatePropertyType(models.Model):
     )
 
     _name_check = models.Constraint(
-        "UNIQUE(name)", "Another Property Tag already exist with the same name."
+        "UNIQUE(name)", "Another Property Type already exist with the same name."
     )
 
     @api.depends("offer_ids")
