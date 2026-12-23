@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="estate_property_type_list_view" model="ir.ui.view">
+        <field name="name">estate.property.type.list</field>
+        <field name="model">estate.property.type</field>
+        
+        <field name="arch" type="xml"> 
+            <list string="Property Types">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Type"/>
+            </list>
+        </field>
+    </record>
+</odoo>
