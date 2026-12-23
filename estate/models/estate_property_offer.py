@@ -36,7 +36,7 @@ class EstatePropertyOffer(models.Model):
         "Offer price must be strictly positive",
     )
 
-    @api.depends("validity")
+    @api.depends("create_date", "validity")
     def _compute_date_deadline(self):
         for record in self:
             if not record.validity:
@@ -51,25 +51,10 @@ class EstatePropertyOffer(models.Model):
     def _inverse_date_deadline(self):
         for record in self:
             if not record.date_deadline:
-                record.validity = None
+                record.validity = 0
                 continue
             create_date = fields.Date.to_date(record.create_date) or fields.Date.today()
             record.validity = (record.date_deadline - create_date).days
-
-    def action_accept(self):
-        for record in self:
-            if record.property_id.state == "offer_accepted":
-                raise UserError(
-                    self.env._("This property already has an accepted offer.")
-                )
-            record.status = "accepted"
-            record.property_id.buyer_id = record.partner_id
-            record.property_id.selling_price = record.price
-            self.property_id.state = "offer_accepted"
-
-    def action_refuse(self):
-        for record in self:
-            record.status = "refused"
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -77,7 +62,7 @@ class EstatePropertyOffer(models.Model):
             property = self.env["estate.property"].browse(vals["property_id"])
             if (
                 float_compare(
-                    vals.get("price"),
+                    vals.get("price", 0.0),
                     max(property.offer_ids.mapped("price"), default=0.0),
                     precision_rounding=0.01,
                 )
@@ -90,3 +75,18 @@ class EstatePropertyOffer(models.Model):
                 )
             property.state = "offer_received"
         return super().create(vals_list)
+
+    def action_accept(self):
+        for record in self:
+            if record.property_id.state == "offer_accepted":
+                raise UserError(
+                    self.env._("This property already has an accepted offer.")
+                )
+            record.status = "accepted"
+            record.property_id.buyer_id = record.partner_id
+            record.property_id.selling_price = record.price
+            record.property_id.state = "offer_accepted"
+
+    def action_refuse(self):
+        for record in self:
+            record.status = "refused"

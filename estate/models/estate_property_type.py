@@ -23,12 +23,12 @@ class EstatePropertyType(models.Model):
         compute="_compute_offer_count",
     )
 
-    @api.depends("offer_ids")
-    def _compute_offer_count(self):
-        for record in self:
-            record.offer_count = len(record.offer_ids)
-
     _check_unique = models.Constraint(
         "UNIQUE(name)",
         "Property type name must be unique",
     )
+
+    @api.depends("offer_ids")
+    def _compute_offer_count(self):
+        for record in self:
+            record.offer_count = len(record.offer_ids)

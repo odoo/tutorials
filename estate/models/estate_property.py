@@ -73,6 +73,16 @@ class EstateProperty(models.Model):
         "Selling price must be positive",
     )
 
+    @api.depends("living_area", "garden_area")
+    def _compute_total_area(self):
+        for record in self:
+            record.total_area = record.living_area + record.garden_area
+
+    @api.depends("offer_ids.price")
+    def _compute_best_offer(self):
+        for record in self:
+            record.best_offer = max(record.offer_ids.mapped("price"), default=0.0)
+
     @api.constrains("selling_price", "expected_price")
     def _check_selling_price(self):
         for record in self:
@@ -87,19 +97,9 @@ class EstateProperty(models.Model):
             ):
                 raise ValidationError(
                     self.env._(
-                        "The selling price must be at least 90% of the expected price."
+                        "The selling price must be at least 90% of the expected price.",
                     ),
                 )
-
-    @api.depends("living_area", "garden_area")
-    def _compute_total_area(self):
-        for record in self:
-            record.total_area = record.living_area + record.garden_area
-
-    @api.depends("offer_ids.price")
-    def _compute_best_offer(self):
-        for record in self:
-            record.best_offer = max(record.offer_ids.mapped("price"), default=0.0)
 
     @api.onchange("garden")
     def _onchange_garden(self):
@@ -109,6 +109,14 @@ class EstateProperty(models.Model):
         else:
             self.garden_area = 0
             self.garden_orientation = None
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_if_new(self):
+        for record in self:
+            if record.state not in ("new", "canceled"):
+                raise UserError(
+                    self.env._("Only new or canceled properties can be deleted."),
+                )
 
     def action_sell(self):
         for record in self:
@@ -121,11 +129,3 @@ class EstateProperty(models.Model):
             if record.state == "sold":
                 raise UserError(self.env._("Sold properties cannot be canceled."))
             record.state = "canceled"
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_if_new(self):
-        for record in self:
-            if record.state not in ("new", "canceled"):
-                raise UserError(
-                    self.env._("Only new or canceled properties can be deleted.")
-                )
