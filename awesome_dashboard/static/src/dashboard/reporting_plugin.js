@@ -11,7 +11,7 @@ export class ReportingPlugin extends Plugin {
 
     setup() {
         this.loadStatistics();
-        const intervalId = setInterval(this.loadStatistics.bind(this), 1000 * 5);
+        const intervalId = setInterval(this.loadStatistics.bind(this), 1000 * 60 * 10);
         onWillDestroy(() => clearInterval(intervalId));
     }
 }
