@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="awesome_dashboard.AwesomeDashboard">
+        <t t-set="stats" t-value="this.reporting.stats"/>
+        <Layout display="{controlPanel: {buttons: true } }" className="'o_dashboard h-100'">
+            <t t-set-slot="control-panel-buttons">
+                <button class="btn btn-primary" t-on-click="this.openCustomerView">Customers</button>
+                <button class="btn btn-primary" t-on-click="this.openLeads">Leads</button>
+            </t>
+            <t t-set-slot="control-panel-additional-actions">
+                <button  t-on-click="this.openSettings" class="btn border-0 bg-transparent p-1">
+                    <i class="oi" data-icon="settings"></i>
+                </button>
+            </t>
+            <div style="display: flex; flex-wrap: wrap;" t-if="stats()">
+                    <t t-foreach="this.items()" t-as="item" t-if="!this.invisibleItems().includes(item.id)" t-key="item.id">
+                        <DashboardItem size="item.size || 1">
+                            <t t-set="itemProp" t-value="item.props ? item.props(stats()) : {'data': stats()}"/>
+                            <t t-component="item.Component" t-props="itemProp"/>
+                        </DashboardItem>
+                    </t>
+            </div>
+        </Layout>
+    </t>
+
+    <t t-name="awesome_dashboard.SettingsDialog">
+        <Dialog title="'Dashboard items configuration'">
+            Which cards do you wish to see?
+            <div class="d-flex flex-column">
+                <t t-foreach="this.items" t-as="item" t-key="item.id">
+                    <div class="d-flex gap-2">
+                        <input type="checkbox" class="form-check-input" t-att-id="item.id" t-model="item.visible"></input>
+                        <label t-att-for="item.id"><t t-out="item.description"/></label>
+                    </div>
+                </t>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="this.onDone">DONE</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
