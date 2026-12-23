@@ -1,0 +1,63 @@
+<odoo>
+    <record id="property_types_action" model="ir.actions.act_window">
+        <field name="name">Property types</field>
+        <field name="res_model">estate.property.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="estate_property_type_form" model="ir.ui.view">
+        <field name="name">estate.property_type.form</field>
+        <field name="model">estate.property.type</field>
+        <field name="arch" type="xml">
+            <form string="New property type">
+                <div name="button_box" class="oe_button_box">
+                    <button
+                        class="oe_stat_button"
+                        type="action"
+                        name="%(estate_property_offer_action)d"
+                        icon="book"
+                    >
+                        <div class="o_stat_info">
+                            <span class="o_stat_value">
+                                <field name="offer_count" />
+                            </span>
+                            <span class="o_stat_text">Offers </span>
+                        </div>
+                    </button>
+
+                </div>
+                <group>
+                    <field name="name" />
+                    <field name="property_ids">
+                        <list>
+                            <field name="name" />
+                            <field name="expected_price" />
+                            <field name="status" />
+                        </list>
+                    </field>
+                </group>
+            </form>
+
+        </field>
+
+    </record>
+    <record id="estate_property_type_list" model="ir.ui.view">
+        <field name="name">estate.property_type.list</field>
+        <field name="model">estate.property.type</field>
+        <field name="arch" type="xml">
+            <list string="Property types">
+                <field name="name" />
+                <field
+                    name="sequence"
+                    widget="handle"
+                />
+                <!-- <field 
+                        name="offer_count"
+                    /> -->
+            </list>
+
+        </field>
+
+    </record>
+
+</odoo>
