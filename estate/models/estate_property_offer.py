@@ -78,7 +78,7 @@ class EstatePropertyOffer(models.Model):
                 )
             if record.property_id.state in ("accepted", "sold", "cancelled"):
                 raise UserError(
-                    record.env_(
+                    record.env._(
                         "This property cannot accept any offer due to its state !",
                     ),
                 )

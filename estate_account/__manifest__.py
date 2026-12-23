@@ -1,5 +1,5 @@
 {
-    "name": "Real Estate",
+    "name": "Real Estate Accounting",
     "version": "0.1",
     "depends": ["base", "account", "estate"],
     "data": [],
