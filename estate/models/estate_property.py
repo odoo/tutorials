@@ -146,14 +146,8 @@ class EstateProperty(models.Model):
         if self.garden:
             self.garden_area = 10
             self.garden_orientation = "north"
-            return {
-                "warning": {
-                    "title": ("Warning"),
-                    "message": (
-                        "The garden area was set to 10 and orientation to north"
-                    ),
-                },
-            }
+            return True
+
         self.garden_area = None
         self.garden_orientation = None
         return None
