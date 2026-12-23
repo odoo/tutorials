@@ -1,5 +1,6 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare
 
 
 class EstatePropertyOffer(models.Model):
@@ -49,6 +50,37 @@ class EstatePropertyOffer(models.Model):
                     fields.Date.to_date(offer.create_date) or fields.Date.today()
                 )
                 offer.validity = (offer.date_deadline - reference_date).days
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        default_property_id = self.default_get(["property_id"]).get("property_id")
+        prices_by_property = {}
+        for vals in vals_list:
+            property_id = vals.get("property_id") or default_property_id
+            if property_id:
+                prices_by_property.setdefault(property_id, []).append(
+                    vals.get("price", 0.0),
+                )
+
+        property_model = self.env["estate.property"]
+        for property_id, new_prices in prices_by_property.items():
+            property_record = property_model.browse(property_id)
+            prices = property_record.offer_ids.mapped("price") + new_prices
+            highest_price = max(prices, default=0.0)
+            if any(
+                float_compare(price, highest_price, precision_digits=2) < 0
+                for price in new_prices
+            ):
+                raise ValidationError(
+                    _("An offer cannot be lower than an existing offer.")
+                )
+
+        offers = super().create(vals_list)
+        properties = offers.mapped("property_id").filtered(
+            lambda property_record: property_record.state == "new"
+        )
+        properties.write({"state": "offer_received"})
+        return offers
 
     def action_accept(self):
         for offer in self:

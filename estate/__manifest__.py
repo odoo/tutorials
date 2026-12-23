@@ -15,6 +15,7 @@
         "views/estate_property_form_views.xml",
         "views/estate_property_type_form_views.xml",
         "views/estate_property_search_views.xml",
+        "views/res_users_views.xml",
         "views/estate_property_menu_views.xml",
     ],
     "license": "AGPL-3",
