@@ -146,11 +146,9 @@ class EstateProperty(models.Model):
         if self.garden:
             self.garden_area = 10
             self.garden_orientation = "north"
-            return True
-
-        self.garden_area = None
-        self.garden_orientation = None
-        return None
+        else:
+            self.garden_area = None
+            self.garden_orientation = None
 
     @api.ondelete(at_uninstall=False)
     def _unlink_if_new_cancelled(self):
