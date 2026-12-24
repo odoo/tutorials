@@ -180,6 +180,14 @@ class EstateProperty(models.Model):
             self._subscribe_salesperson()
         return res
 
+    def action_archive(self):
+        for record in self:
+            if record.state == 'sold':
+                raise UserError(
+                    self.env._("Sold properties cannot be archived.")
+                )
+        return super().action_archive()
+
     def action_sold(self):
         self.ensure_one()
         if self.state == "cancelled":
