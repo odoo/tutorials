@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="estate_property_offer_action" model="ir.actions.act_window">
+        <field name="name">Property Offers</field>
+        <field name="res_model">estate.property.offer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="estate_property_offer_type_action" model="ir.actions.act_window">
+        <field name="name">Offers</field>
+        <field name="res_model">estate.property.offer</field>
+        <field name="domain">[('property_type_id', '=', active_id)]</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="estate_property_offer_refuse_offers" model="ir.actions.server">
+        <field name="name">Refuse Offer</field>
+        <field name="model_id" ref="model_estate_property_offer"/>
+        <field name="binding_model_id" ref="model_estate_property_offer" />
+        <field name="binding_view_types">form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_refused()</field>
+    </record>
+
+    <record id="estate_property_offer_view_list" model="ir.ui.view">
+        <field name="name">estate.property.offer.list</field>
+        <field name="model">estate.property.offer</field>
+        <field name="arch" type="xml">
+            <list string="Property Offer List">
+                <field name="property_id" />
+                <field name="property_type_id" />
+                <field name="price" />
+                <field name="partner_id" />
+                <field name="validity" />
+                <field name="date_deadline" />
+                <field name="status" />
+            </list>
+        </field>
+    </record>
+
+    <record id="estate_property_offer_search_view" model="ir.ui.view">
+        <field name="name">estate.property.offer.search</field>
+        <field name="model">estate.property.offer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="property_type_id" />
+                <searchpanel>
+                    <field name="status" />
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+</odoo>

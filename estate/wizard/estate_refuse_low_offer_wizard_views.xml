@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="estate_refuse_low_offer_action" model="ir.actions.act_window">
+        <field name="name">Refuse Low Offers</field>
+        <field name="res_model">estate.refuse.low.offer</field>
+        <field name="view_mode">form</field>
+        <field name="binding_model_id" ref="model_estate_property" />
+        <field name="binding_view_types">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_property_id': active_id}</field>
+    </record>
+
+    <record id="estate_refuse_low_offer_view_form" model="ir.ui.view">
+        <field name="name">estate.refuse.low.offer.view.form</field>
+        <field name="model">estate.refuse.low.offer</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="property_id" options="{'no_open': true}" />
+                        <field name="min_price" />
+                    </group>
+                </sheet>
+                <footer>
+                    <button 
+                        string="Refuse" 
+                        type="object" 
+                        name="action_refuse_low_offers" 
+                        class="btn-primary" />
+                    <button string="Cancel" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

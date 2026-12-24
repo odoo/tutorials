@@ -1,0 +1,223 @@
+<?xml version="1.0"?>
+<odoo>
+
+    <record id="estate_property_action" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">estate.property</field>
+        <field name="context">{'search_default_filter_available':'1'}</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+    <record id="estate_property_view_list" model="ir.ui.view">
+        <field name="name">estate.property.list</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <list 
+                string="Property List"
+                decoration-success="state in ('offer_received', 'offer_accepted')" 
+                decoration-muted="state == 'sold'"
+                decoration-bf="state == 'offer_accepted'">
+                <field name="name" />
+                <field name="property_type_id" />
+                <field name="postcode" />
+                <field name="bedrooms" />
+                <field name="living_area" />
+                <field name="expected_price" />
+                <field name="selling_price" />
+                <field name="date_availability" optional="hide" />
+                <field name="best_price" />
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field':'color'}" />
+            </list>
+        </field>
+    </record>
+
+    <record id="estate_property_view_form" model="ir.ui.view">
+        <field name="name">estate.property.form</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <form string="Property Form">
+                <header>
+                    <button 
+                        name="action_sold"
+                        type="object"
+                        string="Sold"
+                        title="Mark property as sold. Can't be canelled"
+                        class="btn-primary"
+                        invisible="state != 'offer_accepted'" />
+
+                    <button 
+                        name="action_cancelled"
+                        type="object"
+                        string="Cancel"
+                        title="Mark property as cancelled. Can't be sold"
+                        class="btn-secondary"
+                        invisible="state in ('sold', 'cancelled')" />
+
+                    <field 
+                        name="state" 
+                        widget="statusbar" 
+                        statusbar_visible="new,offer_received,offer_accepted,sold" />
+                </header>
+                <sheet>
+                    <div>
+                        <h1>
+                            <field name="name" placeholder="Property Name" />
+                        </h1>
+                        <field
+                            name="tag_ids"
+                            widget="many2many_tags"
+                            placeholder="Tags"
+                            options="{'color_field': 'color', 'tag_limit': 4, 'on_tag_click': 'edit_color'}" />
+                    </div>
+                    <group>
+                        <group>
+                            <field name="property_type_id" options="{'no_create': True, 'no_open': True}" />
+                            <field name="postcode" />
+                            <field name="date_availability" />
+                        </group>
+                        <group>
+                            <field name="expected_price" />
+                            <field name="best_price" invisible="not offer_ids"/>
+                            <field name="selling_price" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description">
+                            <group>
+                                <field name="description" />
+                                <field name="bedrooms" />
+                                <field name="living_area" />
+                                <field name="facades" />
+                                <field name="garage" />
+                                <field name="garden" />
+                                <field name="garden_area" invisible="not garden" />
+                                <field name="garden_orientation" invisible="not garden" />
+                                <field name="total_area" />
+                            </group>
+                        </page>
+                        <page string="Offers">
+                            <field name="offer_ids" readonly="state in ('offer_accepted', 'sold', 'cancelled')">
+                                <list 
+                                    editable="bottom" 
+                                    decoration-success="status == 'accepted'"
+                                    decoration-danger="status == 'refused'">
+                                    <field name="price" />
+                                    <field name="partner_id" />
+                                    <field name="validity" />
+                                    <field name="date_deadline" />
+                                    <button 
+                                        name="action_accepted"
+                                        title="Accept offer"
+                                        type="object"
+                                        icon="check"
+                                        invisible="status in ('accepted', 'refused')" />
+                                    <button 
+                                        name="action_refused"
+                                        title="Refuse offer"
+                                        type="object"
+                                        icon="close"
+                                        invisible="status in ('accepted', 'refused')" />
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Other Info">
+                            <group>
+                                <field name="salesperson_id" />
+                                <field name="buyer_id" />
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter />
+            </form>
+        </field>
+    </record>
+
+    <record id="estate_property_view_search" model="ir.ui.view">
+        <field name="name">estate.property.search</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <search string="Property Search">
+                <field name="name" />
+                <field name="postcode" />
+                <field name="expected_price" />
+                <field name="bedrooms" />
+                <field name="living_area" filter_domain="[('living_area', '&gt;=', self)]" />
+                <field name="facades" />
+                <field name="property_type_id" />
+                <filter name="filter_available"
+                    string="Available"
+                    domain="[('state', 'in', ('new', 'offer_received'))]" />
+                <separator />
+                <filter 
+                    name="filter_my_overdue"
+                    string="My Overdue Activity"
+                    domain="[('my_activity_date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]" />
+                <separator />
+                <filter 
+                    name="filter_all_overdue"
+                    string="All Overdue Activity"
+                    domain="[('activity_state', '=', 'overdue')]" />
+                <separator />
+                <filter name="filter_best_price_gt_1000" 
+                    string="Best Offer Greater Than 1000"
+                    domain="[('best_price', '&gt;', 1000)]" />
+                <group>
+                    <filter name="group_by_postcode"
+                        string="Postcode"
+                        context="{'group_by':'postcode'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="estate_property_view_kanban" model="ir.ui.view">
+        <field name="name">estate.property.kanban</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="property_type_id" quick_create="False" can_open="False">
+                <field name="state" />
+                <header>
+                    <button string="Demo"/>
+                </header>
+                <progressbar 
+                    field="state"
+                    colors='{"offer_received":"warning", "offer_accepted": "success", "cancelled": "danger"}'
+                    sum_field="expected_price" />
+                <templates>
+                    <t t-name="card">
+                        <div>
+                            <strong>
+                                <field name="name" />
+                            </strong>
+                        </div>
+                        <div>
+                            Expected Price:
+                            <field name="expected_price" />
+                        </div>
+                        <div t-if="record.state.raw_value == 'offer_received'">
+                            Best Price:
+                            <field name="best_price" />
+                        </div>
+                        <div t-if="record.state.raw_value == 'offer_accepted'">
+                            Selling Price:
+                            <field name="selling_price" />
+                        </div>
+                        <div>
+                            <field 
+                                name="tag_ids"
+                                widget="many2many_tags"
+                                options="{'color_field': 'color', 'on_tag_click': 'edit_color'}" />
+                        </div>
+                    </t>
+                    <t t-name="menu">
+                        <a t-if="widget.editable" class="dropdown-item" role="menuitem" type="open">Edit</a>
+                        <a t-if="state != 'sold'" class="dropdown-item" role="menuitem" type="archive">Archive</a>
+                        <a t-if="widget.deletable" class="dropdown-item text-danger" role="menuitem" type="delete">Delete</a>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+</odoo>
