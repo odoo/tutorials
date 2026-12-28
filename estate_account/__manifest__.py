@@ -5,6 +5,6 @@
     "description": "Manage real estate properties accounting",
     "author": "Guric",
     "license": "LGPL-3",
-    "depends": ["estate", "account",],
+    "depends": ["estate", "account"],
     "installable": True,
 }

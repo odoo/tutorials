@@ -3,11 +3,10 @@ from odoo.exceptions import UserError
 from odoo.tools.float_utils import float_compare
 
 
-
 class EstatePropertyOffer(models.Model):
     _name = "estate.property.offer"
     _description = "Real Estate Property Offer"
-    _order="price desc"
+    _order = "price desc"
 
     price = fields.Float(required=True)
 
@@ -40,7 +39,7 @@ class EstatePropertyOffer(models.Model):
             offer.property_id.selling_price = offer.price
             offer.property_id.buyer_id = offer.partner_id
             other_offers = offer.property_id.offer_ids - offer
-            other_offers.write({"status":"refused"})
+            other_offers.write({"status": "refused"})
         return True
 
     def action_refuse(self):
@@ -56,7 +55,7 @@ class EstatePropertyOffer(models.Model):
         for estate_property in estate_properties:
             if estate_property.state in ["offer_accepted", "sold", "cancelled"]:
                 raise UserError(self.env._(
-                    "You cannot create an offer for a property that is already accepted, sold or cancelled."
+                    "You cannot create an offer for a property that is already accepted, sold or cancelled.",
                 ))
 
         best_prices = {prop.id: prop.best_price for prop in estate_properties}
