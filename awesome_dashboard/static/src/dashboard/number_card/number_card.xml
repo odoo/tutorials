@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="awesome_dashboard.NumberCard">
+        <div class="d-flex flex-column align-items-center">
+            <span class="h4 fw-bold"><t t-out="props.title"/></span>
+            <span class="fs-2 fw-bold text-success"><t t-out="props.value"/></span>
+        </div>
+    </t>
+</templates>
