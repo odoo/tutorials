@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="awesome_owl.todolist">
+       <div class="d-flex flex-column">
+           <input type="text" t-ref="todoInput" class="form-control mb-2" placeholder="enter the new task"
+                  t-on-keyup="addTodo"/>
+           <t t-foreach="todos" t-as="i" t-key="i.id">
+                <TodoItem todo="i" toggleState.bind="toggleTodo" removeTodo.bind="removeTodo"/>
+           </t>
+       </div>
+    </t>
+</templates>

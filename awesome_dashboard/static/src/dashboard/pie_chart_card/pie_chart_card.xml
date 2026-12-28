@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="awesome_dashboard.PieChartCard">
+       <div class="d-flex flex-column align-items-center w-100">
+           <span class="h4 fw-bold"><t t-out="props.label"/></span>
+           <PieChart data="props.values" label="props.label" onPieClick="(size) => this.onPieClick(size)"/>
+       </div>
+    </t>
+</templates>

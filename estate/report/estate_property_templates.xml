@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_property_offers_sub">
+        <div class="mb-4">
+            <h3>
+                <span t-field="property.name"/>
+            </h3>
+            <div>
+                <strong>Salesperson:</strong>
+                <span t-field="property.salesperson_id"/>
+            </div>
+            <div>
+                <strong>Expected Price:</strong>
+                <span t-field="property.expected_price"/>
+            </div>
+            <div>
+                <strong>Status:</strong>
+                <span t-field="property.state"/>
+            </div>
+
+            <t t-set="offers" t-value="property.mapped('offer_ids')"/>
+            <t t-if="offers">
+                <table class="table table-sm mt-2">
+                    <thead>
+                        <tr>
+                            <th>Price</th>
+                            <th>Partner</th>
+                            <th>Validity (days)</th>
+                            <th>Deadline</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="offers" t-as="offer">
+                            <td>
+                                <span t-field="offer.price"/>
+                            </td>
+                            <td>
+                                <span t-field="offer.partner_id"/>
+                            </td>
+                            <td>
+                                <span t-field="offer.validity"/>
+                            </td>
+                            <td>
+                                <span t-field="offer.date_deadline"/>
+                            </td>
+                            <td>
+                                <span t-field="offer.status"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </t>
+            <p t-else="" class="text-muted mt-2">
+                No offers have been made yet!
+            </p>
+        </div>
+    </template>
+
+    <template id="report_property_offers">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="property">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="estate.report_property_offers_sub"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_salesman_properties">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="salesman">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>
+                            Salesperson:
+                            <span t-field="salesman.name"/>
+                        </h2>
+                        <hr/>
+                        <t t-if="salesman.property_ids">
+                            <t t-foreach="salesman.property_ids" t-as="property">
+                                <t t-call="estate.report_property_offers_sub"/>
+                            </t>
+                        </t>
+                        <p t-else="" class="text-muted">
+                            No active properties assigned to this salesperson.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

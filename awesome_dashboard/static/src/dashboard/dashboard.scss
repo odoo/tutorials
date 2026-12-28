@@ -1,0 +1,15 @@
+.o_dashboard {
+    background-color: #8F8F8F;
+       .card {
+            max-width: 100%;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .o_dashboard {
+            .card {
+                width: 100% !important;
+             margin: 0 !important;
+        }
+    }
+}
