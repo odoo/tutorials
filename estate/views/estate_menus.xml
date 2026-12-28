@@ -4,24 +4,24 @@
     <menuitem id="estate_menu_root" name="Real Estate" web_icon="estate,static/description/icon.png">
         <menuitem id="estate_menu_advertisements" name="Advertisements">
             <menuitem
-                id="estate_menu_advertisements_properties"
+                id="estate_property_menu"
                 name="Properties"
                 action="estate_property_action" />
         </menuitem>
 
         <menuitem id="estate_menu_settings" name="Settings">
             <menuitem
-                id="estate_menu_settings_property_type"
+                id="estate_property_type_menu"
                 name="Property Types"
                 action="estate_property_type_action" />
 
             <menuitem
-                id="estate_menu_settings_property_tag"
+                id="estate_property_tag_menu"
                 name="Property Tags"
                 action="estate_property_tag_action" />
 
             <menuitem 
-                id="estate_menu_settings_property_offer"
+                id="estate_property_offer_menu"
                 name="Property Offers"
                 action="estate_property_offer_action" />
         </menuitem>

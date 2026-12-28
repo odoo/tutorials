@@ -1,5 +1,6 @@
 import logging
 from operator import eq, ge, gt, le, lt, ne
+from random import randint
 
 from markupsafe import Markup
 
@@ -17,6 +18,9 @@ class EstateProperty(models.Model):
     _order = "id desc"
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
+    def _get_default_color(self):
+        return randint(1, 11)
+
     name = fields.Char(required=True, string="Title")
     description = fields.Text()
     postcode = fields.Char()
@@ -25,8 +29,20 @@ class EstateProperty(models.Model):
         default=fields.Date.today,
         string="Available From"
     )
-    expected_price = fields.Float(required=True, tracking=True)
-    selling_price = fields.Float(readonly=True, copy=False, tracking=True)
+    currency_id = fields.Many2one(
+        comodel_name="res.currency",
+        default=lambda self: self.env.company.currency_id,
+        required=True
+    )
+    expected_price = fields.Monetary(
+        required=True,
+        tracking=True
+    )
+    selling_price = fields.Monetary(
+        readonly=True,
+        copy=False,
+        tracking=True
+    )
     bedrooms = fields.Integer(default=2)
     living_area = fields.Integer(string="Living Area (sqm)")
     facades = fields.Integer()
@@ -55,6 +71,7 @@ class EstateProperty(models.Model):
         tracking=True,
         string="Status"
     )
+    color = fields.Integer(default=_get_default_color)
     property_type_id = fields.Many2one(
         comodel_name="estate.property.type"
     )
@@ -83,7 +100,7 @@ class EstateProperty(models.Model):
         compute="_compute_total_area",
         string="Total Area (sqm)"
     )
-    best_price = fields.Float(
+    best_price = fields.Monetary(
         compute="_compute_best_price",
         string="Best Offer",
         search="_search_best_price"

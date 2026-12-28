@@ -10,7 +10,12 @@ class EstatePropertyOffer(models.Model):
     _rec_name = 'property_id'
     _order = "price desc"
 
-    price = fields.Float()
+    currency_id = fields.Many2one(
+        related="property_id.currency_id"
+    )
+    price = fields.Monetary(
+        required=True
+    )
     status = fields.Selection(
         copy=False,
         selection=[

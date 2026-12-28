@@ -18,6 +18,6 @@
         'views/estate_property_type_views.xml',
         'views/estate_property_tag_views.xml',
         'views/estate_menus.xml',
-        'wizard/estate_refuse_low_offer_wizard_views.xml'
+        'wizard/estate_property_refuse_low_offer_views.xml'
     ]
 }
