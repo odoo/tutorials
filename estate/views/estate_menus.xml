@@ -24,6 +24,11 @@
                 id="estate_property_offer_menu"
                 name="Property Offers"
                 action="estate_property_offer_action" />
+
+            <menuitem 
+                id="estate_property_maintenance_menu"
+                name="Maintenance Requests"
+                action="estate_property_maintenance_action" />
         </menuitem>
     </menuitem>
 

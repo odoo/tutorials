@@ -105,6 +105,17 @@ class EstateProperty(models.Model):
         string="Best Offer",
         search="_search_best_price"
     )
+    maintenance_ids = fields.One2many(
+        comodel_name="estate.property.maintenance",
+        inverse_name="property_id"
+    )
+    total_maintenance_cost = fields.Float(
+        compute="_compute_total_maintenance_cost"
+    )
+    active_maintenance_request_count = fields.Integer(
+        string="Maintenance Count",
+        compute="_compute_active_maintenance_request_count"
+    )
 
     _check_expected_price = models.Constraint(
         "CHECK(expected_price > 0)",
@@ -144,6 +155,20 @@ class EstateProperty(models.Model):
             )
         )
         return [('id', 'in', props.ids)]
+
+    @api.depends("maintenance_ids.state", "maintenance_ids.actual_cost")
+    def _compute_total_maintenance_cost(self):
+        for record in self:
+            record.total_maintenance_cost = sum(
+                req.actual_cost for req in record.maintenance_ids if req.state == 'done'
+            )
+
+    @api.depends("maintenance_ids.state")
+    def _compute_active_maintenance_request_count(self):
+        for record in self:
+            record.active_maintenance_request_count = len(
+                record.maintenance_ids.filtered(lambda req: req.state in ('new', 'in_progress'))
+            )
 
     @api.onchange("garden")
     def _onchange_garden(self):

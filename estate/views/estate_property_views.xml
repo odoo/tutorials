@@ -61,6 +61,21 @@
                         statusbar_visible="new,offer_received,offer_accepted,sold" />
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button 
+                            type="action" 
+                            name="%(estate.estate_property_maintenance_action)d"
+                            class="oe_stat_button" 
+                            icon="edit_square"
+                            context="{'search_default_property_id': id, 
+                                'search_default_filter_open_requests': 1,
+                                'default_property_id': id}" >
+                            <field 
+                                name="active_maintenance_request_count"
+                                widget="statinfo" 
+                                string="Active Requests" />
+                        </button>
+                    </div>
                     <field name="currency_id" invisible="1"/>
                      <!-- Needed to show the currency symbol -->
                     <div>
@@ -78,6 +93,7 @@
                             <field name="property_type_id" options="{'no_create': True, 'no_open': True}" />
                             <field name="postcode" />
                             <field name="date_availability" />
+                            <field name="total_maintenance_cost" />
                         </group>
                         <group>
                             <field name="expected_price" />
@@ -123,6 +139,9 @@
                                         invisible="status in ('accepted', 'refused')" />
                                 </list>
                             </field>
+                        </page>
+                        <page string="Maintenance">
+                            <field name="maintenance_ids" readonly="1"/>
                         </page>
                         <page string="Other Info">
                             <group>
