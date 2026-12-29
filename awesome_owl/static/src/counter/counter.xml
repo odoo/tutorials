@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<templates xml:space="preserve">
+    <t t-name='awesome_owl.Counter'>
+        <div class="col-12 col-sm-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <p class="text-muted mb-3">
+                        Counter value
+                        <span class="d-block fs-2 fw-bold text-primary" t-esc="state.counter"/>
+                    </p>
+                    <button class="btn btn-primary w-100" t-on-click="increment">Increment Counter</button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
