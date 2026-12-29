@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <div t-name="awesome_owl.todolist" class="border p-3 mt-3">
+        <h3 class="text-center mb-3">Todo List</h3>
+        <input type="text" placeholder="Add Todo description" class="form-control mb-3" t-on-keyup="addTodo" t-ref="todoInput" />
+        <ol class="list-group list-group-numbered">
+            <div t-foreach="todos" t-as="todoitem" t-key="todoitem.id" class="list-group-item d-flex align-items-center gap-2 py-2">
+                <input type="checkbox" t-on-change="() => this.toggleTodoitemState(todoitem.id)" class="form-check-input mt-0" t-att-checked="todoitem.isdone"/>
+                <div class="flex-grow-1">
+                    <TodoItem id="todoitem.id" description="todoitem.description" isdone="todoitem.isdone" />
+                </div>
+                <span class="fa fa-remove text-danger ms-2" style="cursor:pointer;" t-on-click="() => this.deleteTodoitem(todoitem.id)"/>
+            </div>
+        </ol>
+    </div>
+
+</templates>

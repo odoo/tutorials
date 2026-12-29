@@ -1,0 +1,16 @@
+.o_dashboard {
+    background-color:#64748B;
+}
+@media (max-width: 767.98px) {
+    .o_content.o_dashboard {
+        overflow-y: auto !important;
+    }
+
+    .o_dashboard_items > .card {
+        width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        margin-bottom: 10px !important;
+    }
+}

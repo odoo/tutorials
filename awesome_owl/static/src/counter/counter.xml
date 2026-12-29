@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <div t-name="awesome_owl.counter" class="d-flex m-2">
+        <div class="d-flex flex-col p-2 border align-items-center">
+            <p class="p-2">Counter: <span class="fw-bold text-info" t-esc="state.value"/>
+            </p>
+            <button class="btn text-bg-primary border-primary m-1" t-on-click="increment">Increment</button>
+        </div>
+    </div>
+
+</templates>
