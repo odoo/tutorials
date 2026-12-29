@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="awesome_owl.Card">
+        <div class="col-12 col-sm-6">
+            <button class="btn text-bg-primary" t-on-click="toggleCardDisplay"><t t-esc="state.display ? 'Show Card':'Hide Card'"/></button>
+            <t t-if="!state.display">
+                <div class="card h-200 shadow-sm border-start border-4 border-primary border-top-0 border-end-0 border-bottom-0">
+                    <div class="card-body">
+                        <h2 class="card-title h4 fw-bold"><t t-out="props.title"/></h2>
+                        <t t-slot="default"/>
+                    </div>
+                </div>
+            </t>            
+        </div>
+    </t>
+</templates>

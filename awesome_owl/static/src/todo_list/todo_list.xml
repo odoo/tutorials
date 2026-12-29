@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="awesome_owl.TodoList">
+        <section class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Todo list</h2>
+                <div class="input-group">
+                    <input type="text" class="form-control" t-ref="todoInput"
+                           placeholder="What needs doing?" aria-label="New todo" name="todoinput"/>
+                    <button class="btn text-btn-primary" t-on-click="addTodo">Add Todo</button>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                <t t-foreach="todos" t-as="todo" t-key="todo.id">
+                    <TodoItem todo="todo" toggleState.bind="toggleState" removeTodo.bind="removeTodo"/>
+                </t>
+            </ul>
+        </section>
+    </t>
+</templates>

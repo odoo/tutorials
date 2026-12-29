@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data noupdate="1">
+        <record id="property_luxury_villa" model="estate.property">
+            <field name="name">Luxury Villa in Ahmedabad</field>
+            <field name="description">
+                Beautiful luxury villa with swimming pool and garden.
+            </field>
+            <field name="postal_code">380015</field>
+            <field name="bedrooms">5</field>
+            <field name="living_area">350</field>
+            <field name="facades">4</field>
+            <field name="garden_area">200</field>
+            <field name="garden">True</field>
+            <field name="garage">True</field>
+            <field name="garden_orientation">south</field>
+            <field name="expected_price">85</field>
+            <field name="property_type_id" ref="type_residential" />
+            <field name="salesperson_id" ref="base.user_admin" />
+            <field name="state">new</field>
+            <field name="date_availability">2027-03-01</field>
+            <field name="tag_ids"
+                eval="[(6, 0, [
+                ref('tag_luxury'),
+                ref('tag_modern')
+            ])]" />
+        </record>
+
+        <record id="property_modern_apartment" model="estate.property">
+            <field name="name">Modern Apartment in Surat</field>
+            <field name="description">
+                Modern 3 BHK apartment with excellent city connectivity.
+            </field>
+            <field name="postal_code">395007</field>
+            <field name="bedrooms">3</field>
+            <field name="living_area">180</field>
+            <field name="facades">2</field>
+            <field name="garden_area">0</field>
+            <field name="garden">False</field>
+            <field name="garage">True</field>
+            <field name="expected_price">25</field>
+            <field name="property_type_id" ref="type_apartment" />
+            <field name="salesperson_id" ref="base.user_admin" />
+            <field name="state">offer_received</field>
+            <field name="date_availability">2027-02-01</field>
+            <field name="tag_ids"
+                eval="[(6, 0, [
+                ref('tag_modern'),
+                ref('tag_investment')
+            ])]" />
+        </record>
+
+        <record id="property_family_house" model="estate.property">
+            <field name="name">Family House in Vadodara</field>
+            <field name="description">
+                Spacious family house with garden and parking.
+            </field>
+            <field name="postal_code">390007</field>
+            <field name="bedrooms">4</field>
+            <field name="living_area">250</field>
+            <field name="facades">3</field>
+            <field name="garden_area">100</field>
+            <field name="garden">True</field>
+            <field name="garage">True</field>
+            <field name="garden_orientation">east</field>
+            <field name="expected_price">45</field>
+            <field name="selling_price">45</field>
+            <field name="property_type_id" ref="type_residential" />
+            <field name="buyer_id" ref="base.partner_admin" />
+            <field name="salesperson_id" ref="base.user_admin" />
+            <field name="state">offer_accepted</field>
+            <field name="date_availability">2027-04-01</field>
+            <field name="tag_ids"
+                eval="[(6, 0, [
+                ref('tag_family'),
+                ref('tag_modern')
+            ])]" />
+        </record>
+
+        <record id="property_premium_penthouse" model="estate.property">
+            <field name="name">Premium Penthouse in Ahmedabad</field>
+            <field name="description">
+                Premium penthouse with rooftop terrace and city views.
+            </field>
+            <field name="postal_code">380009</field>
+            <field name="bedrooms">4</field>
+            <field name="living_area">400</field>
+            <field name="facades">3</field>
+            <field name="garden_area">80</field>
+            <field name="garden">True</field>
+            <field name="garage">True</field>
+            <field name="garden_orientation">north</field>
+            <field name="expected_price">60</field>
+            <field name="selling_price">60</field>
+            <field name="property_type_id" ref="type_apartment" />
+            <field name="buyer_id" ref="base.partner_admin" />
+            <field name="salesperson_id" ref="base.user_admin" />
+            <field name="state">sold</field>
+            <field name="date_availability">2026-12-01</field>
+            <field name="tag_ids"
+                eval="[(6, 0, [
+                ref('tag_luxury'),
+                ref('tag_investment')
+            ])]" />
+        </record>
+
+        <record id="property_country_farmhouse" model="estate.property">
+            <field name="name">Country Farmhouse in Anand</field>
+            <field name="description">
+                Farmhouse surrounded by greenery and agricultural land.
+            </field>
+            <field name="postal_code">388001</field>
+            <field name="bedrooms">3</field>
+            <field name="living_area">150</field>
+            <field name="facades">4</field>
+            <field name="garden_area">500</field>
+            <field name="garden">True</field>
+            <field name="garage">True</field>
+            <field name="garden_orientation">west</field>
+            <field name="expected_price">35</field>
+            <field name="selling_price">0</field>
+            <field name="property_type_id" ref="type_land" />
+            <field name="salesperson_id" ref="base.user_admin" />
+            <field name="state">cancelled</field>
+            <field name="date_availability">2027-05-01</field>
+            <field name="tag_ids" eval="[(6, 0, [
+                ref('tag_family')
+            ])]" />
+        </record>
+
+        <record id="property_commercial_building" model="estate.property">
+            <field name="name">Commercial Building in Rajkot</field>
+            <field name="description">
+                Commercial building suitable for offices and retail shops.
+            </field>
+            <field name="postal_code">360001</field>
+            <field name="bedrooms">3</field>
+            <field name="living_area">600</field>
+            <field name="facades">4</field>
+            <field name="garden_area">0</field>
+            <field name="garden">False</field>
+            <field name="garage">True</field>
+            <field name="garden_orientation">west</field>
+            <field name="expected_price">10</field>
+            <field name="selling_price">0</field>
+            <field name="property_type_id" ref="type_commercial" />
+            <field name="salesperson_id" ref="base.user_admin" />
+            <field name="state">offer_received</field>
+            <field name="date_availability">2027-06-01</field>
+            <field name="tag_ids"
+                eval="[(6, 0, [
+                ref('tag_commercial'),
+                ref('tag_investment')
+            ])]" />
+        </record>
+    </data>
+</odoo>

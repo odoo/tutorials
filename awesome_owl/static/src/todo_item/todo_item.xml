@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="awesome_owl.TodoItem">
+        <li class="list-group-item d-flex align-items-center gap-3 py-3" >
+            <input type="checkbox" t-att-checked="props.todo.isCompleted" t-on-change="()=> props.toggleState(props.todo.id)"/>
+            <span class="badge rounded-pill text-bg-light" t-esc="props.todo.id"/>
+            <span class="text-break"
+                  t-attf-class="{{props.todo.isCompleted ? 'text-decoration-line-through': 'text-muted'}}"
+                  t-esc="props.todo.description"/>
+            <spam class="fa fa-remove" t-on-click="() => props.removeTodo(props.todo.id)"></spam>
+        </li>
+    </t>
+</templates>

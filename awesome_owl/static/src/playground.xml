@@ -1,10 +1,36 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
-
+    
     <t t-name="awesome_owl.playground">
-        <div class="p-3">
-            hello world
-        </div>
+        <main class="container py-4 py-md-5">
+            <div class="row justify-content-center">
+                <div class="col-12 col-lg-10 col-xl-8">
+                    <h1 class="h2 fw-bold mb-4">OWL Playground</h1>
+                    <section class="mb-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h2 class="h5 mb-0">Counters</h2>
+                            <span class="badge rounded-pill text-bg-primary px-3 py-2">
+                                Total sum: <t t-esc="state.sum"/>
+                            </span>
+                        </div>
+                        <div class="row g-3">
+                            <Counter onChange.bind="increment"/>
+                            <Counter onChange.bind="increment"/>
+                        </div>
+                    </section>
+                    <section class="mb-4">
+                        <h2 class="h5 mb-3">Properties</h2>
+                        <div class="row g-3">
+                            <Card title="'Counter Component'">
+                                <Counter/>
+                            </Card>
+                            <Card title="'No no no ...'"/>
+                        </div>
+                    </section>
+                    <TodoList/>
+                </div>
+            </div>
+        </main>
     </t>
 
 </templates>
