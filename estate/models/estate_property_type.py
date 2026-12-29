@@ -5,3 +5,8 @@ class EstatePropertyType(models.Model):
     _name = "estate.property.type"
     _description = "Estate Property Type"
     name = fields.Char(required=True)
+
+    _type_name_unique = models.Constraint(
+        'UNIQUE(name)',
+        'Property type already exists.'
+    )

@@ -1,5 +1,6 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare, float_is_zero
 
 
 class EstateProperty(models.Model):
@@ -62,12 +63,12 @@ class EstateProperty(models.Model):
         inverse_name="property_id",
     )
     total_area = fields.Integer(
-        compute="_compute_total",
+        compute="_compute_total_area",
         store=True,
     )
 
     @api.depends("living_area", "garden_area")
-    def _compute_total(self):
+    def _compute_total_area(self):
         for area in self:
             area.total_area = area.living_area + area.garden_area
 
@@ -104,7 +105,29 @@ class EstateProperty(models.Model):
     def action_cancel(self):
         for record in self:
             if record.state == "sold":
-                raise UserError("Sold Property cannot be canceled")
+                raise UserError("Sold Property cannot be cancelled")
             else:
                 record.state = "cancelled"
         return True
+
+    _check_expected_price = models.Constraint(
+        "CHECK(expected_price > 0)",
+        "Expected price must be positive.",
+    )
+
+    _check_selling_price = models.Constraint(
+        "CHECK(selling_price >= 0)",
+        "Selling price must be positive.",
+    )
+
+    @api.constrains("selling_price", "expected_price")
+    def _check_selling_price_again(self):
+        for record in self:
+            value = float_compare(
+                record.selling_price, record.expected_price * 0.9, precision_digits=2
+            )
+            is_zero = float_is_zero(record.selling_price, precision_digits=2)
+            if not is_zero and value == -1:
+                raise ValidationError(
+                    "Selling price cannot be less than 90% of expected price."
+                )
