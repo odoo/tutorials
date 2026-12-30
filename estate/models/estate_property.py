@@ -1,3 +1,4 @@
+from markupsafe import Markup
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_compare, float_is_zero
@@ -11,8 +12,8 @@ class EstateProperty(models.Model):
 
     name = fields.Char(required=True)
     description = fields.Text()
-    expected_price = fields.Float(required=True)
-    selling_price = fields.Float(readonly=True, copy=False)
+    expected_price = fields.Float(required=True, tracking=True)
+    selling_price = fields.Float(readonly=True, copy=False, tracking=True)
     living_area = fields.Integer(string="Living Area(sqm)")
     postcode = fields.Char()
     facades = fields.Integer()
@@ -42,13 +43,14 @@ class EstateProperty(models.Model):
             ('sold', "Sold"),
             ('canceled', "Canceled"),
         ],
+        tracking=True,
         default='new',
         required=True,
         copy=False,
     )
     property_tag_ids = fields.Many2many(comodel_name="estate.property.tag")
     property_type_id = fields.Many2one(comodel_name="estate.property.type")
-    buyer_id = fields.Many2one(comodel_name="res.partner", copy=False)
+    buyer_id = fields.Many2one(comodel_name="res.partner", copy=False, tracking=True)
     salesperson_id = fields.Many2one(
         comodel_name="res.users",
         string="Salesperson",
@@ -88,6 +90,40 @@ class EstateProperty(models.Model):
             property.best_price = max(
                 property.offer_ids.mapped('price'), default=0)
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        properties = super().create(vals_list)
+        for prop in properties:
+            buyer_name = prop.buyer_id.name or "Not assigned"
+            seller_name = prop.salesperson_id.name or "Not assigned"
+
+            message = Markup(
+                f"Property <b>{prop.name}</b> has been created. <br/>"
+                f"<b>Buyer:</b> {buyer_name}"
+                f"<b> Seller:<b> {seller_name}"
+            )
+            prop.message_post(
+                body=message,
+                message_type='notification',
+                subtype_xmlid='mail.mt_note'
+            )
+            return properties
+
+    def write(self, vals):
+        res = super().write(vals)
+        if vals.get('buyer_id'):
+            for property in self:
+                if property.buyer_id:
+                    message = Markup(
+                        f"<b>Buyer Assigned: </b> {property.buyer_id.name}"
+                    )
+                    property.message_post(
+                        body=message,
+                        message_type='notification',
+                        subtype_xmlid='mail.mt_note'
+                    )
+        return res
+
     @api.ondelete(at_uninstall=False)
     def unlink_property(self):
         for property in self:
@@ -113,6 +149,15 @@ class EstateProperty(models.Model):
                 raise UserError(
                     "A property cannot be sold unless an offer has been accepted.")
             record.state = 'sold'
+
+        return {
+            'effect': {
+                'fadeout': 'slow',
+                'message': 'Congratulations, you just sold this property!.',
+                'type': 'rainbow_man'
+
+            }
+        }
 
     def action_cancel(self):
         for record in self:

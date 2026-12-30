@@ -32,6 +32,7 @@
                     <field name='state' widget="statusbar" statusbar_visible="new,offer_received,offer_accepted"/>
                 </header>
                 <sheet>
+                    <widget name="web_ribbon" title="Sold" bg_color="text-bg-success" invisible="state != 'sold'"/>
                     <h1>
                         <field name="name" placeholder="Title"/>
                     </h1>
@@ -83,6 +84,7 @@
                         </page>
                     </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -119,8 +121,10 @@
                           "sold": "success",
                           "canceled": "danger"}' sum_field="expected_price"/>
                 <templates>
-                    <t t-name="card">
-                        <main>
+                    <t t-name="card" class="position-relative">
+                        <main >
+                            <widget name="web_ribbon" title="Sold" bg_color="text-bg-success" invisible="state != 'sold'"/>
+
                             <div class="mb-1">
                                 <field name="name" class="fw-bold fs-5"/>
                             </div>
