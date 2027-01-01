@@ -240,11 +240,14 @@ class EstateProperty(models.Model):
             raise UserError(
                 self.env._("This property is already sold.")
             )
+        # Check if property has no accepted offer
+        if "accepted" not in self.offer_ids.mapped("status"):
+            raise UserError(self.env._("Accept an offer before selling"))
+
         self.state = "sold"
         buyers = self.offer_ids.partner_id | self.buyer_id
         self.with_context(mail_notify_author=True).message_post(
             body=Markup("<strong>%s</strong>") % self.env._("Property sold"),
-            body_is_html=True,
             subtype_xmlid="mail.mt_comment",
             partner_ids=buyers.ids
         )

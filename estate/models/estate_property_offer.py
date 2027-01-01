@@ -43,7 +43,7 @@ class EstatePropertyOffer(models.Model):
         compute="_compute_date_deadline",
         inverse="_inverse_date_deadline",
         string="Deadline",
-        store="True"
+        store=True
     )
 
     _check_price = models.Constraint(
@@ -61,13 +61,21 @@ class EstatePropertyOffer(models.Model):
             )
 
     def _inverse_date_deadline(self):
-        for offer in self:
+        for offer in self.filtered("date_deadline"):
             start = (offer.create_date or fields.Datetime.now()).date()
             offer.validity = (offer.date_deadline - start).days
 
     @api.model_create_multi
     def create(self, vals_list):
         """Reject lower offers, then move new properties to 'offer_received'."""
+
+        # Check if the property is already sold
+        property_ids = [v["property_id"] for v in vals_list if v.get("property_id")]
+        properties = self.env["estate.property"].browse(property_ids)
+        if any(record.state in ('sold', 'cancelled') for record in properties):
+            raise UserError(self.env._(
+                "You cannot add an offer to a sold or cancelled property."
+            ))
 
         # Check new prices for each offer
         best_prices = {}
@@ -106,6 +114,8 @@ class EstatePropertyOffer(models.Model):
 
         self.ensure_one()
 
+        self._check_property_open()
+
         # Refuse other offers except current
         (self.property_id.offer_ids - self).write({"status": "refused"})
 
@@ -128,6 +138,16 @@ class EstatePropertyOffer(models.Model):
         """ Refuse current offer and update property state """
 
         self.ensure_one()
+
+        self._check_property_open()
+
+        if self.status == "accepted":
+            self.property_id.write({
+                "buyer_id": False,
+                "selling_price": 0,
+                "state": "offer_received"
+            })
+
         self.status = "refused"
 
         # Inform user all offers on current property are refused
@@ -149,6 +169,10 @@ class EstatePropertyOffer(models.Model):
                     }
                 }
             }
+
+    def _check_property_open(self):
+        if any(o.property_id.state in ("sold", "cancelled") for o in self):
+            raise UserError(self.env._("This property is closed."))
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_accepted(self):
@@ -180,14 +204,11 @@ class EstatePropertyOffer(models.Model):
             ("date_deadline", "<", fields.Date.today())
         ]
 
-        # Search expired offers and try lock
+        # Search expired offers
         expired_offers = self.search(domain, limit=batch_size)
-        expired_offers.try_lock_for_update()
 
-        # Extract offers whose status is not set while waiting for lock
-        expired_offers = expired_offers.filtered(
-            lambda offer: not offer.status
-        )
+        # Lock free offers (skip locked ones) and recheck they still match
+        expired_offers = expired_offers.try_lock_for_update().filtered_domain(domain)
 
         # Mark offers refused
         expired_offers.write({"status": "refused"})

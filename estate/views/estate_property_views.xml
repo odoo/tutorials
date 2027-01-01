@@ -202,7 +202,6 @@
                 <field name="state" />
                 <field name="activity_ids" />
                 <field name="currency_id" invisible="1"/>
-                 <!-- Needed to show the currency symbol -->
                 <progressbar 
                     field="state"
                     colors='{"offer_received":"warning", "offer_accepted": "success", "cancelled": "danger"}'
