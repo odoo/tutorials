@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<odoo>
+    <menuitem id="estate_root" name="Real Estate">
+        <menuitem id="advertisement_menu" name="Advertisement">
+            <menuitem id="property_menu" action="estate_property_action"/>
+        </menuitem>
+        <menuitem id="settings_menu" name="Settings">
+            <menuitem id="property_type_menu" action="estate_property_type_action"/>
+            <menuitem id="property_tag_menu" action="estate_property_tag_action"/>
+        </menuitem>
+    </menuitem>
+</odoo>
